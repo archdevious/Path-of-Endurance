@@ -112,7 +112,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v5</div>
+<div id="ver">v6</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -124,7 +124,7 @@ const $=id=>document.getElementById(id);
 
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -191,6 +191,7 @@ scene.add(new THREE.HemisphereLight(0xa9bcd6, 0x3a3226, 1.35));
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+renderer.shadowMap.autoUpdate=false; // the map is static: shadows are drawn once (and again while a door moves)
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});
 scene.add(sun);
 
@@ -226,8 +227,9 @@ function boxUV(w,h,d,scale){
   for(let f=0;f<6;f++) for(let i=0;i<4;i++){ const k=f*4+i; uv.setXY(k, uv.getX(k)*dims[f][0]/scale, uv.getY(k)*dims[f][1]/scale); }
   return g;
 }
+const SOLIDS=[];
 function solidBox(w,h,d,x,y,z,mat,uvScale=3,cast=true,hole=true){
-  const m=new THREE.Mesh(boxUV(w,h,d,uvScale),mat); m.position.set(x,y,z); m.receiveShadow=true; m.castShadow=cast; scene.add(m);
+  const m=new THREE.Mesh(boxUV(w,h,d,uvScale),mat); m.position.set(x,y,z); m.receiveShadow=true; m.castShadow=cast; scene.add(m); SOLIDS.push(m);
   const b=new THREE.Box3(new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2)); b.hole=hole; colliders.push(b); return m;
 }
 const T=.3;
@@ -274,7 +276,7 @@ function rectPieces(x0,x1,z0,z1,holes){
 }
 function ceiling(r, holes=[], xmax){
   const x1=xmax??r.x1;
-  for(const [cx,cz,w,d] of rectPieces(r.x0,x1,r.z0,r.z1,holes)){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.3,d),ceilMat); m.position.set(cx,r.h+.15,cz); m.castShadow=true; scene.add(m); }
+  for(const [cx,cz,w,d] of rectPieces(r.x0,x1,r.z0,r.z1,holes)){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.3,d),ceilMat); m.position.set(cx,r.h+.15,cz); m.castShadow=true; scene.add(m); SOLIDS.push(m); }
   for(const h of holes) VENTS.push({x:(h[0]+h[2])/2, z:(h[1]+h[3])/2, y:r.h});
 }
 const STAIR={x0:36.6,x1:38.3,zBottom:-28,run:.35,rise:.2,steps:16}; // under the taller part of the sloped roof
@@ -318,6 +320,7 @@ function buildMap(){
     const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.45,30),beamMat); b.position.set(x,6.5,0); scene.add(b);
     const s=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,25),stripMat); s.position.set(x+1.9,6.68,0); scene.add(s);
   }
+  mergeStatic(SOLIDS);   // walls, floors and stairs: a handful of draw calls instead of hundreds
 }
 function buildAttic(){
   const A=ROOMS.AT, Y=ATTIC_Y;
@@ -362,9 +365,12 @@ const crateGeo = boxUV(1.6,1.6,1.6,1.6); const halfGeo=new THREE.BoxGeometry(1.6
 const TO_MERGE=[];
 // fewer draw calls: join simple boxes that share a material into one mesh
 function mergeStatic(list){
-  const by=new Map(); for(const m of list){ m.updateMatrixWorld(true); const k=m.material; if(!by.has(k)) by.set(k,[]); by.get(k).push(m); }
-  for(const [mat,ms] of by){ const g=mergeGeometries(ms.map(m=>{ const gg=m.geometry.clone().applyMatrix4(m.matrixWorld); gg.clearGroups(); return gg; }));
-    const mm=new THREE.Mesh(g,mat); mm.castShadow=mm.receiveShadow=true; scene.add(mm); for(const m of ms) m.parent.remove(m); }
+  const by=new Map(); const add=(k,g)=>{ if(!by.has(k)) by.set(k,[]); by.get(k).push(g); };
+  for(const m of list){ m.updateMatrixWorld(true);
+    if(Array.isArray(m.material)){ for(const gr of m.geometry.groups){ const gg=m.geometry.clone(); gg.setIndex(Array.from(m.geometry.index.array.slice(gr.start,gr.start+gr.count))); gg.clearGroups(); gg.applyMatrix4(m.matrixWorld); add(m.material[gr.materialIndex],gg); } }
+    else { const gg=m.geometry.clone().applyMatrix4(m.matrixWorld); gg.clearGroups(); add(m.material,gg); }
+    m.parent.remove(m); }
+  for(const [mat,gs] of by){ const mm=new THREE.Mesh(mergeGeometries(gs),mat); mm.castShadow=mm.receiveShadow=true; scene.add(mm); }
 }
 function crate(x,y,z,half=false){ const h=half?.8:1.6; const m=new THREE.Mesh(half?halfGeo:crateGeo,crateMat); m.position.set(x,y+h/2,z); m.castShadow=m.receiveShadow=true; scene.add(m); TO_MERGE.push(m);
   const b=new THREE.Box3(new THREE.Vector3(x-.8,y,z-.8), new THREE.Vector3(x+.8,y+h,z+.8)); b.hole=true; colliders.push(b); }
@@ -385,7 +391,7 @@ function rack(x,z,len,clear=[]){
 let _sb=null, _sbN=-1;
 function shotBoxes(){ if(_sbN!==colliders.length){ _sb=colliders.filter(c=>!c.rack); _sbN=colliders.length; } return _sb; }
 function prop(file, names, x,y,z, rotY=0, opts={}, collide=true){
-  const o=part(file,names,opts); o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
+  const o=part(file,names,opts); o.userData.file=file; o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
   if(collide){ const b=new THREE.Box3().setFromObject(o); b.hole=false; colliders.push(b); }
   return o;
 }
@@ -417,7 +423,7 @@ function buildProps(){
   crate(-14.7,0,11.55); crate(-14.7,1.6,11.55);                    // double crate -> top level
   for(const [ax,az,list] of CLUSTERS) for(const [dx,dz,y=0,half=0] of list) crate(ax+dx,y,az+dz,!!half);
   const barrelMat=new THREE.MeshStandardMaterial({color:0xb2361f,metalness:.4,roughness:.6});
-  for(const [x,z] of [[7.5,4.5],[8.2,4.8],[-7.5,-4.5],[-8.1,-4.1],[1.5,-5.25],[-1.5,5.25]]){ const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,1.2,16),barrelMat); b.position.set(x,.6,z); b.castShadow=b.receiveShadow=true; scene.add(b);
+  for(const [x,z] of [[7.5,4.5],[8.2,4.8],[-7.5,-4.5],[-8.1,-4.1],[1.5,-5.25],[-1.5,5.25]]){ const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,1.2,16),barrelMat); b.position.set(x,.6,z); b.castShadow=b.receiveShadow=true; scene.add(b); TO_MERGE.push(b);
     const bb=new THREE.Box3(new THREE.Vector3(x-.45,0,z-.45),new THREE.Vector3(x+.45,1.2,z+.45)); bb.hole=true; colliders.push(bb); }
   // attic: lots of big crates (cover), some stacked near the middle with half crates to climb
   const Y=ATTIC_Y;
@@ -557,7 +563,7 @@ function buildDoors(){
 }
 let panel=null;
 function openDoor(d){ if(d.open) return; d.open=true; const i=colliders.indexOf(d.col); if(i>=0) colliders.splice(i,1); sfx.door(); }
-function updateDoors(dt){ for(const k in doors){ const d=doors[k]; if(d.open && d.lift<2.4){ d.lift=Math.min(2.4,d.lift+dt*1.2); d.o.position.y=d.lift; } } }
+function updateDoors(dt){ for(const k in doors){ const d=doors[k]; if(d.open && d.lift<2.4){ d.lift=Math.min(2.4,d.lift+dt*1.2); d.o.position.y=d.lift; renderer.shadowMap.needsUpdate=true; } } }
 
 // containers: toolboxes, military crates, shelves (hold loot and your items)
 const containers=[];
@@ -1391,7 +1397,7 @@ const drones=[];
 const EYE_PATROL=0xffc23a, EYE_ALERT=0xff3030, EYE_HUNTER=0xff3df0;
 function makeDrone(pts, hunter=false, entry=null){
   const g=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.SphereGeometry(.45,20,14),carbonMat); body.scale.set(1,.6,1); body.castShadow=true; g.add(body);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.45,20,14),carbonMat); body.scale.set(1,.6,1); g.add(body);
   const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL});
   const eye=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),eyeMat); eye.position.set(0,-.05,-.38); g.add(eye);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7})); glow.scale.setScalar(.7); glow.position.copy(eye.position); g.add(glow);
@@ -1592,7 +1598,7 @@ function resetGame(){
   inv.hand=newItem('pistol',{mag:8}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
   for(const r of ROUTES) makeDrone(r.pts, !!r.hunter);
   for(const [t,x,z,y] of LOOSE) dropWorld(t,new THREE.Vector3(x,(y||0)+.3,z));
-  for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } }
+  for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } } renderer.shadowMap.needsUpdate=true;
   panel.grid.items.length=0;
   benchGrid.items.length=0;
   for(const c of containers){ c.grid.items.length=0; c.opened=false; if(c.lid) c.lid.quaternion.copy(c.lid.userData.closed);
@@ -1676,7 +1682,7 @@ loadAll().then(()=>{
   setupPistolPack();
   buildMap(); buildProps(); buildDoors(); buildContainers(); setupPortals();
   benchGrid={cols:4,rows:2,items:[]}; interacts.find(i=>i.kind==='bench').grid=benchGrid;
-  buildViews(); makeIcons(); precompile();
+  buildViews(); makeIcons(); precompile(); renderer.shadowMap.needsUpdate=true;
   state='title'; $('play').disabled=false; $('play').textContent='PLAY';
 }).catch(e=>{ $('play').textContent='Failed to load'; console.error(e); });
 
