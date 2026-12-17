@@ -98,7 +98,7 @@
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Props, textures, and gun handling sounds: Poly Haven and OpenGameArt (CC0)</div>
+  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
@@ -112,7 +112,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v7</div>
+<div id="ver">v8</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -565,7 +565,7 @@ function buildDoors(){
     return {o,col,open:false,lift:0};
   };
   doors.C=mk(1.5,-21); doors.E=mk(34.5,-13.5);
-  addInteract(new THREE.Vector3(1.5,1.2,-21),{kind:'doorC'},2.2,2.2);
+  { const di=addInteract(new THREE.Vector3(1.5,1.25,-20.95),{kind:'doorC'},2.3,2.5); di.hb.scale.z=.2; di.hb.updateMatrixWorld(); }   // thin panel on the door's face: works from any spot in front of it
   prop('power_box_01',null,36.9,1.0,-13.9,Math.PI,{},false).userData.wall=true;
   const pi=addInteract(new THREE.Vector3(36.9,1.25,-13.95),{kind:'panel',label:'Power panel',grid:{cols:2,rows:1,items:[],only:'battery'}},.8);
   panel=pi;
@@ -635,7 +635,7 @@ function buildContainers(){
 
 // interactables
 const interacts=[];
-const pickMat=new THREE.MeshBasicMaterial({visible:false});
+const pickMat=new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}); // double-sided: still found when you stand right up against it
 function addInteract(pos,data,size,hy){ const hb=new THREE.Mesh(new THREE.BoxGeometry(size,hy||size,size),pickMat); hb.position.copy(pos); scene.add(hb); hb.updateMatrixWorld(); const o={hb,...data}; interacts.push(o); return o; }
 
 // ---------- player ----------
@@ -760,7 +760,8 @@ function noiseBurst(dur, freq, vol, type='lowpass'){
   const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start();
 }
 // recorded gun handling sounds (OpenGameArt, CC0)
-const SND_FILES=['pistol_reload','rifle_reload','rifle_bolt','swap'], SNDRAW={}, SND={};
+const SND_FILES=['pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf'], SNDRAW={}, SND={};
+const OPEN_SND={toolbox:'open_metal',chest:'open_metal',crate:'open_crate',desk:'open_drawer',shelf:'open_shelf'};
 function loadSounds(){ return Promise.all(SND_FILES.map(n=>fetch('sounds/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
 function decodeSounds(){ const a=audio(); if(!a) return; for(const n in SNDRAW){ const b=SNDRAW[n]; delete SNDRAW[n]; a.decodeAudioData(b).then(x=>{ SND[n]=x; }).catch(()=>{}); } }
 function playSnd(n,vol=1,delay=0){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return;
@@ -937,6 +938,7 @@ function makeEl(o,w,h,src){
   e.onmouseenter=()=>showInfo(o);
   e.oncontextmenu=ev=>{ ev.preventDefault(); openCtx(ev,o,src); };
   e.dataset.src=src; e._item=o;
+  if(o.locked){ e.onmousedown=ev=>ev.preventDefault(); e.oncontextmenu=ev=>ev.preventDefault(); e.style.cursor='default'; }   // e.g. batteries powering the door
   return e;
 }
 function renderGrid(el,g,src){ sizeGrid(el,g); el.querySelectorAll('.it').forEach(e=>e.remove());
@@ -1058,11 +1060,33 @@ addEventListener('mouseup', e=>{
     const g = t.kind==='bag'?bag:sideGrid();
     if((src==='bag'&&t.kind==='bag')||(src==='side'&&t.kind==='side')){ Object.assign(item,{x:t.x,y:t.y,w:drag.w,h:drag.h}); }
     else { takeFrom(src,item); const ni=asItem(src,item); Object.assign(ni,{x:t.x,y:t.y,w:drag.w,h:drag.h}); g.items.push(ni); if(src==='ground'||src==='side'||t.kind==='side') sfx.pick(); if(src==='hand'||src==='belt') onWeaponChange(); }
+  } else if(t && !t.ok && trySwap(t,src,item)){
+    sfx.pick(); if(src==='hand'||src==='belt') onWeaponChange();
   } else if(side.mode==='ground' && tab==='ctx' && inside(flowEl,e.clientX,e.clientY) && src!=='ground'){
     takeFrom(src,item); toWorld(item); if(src==='hand'||src==='belt') onWeaponChange();
   }
   drag.ghost.remove(); drag=null; afterChange();
 });
+// drop onto exactly one item: they trade places (the other item goes where the dragged one came from)
+function trySwap(t,src,item){
+  const g=t.kind==='bag'?bag:sideGrid(); if(!g||!allowed(g,item.type)) return false;
+  if(t.x<0||t.y<0||t.x+drag.w>g.cols||t.y+drag.h>g.rows) return false;
+  const hit=g.items.filter(o=>o!==item && t.x<o.x+o.w && t.x+drag.w>o.x && t.y<o.y+o.h && t.y+drag.h>o.y);
+  if(hit.length!==1 || hit[0].locked) return false; const o=hit[0];
+  g.items.splice(g.items.indexOf(o),1);
+  if(!fitsIn(g,t.x,t.y,drag.w,drag.h,item)){ g.items.push(o); return false; }
+  const old={x:item.x,y:item.y};
+  if((src==='bag'&&t.kind==='bag')||(src==='side'&&t.kind==='side')) Object.assign(item,{x:t.x,y:t.y,w:drag.w,h:drag.h});
+  else { takeFrom(src,item); const ni=asItem(src,item); Object.assign(ni,{x:t.x,y:t.y,w:drag.w,h:drag.h}); g.items.push(ni); }
+  const home = src==='bag'?bag : src==='side'?sideGrid() : null; const od=ITEMS[o.type];
+  if(home && allowed(home,o.type)){
+    for(const [w,h] of [[o.w,o.h],[o.h,o.w],[od.w,od.h],[od.h,od.w]]) if(fitsIn(home,old.x,old.y,w,h,o)){ Object.assign(o,{x:old.x,y:old.y,w,h}); home.items.push(o); return true; }
+    if(autoPlaceIn(home,o)) return true;
+  }
+  if((src==='hand'||src==='belt') && od.weapon){ inv[src]=o; return true; }
+  if(src==='ground'){ toWorld(o); return true; }
+  giveOrDrop(o); return true;
+}
 // gun mods
 function attachMod(modItem,src,gun){
   if(ITEMS[modItem.type].mod!==gun.type){ note(`Only fits the ${ITEMS[ITEMS[modItem.type].mod].name.toLowerCase()}`); return; }
@@ -1077,10 +1101,10 @@ function detachMod(gun){
 function findGunFor(type){ for(const g of [inv.hand,inv.belt,...bag.items]) if(g && g.type===type && !g.mod) return g; return null; }
 function openCtx(ev,it,src){
   const d=ITEMS[it.type]; const acts=[];
-  if(src==='bag'){
-    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(100,P.food+d.food); P.hp=Math.min(100,P.hp+(d.heal||0)); sfx.eat(); takeFrom('bag',it); }]);
-    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=100){ note('Already at full health'); return; } P.hp=Math.min(100,P.hp+d.heal); sfx.pick(); takeFrom('bag',it); }]);
-    if(d.weapon) acts.push(['Equip',()=>{ takeFrom('bag',it); const old=inv.hand; inv.hand=it; if(old) giveOrDrop(old); onWeaponChange(); }]);
+  if(src==='bag'||src==='side'||src==='ground'){   // straight from the backpack, a container or the ground
+    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(100,P.food+d.food); P.hp=Math.min(100,P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
+    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=100){ note('Already at full health'); return; } P.hp=Math.min(100,P.hp+d.heal); sfx.pick(); takeFrom(src,it); }]);
+    if(d.weapon) acts.push(['Equip',()=>{ const g=asItem(src,it); takeFrom(src,it); const old=inv.hand; inv.hand=g; if(old) giveOrDrop(old); onWeaponChange(); }]);
   }
   if(d.mod) acts.push(['Attach',()=>{ const g=findGunFor(d.mod); if(!g){ note(`No ${ITEMS[d.mod].name.toLowerCase()} without a mod`); return; } attachMod(it,src,g); }]);
   if(d.weapon && it.mod) acts.push([`Detach ${ITEMS[it.mod].name.toLowerCase()}`,()=>detachMod(it)]);
@@ -1091,7 +1115,7 @@ function openCtx(ev,it,src){
 }
 function closeCtx(){ ctxEl.style.display='none'; }
 addEventListener('mousedown', e=>{ if(state==='inv' && !ctxEl.contains(e.target)) closeCtx(); }, true);
-function checkPanel(){ if(panel && !doors.E.open && countIn(panel.grid,'battery')>=2){ openDoor(doors.E); note('Power restored'); } }
+function checkPanel(){ if(panel && !doors.E.open && countIn(panel.grid,'battery')>=2){ openDoor(doors.E); note('Power restored'); for(const it of panel.grid.items) it.locked=true; panel.grid.only='none'; } }
 function openInv(s,t='ctx'){ if(state!=='play') return; state='inv'; side=s; tab=t; mouseDown=false; ads=false; for(const k in keys) keys[k]=false;
   el.inv.style.display='flex'; el.prompt.style.display='none'; infoEl.innerHTML=''; renderInv();
   try{ document.exitPointerLock(); }catch(e){} }
@@ -1102,10 +1126,10 @@ function interact(){
   const t=lookTarget;
   if(!t){ openInv({mode:'ground'}); return; }
   if(t.item){ openInv({mode:'ground'}); return; }
-  if(t.kind==='cont'){ if(t.lid && !t.opened){ t.lid.quaternion.copy(t.lid.userData.open); sfx.door(); } t.opened=true; openInv({mode:'grid',ref:t}); return; }
+  if(t.kind==='cont'){ if(t.lid && !t.opened) t.lid.quaternion.copy(t.lid.userData.open); playSnd(OPEN_SND[t.type]||'open_metal',.85); t.opened=true; openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='bench'){ openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='panel'){ openInv({mode:'grid',ref:t}); return; }
-  if(t.kind==='doorC'){ if(doors.C.open) return; if(countIn(bag,'key')){ openDoor(doors.C); note('Unlocked'); } else { sfx.locked(); note('Locked. Needs a key.'); } return; }
+  if(t.kind==='doorC'){ if(doors.C.open) return; if(countIn(bag,'key')){ openDoor(doors.C); removeTypeFrom(bag,'key',1); note('Unlocked'); } else { sfx.locked(); note('Locked. Needs a key.'); } return; }
 }
 const lookRay=new THREE.Raycaster(); const _lh=new THREE.Vector3();
 function updateLook(){
@@ -1616,7 +1640,7 @@ function resetGame(){
   for(const r of ROUTES) makeDrone(r.pts, !!r.hunter);
   for(const [t,x,z,y] of LOOSE) dropWorld(t,new THREE.Vector3(x,(y||0)+.3,z));
   for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } } renderer.shadowMap.needsUpdate=true;
-  panel.grid.items.length=0;
+  panel.grid.items.length=0; panel.grid.only='battery';
   benchGrid.items.length=0;
   for(const c of containers){ c.grid.items.length=0; c.opened=false; if(c.lid) c.lid.quaternion.copy(c.lid.userData.closed);
     for(const t of c.loot) autoPlaceIn(c.grid,newItem(t,t==='rifle'?{mag:5}:{})); updateShelfDisplay(c); }
