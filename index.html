@@ -112,7 +112,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v10</div>
+<div id="ver">v11</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -150,8 +150,8 @@ function concreteTex(){
 
 // ---------- assets ----------
 const MODEL_FILES = ['service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
-  'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol'];
-const WALL_TEX=['worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor'];
+  'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk'];
+const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor'];
 const MODELS = {};
 let loadedCount=0;
 const gltfLoader = new GLTFLoader();
@@ -193,7 +193,7 @@ const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 renderer.shadowMap.autoUpdate=false; // the map is static: shadows are drawn once (and again while a door moves)
-Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});
+Object.assign(sun.shadow.camera,{left:-48,right:48,top:50,bottom:-50,near:1,far:140});
 scene.add(sun);
 
 // ---------- map ----------
@@ -211,6 +211,7 @@ const ROOMS = {
   BR:{x0:28.5,x1:40.5,z0:-30,z1:-13.5,y0:0,h:3,fly:[1.9,2.1]},
   E:{x0:28.5,x1:40.5,z0:-13.5,z1:20.25,y0:0,h:3,fly:[1.9,2.1]},
   AT:{x0:22.5,x1:40.5,z0:-30,z1:20.25,y0:ATTIC_Y,h:7.7,fly:[4.9,5.5],dx0:26.5,dx1:36.5},
+  YD:{x0:-27.5,x1:45.5,z0:-40,z1:44,y0:0,h:12,fly:[2.6,4.2]},   // the yard around the building (must stay last)
 };
 function roomAt(x,z,y=1){
   const A=ROOMS.AT; if(y>=ATTIC_Y-.1 && x>=A.x0&&x<=A.x1&&z>=A.z0&&z<=A.z1) return 'AT';
@@ -241,7 +242,7 @@ const ROOM_FLOOR={A:'old_wood_floor',C:'garage_floor',E:'large_grey_tiles'};
 const TEX_BRIGHT={worn_plaster_wall:1.6,peeling_painted_wall:1.35,old_wood_floor:1.5,rusty_corrugated_iron:1.25,raw_plank_wall:1.3,concrete_block_wall:1.5};
 const _wm={};
 function wallMat(n){ if(!_wm[n]){ _wm[n]=new THREE.MeshStandardMaterial({map:MODELS['tex_'+n],roughness:.92}); _wm[n].color.setScalar(TEX_BRIGHT[n]||1); } return _wm[n]; }
-function sideMat(x,z,y){ const k=roomAt(x,z,y); const n=k&&ROOM_WALL[k]; return n?wallMat(n):brickMat; }
+function sideMat(x,z,y){ const k=roomAt(x,z,y); const n=k&&y<=ROOMS[k].y0+ROOMS[k].h&&ROOM_WALL[k]; return n?wallMat(n):brickMat; }   // above a room's ceiling: outside brick
 function wall(axis, fixed, a0, a1, h, holes=[], y0=0){
   holes=[...holes].sort((p,q)=>p.a0-q.a0);
   const piece=(b0,b1,ya,yb)=>{ if(b1-b0<.01||yb-ya<.01) return; const len=b1-b0, mid=(b0+b1)/2, ym=y0+(ya+yb)/2;
@@ -255,6 +256,36 @@ function wall(axis, fixed, a0, a1, h, holes=[], y0=0){
   let cur=a0;
   for(const ho of holes){ solid(cur,ho.a0); piece(ho.a0,ho.a1,0,ho.y0); piece(ho.a0,ho.a1,ho.y1,h); cur=ho.a1; if(ho.y0===0) PORTALS.push({axis,fixed,c:(ho.a0+ho.a1)/2}); }
   solid(cur,a1);
+}
+// ---------- the yard: walls on the sides and back, an iron fence across the front ----------
+const YARD={x0:-27.5,x1:45.5,z0:-40,z1:44};
+function buildYard(){
+  const Y=YARD, w=Y.x1-Y.x0, d=Y.z1-Y.z0;
+  { const aw=w+80, ad=d+100; const g=new THREE.PlaneGeometry(aw,ad); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*aw/4,uv.getY(i)*ad/4);
+    const m=new THREE.Mesh(g,wallMat('asphalt_02')); m.rotation.x=-Math.PI/2; m.position.set((Y.x0+Y.x1)/2,-.01,(Y.z0+Y.z1)/2+30); m.receiveShadow=true; scene.add(m); }   // runs on past the fence as the street
+  const cw=wallMat('concrete_wall_004'), H=3.2, t=.4;
+  solidBox(t,H,d,Y.x0-t/2,H/2,(Y.z0+Y.z1)/2,cw);   // west
+  solidBox(t,H,d,Y.x1+t/2,H/2,(Y.z0+Y.z1)/2,cw);   // east
+  solidBox(w+2*t,H,t,(Y.x0+Y.x1)/2,H/2,Y.z0-t/2,cw);   // back
+  // front: iron fence panels (see-through), one solid collider; the middle panel is the locked gate
+  const gb=dims('large_iron_gate',{},0), gw=gb.max.x-gb.min.x, n=Math.ceil(w/gw), sc=w/(n*gw);
+  for(let i=0;i<n;i++){ const o=prop('large_iron_gate',null,Y.x0+(i+.5)*gw*sc,0,Y.z1,0,{},false); o.scale.set(sc,1,1); }
+  { const b=new THREE.Box3(new THREE.Vector3(Y.x0,0,Y.z1-.15),new THREE.Vector3(Y.x1,3,Y.z1+.15)); b.hole=true; colliders.push(b); }
+  // front yard
+  prop('wooden_picnic_table',null,8,0,34,0);
+  prop('outdoor_table_chair_set_01',null,20,0,33,.4);
+  prop('covered_car',null,32,0,27.6,Math.PI/2);
+  prop('street_lamp_01',null,-3,0,43,Math.PI,{},true); prop('street_lamp_01',null,25,0,43,Math.PI,{},true);
+  prop('fire_hydrant',null,-24.5,0,40);
+  prop('planter_box_01',null,-16,0,30.55); prop('planter_box_01',null,-4,0,30.55);
+  prop('shrub_01',null,12,0,21.1,0,{},false); prop('shrub_01',null,24,0,21.1,0,{},false);
+  prop('metal_trash_can',null,-4.5,0,21.3,0);
+  prop('concrete_road_barrier',null,7.6,0,42.9,0); prop('concrete_road_barrier',null,10.4,0,42.9,0);   // in front of the locked gate
+  // back walkway
+  prop('dead_tree_trunk',null,30,0,-35,0,{},false);
+  prop('concrete_road_barrier',null,20,0,-38.6,0);
+  prop('metal_trash_can',null,-10,0,-39.1,0);
+  prop('planter_box_01',null,-26.9,0,-5,Math.PI/2);
 }
 function roomFloors(){
   for(const k in ROOM_FLOOR){ const r=ROOMS[k], w=r.x1-r.x0, d=r.z1-r.z0; const g=new THREE.PlaneGeometry(w,d); const uv=g.attributes.uv;
@@ -283,7 +314,7 @@ function ceiling(r, holes=[], xmax){
 const STAIR={x0:36.6,x1:38.3,zBottom:-28,run:.35,rise:.2,steps:16}; // under the taller part of the sloped roof
 const STAIR_HOLE=[36.3,-28.2,38.6,-22.2];
 function buildMap(){
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(66,70), floorMat); floorTex.repeat.set(11,12);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(63,66), floorMat); floorTex.repeat.set(10.5,11);
   fl.rotation.x=-Math.PI/2; fl.position.set(9,0,-3); fl.receiveShadow=true; scene.add(fl);
   // warehouse
   wall('x',15,-22.5,22.5,6.75,[DOOR(-14.25,-9.75),DOOR(3.75,8.25)]);
@@ -292,7 +323,7 @@ function buildMap(){
   wall('z',22.5,-15,15,6.75,[{a0:1.6,a1:4.4,y0:3.5,y1:4.5}]);
   // room A
   wall('z',-18,15,30,3);
-  wall('x',30,-18,-6,3,[addWin('x',30,-13.5,-10.5,1.3,2.5,1)]);
+  wall('x',30,-18,-6,3,[addWin('x',30,-13.5,-10.5,1.3,2.5,1),DOOR(-9.4,-8)]);   // front door out to the yard
   wall('z',-6,15,30,3,[DOOR(15.75,19.5)]);
   // halls, E, BR, D
   wall('x',20.25,-6,40.5,3,[addWin('x',20.25,10.5,13.5,1.3,2.5,1),addWin('x',20.25,33,36,1.3,2.5,1)]);
@@ -304,8 +335,9 @@ function buildMap(){
   // right hall, B, C
   wall('z',-22.5,-36,-15,3,[addWin('z',-22.5,-30,-27,1.3,2.5,-1)]);
   wall('x',-21,-22.5,9.75,3,[DOOR(-18.75,-14.25),DOOR(.375,2.625)]);
-  wall('x',-36,-22.5,9.75,3);
+  wall('x',-36,-22.5,9.75,3,[DOOR(.375,2.625)]);   // garage back door
   wall('z',-6,-36,-21,3);
+  buildYard();
   // ceilings (vents in the warehouse and D); rooms under the attic use the attic floor as their ceiling
   ceiling(ROOMS.WH,[[-9.75,-3.75,-8.25,-2.25],[9.75,5.25,11.25,6.75]]);
   for(const k of ['A','LH','RH','B','C']) ceiling(ROOMS[k]);
@@ -472,9 +504,9 @@ function buildDecor(){
   // A: the camp you start in
   W('old_bed_frame','A','x0',27.2);
   W('vintage_suitcase','A','x0',23.9,{},false);
-  DEC.dresserA=W('WoodenTable_03','A','z1',-8.4);
+  DEC.dresserA=W('WoodenTable_03','A','z1',-11.8);   // under the window, clear of the front door
   ON(DEC.dresserA,'Lantern_01',.92,.5);
-  WM('wall_clock','A','z1',-8.4,2.05);
+  WM('wall_clock','A','x1',25,2.05);
   W('WoodenChair_01','A','z1',-16.4,{scale:.55});
   { const c=W('plastic_crate_01','A','z1',-14.9,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
   prop('Rockingchair_01',null,-16.5,0,16.9,.8);
@@ -565,15 +597,30 @@ function buildDoors(){
     const col=new THREE.Box3(new THREE.Vector3(x-1.125,0,z-.2),new THREE.Vector3(x+1.125,2.5,z+.2)); col.hole=false; colliders.push(col);
     return {o,col,open:false,lift:0};
   };
-  doors.C=mk(1.5,-21); doors.E=mk(34.5,-13.5);
+  doors.C=mk(1.5,-21); doors.E=mk(34.5,-13.5); doors.CB=mk(1.5,-36);
   { const di=addInteract(new THREE.Vector3(1.5,1.25,-20.95),{kind:'doorC'},2.3,2.5); di.hb.scale.z=.2; di.hb.updateMatrixWorld(); }   // thin panel on the door's face: works from any spot in front of it
   prop('power_box_01',null,36.9,1.0,-13.9,Math.PI,{},false).userData.wall=true;
-  const pi=addInteract(new THREE.Vector3(36.9,1.25,-13.95),{kind:'panel',label:'Power panel',grid:{cols:2,rows:1,items:[],only:'battery'}},.8);
-  panel=pi;
+  const pi=addInteract(new THREE.Vector3(36.9,1.25,-13.95),{kind:'panel',label:'Power panel',door:'E',grid:{cols:2,rows:1,items:[],only:'battery'}},.8);
+  panel=pi; PANELS.push(pi);
+  // garage back door: its own panel inside the garage, beside the door
+  prop('power_box_01',null,3.6,1.0,-35.62,0,{},false).userData.wall=true;
+  PANELS.push(addInteract(new THREE.Vector3(3.6,1.25,-35.78),{kind:'panel',label:'Power panel',door:'CB',grid:{cols:2,rows:1,items:[],only:'battery'}},.8));
+  // front door of room A: a plain hinged door, E opens or closes it from either side
+  { const piv=new THREE.Group(); piv.position.set(-9.4,0,30); scene.add(piv);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.48,.06),wallMat('distressed_painted_planks')); m.position.set(.7,1.24,0); m.castShadow=m.receiveShadow=true; piv.add(m);
+    const col=new THREE.Box3(new THREE.Vector3(-9.4,0,29.88),new THREE.Vector3(-8,2.5,30.12)); colliders.push(col);
+    doorA={piv,col,open:false,ang:0};
+    const di=addInteract(new THREE.Vector3(-8.7,1.25,30),{kind:'doorA'},1.5,2.5); di.hb.scale.z=.25; di.hb.updateMatrixWorld(); }
 }
-let panel=null;
+let panel=null, doorA=null; const PANELS=[];
 function openDoor(d){ if(d.open) return; d.open=true; const i=colliders.indexOf(d.col); if(i>=0) colliders.splice(i,1); sfx.door(); }
-function updateDoors(dt){ for(const k in doors){ const d=doors[k]; if(d.open && d.lift<2.4){ d.lift=Math.min(2.4,d.lift+dt*1.2); d.o.position.y=d.lift; renderer.shadowMap.needsUpdate=true; } } }
+function toggleDoorA(){ const d=doorA;
+  if(d.open){ playerBox(P.pos,P.h,tmpBox); if(tmpBox.intersectsBox(d.col)) return; d.open=false; colliders.push(d.col); }
+  else { d.open=true; const i=colliders.indexOf(d.col); if(i>=0) colliders.splice(i,1); }
+  sfx.door(); }
+function updateDoors(dt){
+  if(doorA){ const want=doorA.open?-Math.PI/2:0; if(Math.abs(doorA.ang-want)>.001){ doorA.ang+=Math.sign(want-doorA.ang)*Math.min(Math.abs(want-doorA.ang),dt*3); doorA.piv.rotation.y=doorA.ang; renderer.shadowMap.needsUpdate=true; } }
+  for(const k in doors){ const d=doors[k]; if(d.open && d.lift<2.4){ d.lift=Math.min(2.4,d.lift+dt*1.2); d.o.position.y=d.lift; renderer.shadowMap.needsUpdate=true; } } }
 
 // containers: toolboxes, military crates, shelves (hold loot and your items)
 const containers=[];
@@ -623,7 +670,7 @@ function buildContainers(){
   addContainer('toolbox',25.5,1.6,3,.5,['ammo9']);              // on a crate stack
   CW('desk','RH','x0',-18.2,['scrap'],['toolbox',['bandage','leather']]);
   CW('crate','B','x0',-33,['key','ammo9']);
-  CW('crate','C','z0',1.5,['rifle','ammo762','ammo762']);
+  CW('crate','C','x0',-33.6,['rifle','ammo762','ammo762']);
   CON('toolbox',DEC.cartST,.5,.5,[]);
   CON('toolbox',DEC.cartC,.5,.5,['bandage']);
   CW('desk','C','x1',-26.5,[],['chest',['pliers']]);           // garage: red tool chest hides the pliers
@@ -915,6 +962,7 @@ function dropWorld(type, pos, extra){
 }
 function removeWorld(wi){ scene.remove(wi.g); scene.remove(wi.hb); worldItems.splice(worldItems.indexOf(wi),1); }
 const LOOSE = [
+  ['ammo9',8,34,.76], ['bandage',-25.5,-20], ['sardines',30,-33.5],   // yard
   ['ammo762',-15.6,9.75,3.76],   // top of the climbable rack
   ['leather',-15,27],['leather',25.5,-8],['chili',17.2,-9.75,2.06],['sardines',11.25,2.25],['bandage',20,-19.5],['sardines',33,-17],
   ['leather',33,-10,ATTIC_Y],['chili',30,3,ATTIC_Y],['bandage',34.5,10,ATTIC_Y],
@@ -981,7 +1029,7 @@ function renderSide(){
   if(tab==='rec'){ renderRecipes(false); return; }
   if(sg){ sgridEl.style.display='block'; renderGrid(sgridEl,sg,'side');
     if(side.ref.kind==='bench') renderRecipes(true);
-    if(side.ref.kind==='panel') $('sideTip').textContent = doors.E.open ? 'Power restored' : 'Needs 2 batteries';
+    if(side.ref.kind==='panel') $('sideTip').textContent = doors[side.ref.door].open ? 'Power restored' : 'Needs 2 batteries';
     return; }
   flowEl.style.display='flex'; flowEl.innerHTML=''; $('sideTip').textContent='Drag items here to drop them';
   const list=nearbyGround().filter(o=>!(drag&&drag.item===o));
@@ -1136,7 +1184,7 @@ function openCtx(ev,it,src){
 }
 function closeCtx(){ ctxEl.style.display='none'; }
 addEventListener('mousedown', e=>{ if(state==='inv' && !ctxEl.contains(e.target)) closeCtx(); }, true);
-function checkPanel(){ if(panel && !doors.E.open && countIn(panel.grid,'battery')>=2){ openDoor(doors.E); note('Power restored'); for(const it of panel.grid.items) it.locked=true; panel.grid.only='none'; } }
+function checkPanel(){ for(const p of PANELS) if(!doors[p.door].open && countIn(p.grid,'battery')>=2){ openDoor(doors[p.door]); note('Power restored'); for(const it of p.grid.items) it.locked=true; p.grid.only='none'; } }
 function openInv(s,t='ctx'){ if(state!=='play') return; state='inv'; side=s; tab=t; mouseDown=false; ads=false; for(const k in keys) keys[k]=false;
   el.inv.style.display='flex'; el.prompt.style.display='none'; infoEl.innerHTML=''; renderInv();
   try{ document.exitPointerLock(); }catch(e){} }
@@ -1150,6 +1198,7 @@ function interact(){
   if(t.kind==='cont'){ if(t.lid && !t.opened) t.lid.quaternion.copy(t.lid.userData.open); playSnd(OPEN_SND[t.type]||'open_metal',.85); t.opened=true; openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='bench'){ openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='panel'){ openInv({mode:'grid',ref:t}); return; }
+  if(t.kind==='doorA'){ toggleDoorA(); return; }
   if(t.kind==='doorC'){ if(doors.C.open) return; if(countIn(bag,'key')){ openDoor(doors.C); removeTypeFrom(bag,'key',1); note('Unlocked'); } else { sfx.locked(); note('Locked. Needs a key.'); } return; }
 }
 const lookRay=new THREE.Raycaster(); const _lh=new THREE.Vector3();
@@ -1165,6 +1214,7 @@ function updateLook(){
   let txt='';
   if(lookTarget){
     if(lookTarget.item){ const o=lookTarget.item; txt=`${ITEMS[o.type].name}${o.rounds!=null?` (${o.rounds})`:''}`; }
+    else if(lookTarget.kind==='doorA'){ txt=doorA.open?'Close door':'Open door'; }
     else if(lookTarget.kind==='doorC'){ txt=doors.C.open?'':'Garage door'; }
     else if(lookTarget.kind==='bench'){ txt='Workbench'; }
     else txt=lookTarget.label;
@@ -1566,8 +1616,11 @@ const ROUTES = [
   {pts:[[31.5,AY+2.2,-26],[31.5,AY+2.2,4]]},
   {pts:[[27,AY+1.8,-12],[27,AY+1.8,10]]},
   {hunter:true, pts:[[35.5,AY+2,-14],[35.5,AY+2,12]]},
+  // outside: two pairs circling the building, one pair each way
+  ...(()=>{ const L=[[-25,3.4,41],[43,3.4,41],[43,3.4,-38],[-25,3.4,-38]], R=[...L].reverse(); const rot=(a,n)=>a.slice(n).concat(a.slice(0,n));
+    return [{pts:rot(L,0)},{pts:rot(L,2)},{pts:rot(R,1)},{pts:rot(R,3)}]; })(),
 ];
-const MAX_DRONES=15;
+const MAX_DRONES=19;
 const drones=[];
 const EYE_PATROL=0xffc23a, EYE_ALERT=0xff3030, EYE_HUNTER=0xff3df0;
 function makeDrone(pts, hunter=false, entry=null){
@@ -1774,7 +1827,8 @@ function resetGame(){
   for(const r of ROUTES) makeDrone(r.pts, !!r.hunter);
   for(const [t,x,z,y] of LOOSE) dropWorld(t,new THREE.Vector3(x,(y||0)+.3,z));
   for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } } renderer.shadowMap.needsUpdate=true;
-  panel.grid.items.length=0; panel.grid.only='battery';
+  for(const p of PANELS){ p.grid.items.length=0; p.grid.only='battery'; }
+  if(doorA){ if(doorA.open){ doorA.open=false; colliders.push(doorA.col); } doorA.ang=0; doorA.piv.rotation.y=0; }
   benchGrid.items.length=0;
   for(const c of containers){ c.grid.items.length=0; c.opened=false; if(c.lid) c.lid.quaternion.copy(c.lid.userData.closed);
     for(const t of c.loot) autoPlaceIn(c.grid,newItem(t,t==='rifle'?{mag:5}:{})); updateShelfDisplay(c); }
