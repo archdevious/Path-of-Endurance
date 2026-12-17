@@ -95,9 +95,9 @@
 </div>
 <div id="title" class="screen">
   <h1>PATH OF ENDURANCE</h1>
-  <p>Explore the warehouse, salvage what you can, and deal with the drones however you like.</p>
+  <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
-  <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
+  <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
   <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Props, textures, and gun handling sounds: Poly Haven and OpenGameArt (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button></div>
@@ -112,7 +112,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v6</div>
+<div id="ver">v7</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -230,7 +230,7 @@ function boxUV(w,h,d,scale){
 const SOLIDS=[];
 function solidBox(w,h,d,x,y,z,mat,uvScale=3,cast=true,hole=true){
   const m=new THREE.Mesh(boxUV(w,h,d,uvScale),mat); m.position.set(x,y,z); m.receiveShadow=true; m.castShadow=cast; scene.add(m); SOLIDS.push(m);
-  const b=new THREE.Box3(new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2)); b.hole=hole; colliders.push(b); return m;
+  const b=new THREE.Box3(new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2)); b.hole=hole; b.wall=true; colliders.push(b); return m;
 }
 const T=.3;
 const PORTALS=[];
@@ -343,7 +343,7 @@ function buildAttic(){
     const hole=new THREE.Path(); hole.moveTo(ridgeX-1,1.9); hole.lineTo(ridgeX+1,1.9); hole.lineTo(ridgeX+1,3.1); hole.lineTo(ridgeX-1,3.1); hole.closePath(); sh.holes.push(hole);
     const g=new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false}); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/3,uv.getY(i)/3);
     const m=new THREE.Mesh(g,wallMat('raw_plank_wall')); m.position.set(0,Y,z-T/2); m.receiveShadow=true; m.castShadow=true; scene.add(m);
-    const b=new THREE.Box3(new THREE.Vector3(A.x0,Y,z-T/2),new THREE.Vector3(A.x1,Y+ridge,z+T/2)); b.hole=false; colliders.push(b);
+    const b=new THREE.Box3(new THREE.Vector3(A.x0,Y,z-T/2),new THREE.Vector3(A.x1,Y+ridge,z+T/2)); b.hole=false; b.wall=true; colliders.push(b);
     WINDOWS.push({x:ridgeX,y:Y+2.5,z,nx:0,nz:out,w:2,h:1.2,gable:true});
   }
   const slope=Math.atan2(ridge-low,half), len=Math.hypot(half,ridge-low);
@@ -352,7 +352,7 @@ function buildAttic(){
     r.position.set(ridgeX+s*half/2,Y+(low+ridge)/2,(A.z0+A.z1)/2); r.rotation.z=-s*slope; r.castShadow=true; scene.add(r);
     // roof as stepped boxes so you have to crouch near the edges
     for(let i=0;i<6;i++){ const xa=s<0? A.x0+i*half/6 : A.x1-(i+1)*half/6, xb=xa+half/6; const yLow=Y+low+(ridge-low)*(i/6);
-      const b=new THREE.Box3(new THREE.Vector3(xa,yLow,A.z0),new THREE.Vector3(xb,Y+ridge+1,A.z1)); b.hole=false; colliders.push(b); } }
+      const b=new THREE.Box3(new THREE.Vector3(xa,yLow,A.z0),new THREE.Vector3(xb,Y+ridge+1,A.z1)); b.hole=false; b.wall=true; colliders.push(b); } }
   // rafters
   const raftMat=new THREE.MeshStandardMaterial({color:0x5a4632,roughness:.9});
   for(let z=A.z0+3;z<A.z1-1;z+=4){ for(const s of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(len,.18,.14),raftMat); r.position.set(ridgeX+s*half/2,Y+(low+ridge)/2-.12,z); r.rotation.z=-s*slope; scene.add(r); } }
@@ -433,117 +433,126 @@ function buildProps(){
   crate(31.5,Y,8); crate(29.9,Y,8,true); crate(31.5,Y,-18); crate(33.1,Y,-18); crate(30.2,Y,13);
   { const c=colliders; }
   crate(31.5,Y+1.6,-5); // stacked
-  // garage (C)
-  prop('tool_cart',null,7.1,0,-33,0);
-  prop('old_tyre',null,-4.5,0,-34.9,0,{rot:[Math.PI/2,0,0]});
-  prop('old_tyre',null,-3.3,0,-35,0,{rot:[Math.PI/2,0,0]});
-  prop('metal_jerrycan',null,-5.1,0,-23.25,Math.PI-.4);
-  prop('rusted_wheel_rim_01',null,9,0,-23.25,Math.PI+.6,{},false);
-  prop('mounted_fluorescent_lights',null,1.5,2.75,-28.5,0,{},false);
+  // lights
+  prop('mounted_fluorescent_lights',null,1.5,2.75,-28.5,0,{},false).userData.wall=true;
   const cl=new THREE.PointLight(0xfff2d8,10,14,1.6); cl.position.set(1.5,2.6,-28.5); scene.add(cl);
-  // workshop (E): the metal desk is the workbench, toolbox on top, stool tucked under the middle
-  const desk=prop('metal_office_desk',null,38.9,0,6,-Math.PI/2);
-  const db=new THREE.Box3().setFromObject(desk);
-  prop('metal_toolbox',null,39,db.max.y,5.3,-Math.PI/2+.2,{},false);
-  prop('retro_multimeter',null,39.1,db.max.y,6.7,-Math.PI/2,{},false);
-  prop('WoodenTable_02',null,38.6,0,6,0,{},false);
-  addInteract(new THREE.Vector3(38.7,db.max.y,6),{kind:'bench'},1.4,2.2);
-  prop('security_camera_01',null,40.1,2.4,19.1,Math.PI+2.4,{},false);
-  prop('mounted_fluorescent_lights',null,34.5,2.75,4.5,0,{},false);
-  prop('mounted_fluorescent_lights',null,34.5,2.75,13.5,0,{},false);
+  prop('security_camera_01',null,40.1,2.4,19.1,Math.PI+2.4,{},false).userData.wall=true;
+  prop('mounted_fluorescent_lights',null,34.5,2.75,4.5,0,{},false).userData.wall=true;
+  prop('mounted_fluorescent_lights',null,34.5,2.75,13.5,0,{},false).userData.wall=true;
   const el1=new THREE.PointLight(0xdfefff,12,16,1.6); el1.position.set(34.5,2.6,8); scene.add(el1);
   buildDecor();
   mergeStatic(TO_MERGE);
 }
-// room dressing: each room gets its own props
+// ---------- placement ----------
+// Models face +Z. Against a wall they turn to face into the room, their back sits on the wall,
+// and they are kept inside the room. On a surface they sit fully on its top, turned like the surface.
+const WALL_ROT={z0:0,z1:Math.PI,x0:Math.PI/2,x1:-Math.PI/2};
+function dims(file,opts,rot){ const o=part(file,opts.names||null,opts); o.rotation.y=rot; o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o); }
+const clampv=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(Math.max(v,lo),hi);
+function wallSpot(file,opts,room,wall,along){
+  const r=ROOMS[room], rot=WALL_ROT[wall]+(opts.turn||0), b=dims(file,opts,rot), g=T/2+.03, y=opts.y??r.y0; let x,z;
+  if(wall[0]==='z'){ x=clampv(along,r.x0+g-b.min.x,r.x1-g-b.max.x); z= wall==='z0'? r.z0+g-b.min.z : r.z1-g-b.max.z; }
+  else { z=clampv(along,r.z0+g-b.min.z,r.z1-g-b.max.z); x= wall==='x0'? r.x0+g-b.min.x : r.x1-g-b.max.x; }
+  return {x,y,z,rot};
+}
+// u: 0..1 along the surface's long side, v: 0..1 across it
+function topSpot(surf,file,opts,u=.5,v=.5){
+  const sb=new THREE.Box3().setFromObject(surf), rot=surf.rotation.y+(opts.turn||0), b=dims(file,opts,rot), m=.02;
+  const longX=(sb.max.x-sb.min.x)>=(sb.max.z-sb.min.z), lerp=(lo,hi,t)=>lo>hi?(lo+hi)/2:lo+(hi-lo)*t;
+  const x=lerp(sb.min.x-b.min.x+m, sb.max.x-b.max.x-m, longX?u:v), z=lerp(sb.min.z-b.min.z+m, sb.max.z-b.max.z-m, longX?v:u);
+  return {x,y:opts.top??sb.max.y,z,rot};
+}
+const W=(file,room,wall,along,opts={},col=true)=>{ const s=wallSpot(file,opts,room,wall,along); return prop(file,opts.names||null,s.x,s.y,s.z,s.rot,opts,col); };
+const WM=(file,room,wall,along,y,opts={})=>{ const o=W(file,room,wall,along,{...opts,y},false); o.userData.wall=true; return o; };   // hung on a wall
+const ON=(surf,file,u,v,opts={},col=false)=>{ const s=topSpot(surf,file,opts,u,v); return prop(file,opts.names||null,s.x,s.y,s.z,s.rot,opts,col); };
+const DEC={};
 function buildDecor(){
-  const d=(f,x,y,z,r=0,o={},col=true)=>prop(f,null,x,y,z,r,o,col);
-  const Y=ATTIC_Y, H=Math.PI/2, PI=Math.PI;
+  const Y=ATTIC_Y, PI=Math.PI, BOX={scale:2.2}, PC={scale:1.4}, WC={scale:1.4};
   // A: the camp you start in
-  d('old_bed_frame',-17.4,0,27.6,0);
-  d('vintage_suitcase',-17.55,0,24.4,H,{},false);
-  d('WoodenTable_03',-8.4,0,29.6,PI);
-  d('WoodenChair_01',-8.4,0,28.6,PI,{scale:.55});
-  d('Lantern_01',-9.4,.83,29.6,0,{},false);
-  d('wall_clock',-17.82,2.05,20.5,H,{},false);
-  d('Rockingchair_01',-16.6,0,16.6,.8);
-  d('plastic_crate_01',-15.6,0,29.6,0,{scale:1.4}); d('plastic_crate_01',-15.6,.37,29.6,.3,{scale:1.4},false);
-  d('trashbag',-6.6,0,29.4,0,{},false);
+  W('old_bed_frame','A','x0',27.2);
+  W('vintage_suitcase','A','x0',23.9,{},false);
+  DEC.dresserA=W('WoodenTable_03','A','z1',-8.4);
+  ON(DEC.dresserA,'Lantern_01',.92,.5);
+  WM('wall_clock','A','z1',-8.4,2.05);
+  W('WoodenChair_01','A','z1',-16.4,{scale:.55});
+  { const c=W('plastic_crate_01','A','z1',-14.9,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
+  prop('Rockingchair_01',null,-16.5,0,16.9,.8);
+  W('trashbag','A','x1',29,{},false);
   // left hall
-  d('korean_fire_extinguisher_01',0,0,19.9,PI,{},false);
-  d('industrial_wall_lamp',2,2.1,20.08,PI,{},false);
-  d('cardboard_box_01',9,0,19.75,.2,{scale:2.2}); d('cardboard_box_01',9.7,0,19.6,-.3,{scale:2.2}); d('cardboard_box_01',9.3,.45,19.7,.5,{scale:2.2},false);
-  d('trashbag',-2,0,19.8,1,{},false);
-  d('Barrel_01',19.1,0,19.6); d('Barrel_01',19.75,0,19.0);
-  d('WetFloorSign_01',-3.5,0,15.8,.4,{},false);
+  W('korean_fire_extinguisher_01','LH','z1',0,{},false);
+  WM('industrial_wall_lamp','LH','z1',2,2.1);
+  { const b1=W('cardboard_box_01','LH','z1',9,BOX); W('cardboard_box_01','LH','z1',9.85,BOX); ON(b1,'cardboard_box_01',.5,.5,{...BOX,turn:.1}); }
+  W('trashbag','LH','z1',-2.2,{},false);
+  W('Barrel_01','LH','z1',19); W('Barrel_01','LH','z1',19.7);
+  W('WetFloorSign_01','LH','z0',-3.5,{},false);
   // stairway hall (ST)
-  d('hand_truck',28.05,0,10,-H,{},false);
-  d('steel_frame_shelves_02',28.15,0,-5,-H);
-  d('tool_cart',23.15,0,-10,H);
-  d('ladder_sectioned_01',28.3,0,14.5,-H,{},false);
-  d('cement_bag',23.1,0,12,H); d('cement_bag',23.15,.18,12.1,H+.2,{},false);
+  W('hand_truck','ST','x1',10,{},false);
+  W('steel_frame_shelves_02','ST','x1',-5);
+  DEC.cartST=W('tool_cart','ST','x0',-10);
+  W('ladder_sectioned_01','ST','x1',14.6,{},false);
+  { const b=W('cement_bag','ST','x0',12); ON(b,'cement_bag',.5,.5,{turn:.06}); }
   // right hall
-  d('metal_trash_can',-5,0,-20.55,0);
-  d('WetFloorSign_01',-8,0,-17.6,-.6,{},false);
-  d('Barrel_01',8.9,0,-20.3);
-  d('cardboard_box_01',5,0,-20.55,0,{scale:2.2}); d('cardboard_box_01',5.6,0,-20.5,.4,{scale:2.2});
-  d('korean_fire_extinguisher_01',-3,0,-15.45,0,{},false);
+  W('metal_trash_can','RH','z0',-5);
+  prop('WetFloorSign_01',null,-8,0,-17.6,-.6,{},false);
+  W('Barrel_01','RH','z0',7.3);
+  W('cardboard_box_01','RH','z0',4.6,BOX); W('cardboard_box_01','RH','z0',5.45,BOX);
+  W('korean_fire_extinguisher_01','RH','z1',-3,{},false);
   // B: office
-  d('drawer_cabinet',-8.2,0,-35.65,0);
-  d('WoodenTable_03',-14,0,-35.6,0);
-  d('WoodenChair_01',-14,0,-34.6,0,{scale:.55});
-  d('desk_lamp_arm_01',-14.45,.83,-35.75,0,{},false);
-  d('binder_notebook',-13.6,.83,-35.6,.3,{},false);
-  d('clipboard',-13.2,.83,-35.5,-.2,{},false);
-  d('steel_frame_shelves_02',-22.15,0,-24,H);
-  d('wall_clock',-9,2.05,-21.18,PI,{},false);
-  d('trashbag',-6.7,0,-21.7,0,{},false);
+  W('drawer_cabinet','B','z0',-8.2);
+  DEC.dresserB=W('WoodenTable_03','B','z0',-14);
+  ON(DEC.dresserB,'desk_lamp_arm_01',.12,.5); ON(DEC.dresserB,'binder_notebook',.55,.5,{turn:.3}); ON(DEC.dresserB,'clipboard',.88,.5,{turn:-.2});
+  W('steel_frame_shelves_02','B','x0',-24);
+  WM('wall_clock','B','z1',-9,2.05);
+  W('trashbag','B','x1',-21.9,{},false);
   // C: garage
-  d('covered_car',-1.6,0,-28,0);
-  d('portable_generator',-5.2,0,-25,H);
-  d('Barrel_01',-5.3,0,-30);
-  d('old_tyre',-2.1,0,-35.05,0,{rot:[Math.PI/2,0,0]});
-  d('propane_tank',4.6,0,-35.55);
-  d('tire_pump',8.1,0,-35.6,0,{},false);
+  prop('covered_car',null,-1.6,0,-28.2,0);
+  W('portable_generator','C','x0',-25.2);
+  W('metal_jerrycan','C','x0',-23.2,{turn:.3});
+  W('Barrel_01','C','x0',-30);
+  for(const x of [-4.6,-3.4,-2.2]) W('old_tyre','C','z0',x,{rot:[PI/2,0,0]});
+  W('rusted_wheel_rim_01','C','x1',-23.3,{},false);
+  DEC.cartC=W('tool_cart','C','x1',-33);
+  W('propane_tank','C','z0',4.6);
+  W('tire_pump','C','z0',7.6,{},false);
   // D: storage
-  d('old_military_compressor',10.5,0,-27,0);
-  d('portable_welding_cart',17.5,0,-29.3,0);
-  d('wooden_crate_01',13,0,-15.6,0,{scale:1.4}); d('wooden_crate_01',13,.49,-15.6,.15,{scale:1.4}); d('wooden_crate_01',14.25,0,-15.6,0,{scale:1.4});
-  d('Barrel_01',27.6,0,-29.25); d('Barrel_01',26.9,0,-29.4);
-  d('hand_truck',24,0,-29.4,PI,{},false);
+  W('old_military_compressor','D','x0',-27);
+  W('portable_welding_cart','D','z0',17.5);
+  { const c=W('wooden_crate_01','D','z1',13,WC); ON(c,'wooden_crate_01',.5,.5,{...WC,turn:.06}); W('wooden_crate_01','D','z1',14.3,WC); }
+  W('Barrel_01','D','z0',27.7); W('Barrel_01','D','z0',27.05);
+  W('hand_truck','D','z0',24.2,{},false);
   // BR: stair room
-  d('utility_box_01',40.1,0,-17,-H);
-  d('industrial_wall_lamp',33,2.1,-29.83,0,{},false);
-  d('cement_bag',30.2,0,-14.2,0); d('cement_bag',30.3,.18,-14.25,.2,{},false); d('cement_bag',31,0,-14.2,0);
-  d('Barrel_01',39.7,0,-14.4);
-  // E: workshop (a bit more advanced)
-  d('drill_press_01',40,0,10,-H);
-  d('bench_vice_01',39.1,.97,7.3,-H,{},false);   // on the workbench
-  d('WoodenTable_03',29.1,0,0,H);
-  d('classic_laptop',29.15,.83,.3,H,{},false);
-  d('vintage_radio_transceiver',29.15,.83,-.4,H,{},false);
-  d('circuit_board',29.2,.83,.8,.5,{},false);
-  d('drawer_cabinet',28.95,0,-6,H);
-  d('worn_metal_rack',29.05,0,12,H);
-  d('circuit_board',29.05,.95,12,.3,{},false); d('cardboard_box_01',29.05,1.6,11.8,0,{scale:2.2},false);
-  d('steel_frame_shelves_02',40.15,0,15,-H);
-  d('korean_fire_extinguisher_01',29.1,0,19.8,H,{},false);
+  W('utility_box_01','BR','x1',-17);
+  WM('industrial_wall_lamp','BR','z0',33,2.1);
+  { const b=W('cement_bag','BR','z1',30.2); ON(b,'cement_bag',.5,.5,{turn:.06}); W('cement_bag','BR','z1',31.1); }
+  W('Barrel_01','BR','x1',-14.3);
+  // E: workshop. The gray metal desk is the real workbench; a stool sits under it
+  const desk=W('metal_office_desk','E','x1',6); DEC.bench=desk;
+  ON(desk,'metal_toolbox',.18,.5); ON(desk,'retro_multimeter',.6,.4); ON(desk,'bench_vice_01',.92,.5);
+  { const db=new THREE.Box3().setFromObject(desk); const c=db.getCenter(new THREE.Vector3());
+    prop('WoodenTable_02',null,c.x,0,c.z,0,{},false); addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
+  W('drill_press_01','E','x1',10.2);
+  DEC.dresserE=W('WoodenTable_03','E','x0',0);
+  ON(DEC.dresserE,'classic_laptop',0,.5); ON(DEC.dresserE,'vintage_radio_transceiver',1,.5);
+  W('drawer_cabinet','E','x0',-6);
+  W('worn_metal_rack','E','x0',12);
+  W('steel_frame_shelves_02','E','x1',15);
+  W('korean_fire_extinguisher_01','E','x0',19.4,{},false);
   // warehouse extras
-  d('hand_truck',-21.6,0,13.4,H,{},false);
-  d('tool_cart',21.85,0,-5,-H);
-  d('korean_fire_extinguisher_01',-22.1,0,-12,H,{},false);
-  d('Barrel_01',21.6,0,9.2); d('Barrel_01',21.6,0,8.4);
-  d('plastic_crate_01',-21.5,0,-6,0,{scale:1.4}); d('plastic_crate_01',-21.5,.37,-6,.2,{scale:1.4},false);
-  // attic
-  d('old_bed_frame',39,Y,-24,0);
-  d('vintage_suitcase',24.4,Y,-20,H,{},false);
-  d('wicker_basket_01',25,Y,-22.2,0,{scale:1.3},false);
-  d('Rockingchair_01',30,Y,-27,.5);
-  d('wooden_crate_01',25.6,Y,10,H,{scale:1.4}); d('wooden_crate_01',25.6,Y+.49,10,H+.2,{scale:1.4});
-  d('plastic_crate_01',38.6,Y,12,0,{scale:1.4}); d('plastic_crate_01',38.6,Y+.37,12,.4,{scale:1.4},false);
-  d('Lantern_01',24,Y+1.6,-12,0,{},false);
-  d('trashbag',37.5,Y,-28.6,0,{},false);
-  d('cardboard_box_01',39,Y,6,0,{scale:2.2}); d('cardboard_box_01',38.9,Y+.45,6.1,.3,{scale:2.2},false);
+  W('hand_truck','WH','x0',13.4,{},false);
+  DEC.cartWH=W('tool_cart','WH','x1',-5);
+  W('korean_fire_extinguisher_01','WH','x0',-12,{},false);
+  W('Barrel_01','WH','x1',9.3); W('Barrel_01','WH','x1',8.6);
+  { const c=W('plastic_crate_01','WH','x0',-6.5,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
+  // attic (low walls under the sloped roof: only short things against the side walls)
+  W('old_bed_frame','AT','x1',-24);
+  W('vintage_suitcase','AT','x0',-20,{},false);
+  W('wicker_basket_01','AT','x0',-22.4,{scale:1.3},false);
+  W('Rockingchair_01','AT','z0',30);
+  { const c=W('wooden_crate_01','AT','x0',10,WC); ON(c,'wooden_crate_01',.5,.5,{...WC,turn:.06}); }
+  { const c=W('plastic_crate_01','AT','x1',12,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
+  prop('Lantern_01',null,24.4,Y+1.6,-12,0,{},false);   // on a big crate
+  W('trashbag','AT','z0',37.4,{},false);
+  { const b=W('cardboard_box_01','AT','x1',6,BOX); ON(b,'cardboard_box_01',.5,.5,{...BOX,turn:.1}); }
 }
 
 // doors
@@ -557,7 +566,7 @@ function buildDoors(){
   };
   doors.C=mk(1.5,-21); doors.E=mk(34.5,-13.5);
   addInteract(new THREE.Vector3(1.5,1.2,-21),{kind:'doorC'},2.2,2.2);
-  prop('power_box_01',null,36.9,1.0,-13.9,Math.PI,{},false);
+  prop('power_box_01',null,36.9,1.0,-13.9,Math.PI,{},false).userData.wall=true;
   const pi=addInteract(new THREE.Vector3(36.9,1.25,-13.95),{kind:'panel',label:'Power panel',grid:{cols:2,rows:1,items:[],only:'battery'}},.8);
   panel=pi;
 }
@@ -599,26 +608,29 @@ function updateShelfDisplay(c){
     g.position.set(along==='x'?cen.x+cx*L*.9:cen.x, c.box.min.y+SHELF_LEVELS[Math.min(it.y,3)]+.02, along==='z'?cen.z+cx*L*.9:cen.z);
     g.rotation.y=o.rotation.y; c.display.add(g); }
 }
+const CSPEC={ toolbox:['metal_toolbox',{scale:1.7}], crate:['old_military_crate',{scale:1.35,names:['old_military_crate_a','old_military_crate_loop_a','old_military_crate_latch_a','old_military_crate_cloth_a','old_military_crate_lid_a']}],
+  chest:['metal_tool_chest',{scale:1.25}], desk:['metal_office_desk',{}], shelf:['steel_frame_shelves_01',{scale:.1}] };
+const CW=(type,room,wall,along,loot,top)=>{ const [f,o]=CSPEC[type]; const s=wallSpot(f,o,room,wall,along); return addContainer(type,s.x,s.y,s.z,s.rot,loot,top); };
+const CON=(type,surf,u,v,loot)=>{ const [f,o]=CSPEC[type]; const s=topSpot(surf,f,o,u,v); return addContainer(type,s.x,s.y,s.z,s.rot,loot); };
 function buildContainers(){
-  const Y=ATTIC_Y, H=Math.PI/2, PI=Math.PI;
-  addContainer('crate',-21.6,0,-3,H,['ammo9','bandage']);
-  addContainer('toolbox',15,1.6,.75,.3,['leather']);
-  addContainer('toolbox',-7.8,.83,29.55,-.3,['sardines']);       // on the table in A
-  addContainer('shelf',-17.4,0,22,H,[]);
-  addContainer('crate',15,0,19.45,0,['leather','chili']);
-  addContainer('toolbox',25.5,1.6,3,.5,['ammo9']);
-  addContainer('desk',-21.9,0,-18.2,H,['scrap'],['toolbox',['bandage','leather']]);   // right hall
-  addContainer('crate',-21.6,0,-33,H,['key','ammo9']);
-  addContainer('crate',1.5,0,-35.15,0,['rifle','ammo762','ammo762']);
-  addContainer('toolbox',23.15,.97,-10,H+.3,[]);                  // on the cart in ST
-  addContainer('toolbox',7.1,.97,-33,PI-.3,['bandage']);
-  addContainer('desk',9.2,0,-26.5,-H,[],['chest',['pliers']]);     // garage: red tool chest hides the pliers
-  addContainer('desk',13.6,0,-29.35,0,['ammo9'],['crate',['leather','chili']]);   // D
-  addContainer('desk',30.4,0,-29.35,0,[],['toolbox',['leather']]);  // BR
-  addContainer('shelf',40,0,-8,-H,['medkit']);
-  addContainer('toolbox',24,Y+1.6,0,.4,['screwdriver','leather']);
-  addContainer('desk',38.6,Y,-4,-H,['scrap']);
-  addContainer('crate',31.5,Y,19.3,0,['ammo762','ammo762','medkit']);
+  const Y=ATTIC_Y;
+  CW('crate','WH','x0',-3,['ammo9','bandage']);
+  addContainer('toolbox',15,1.6,.75,.3,['leather']);            // on a crate stack
+  CON('toolbox',DEC.dresserA,.3,.5,['sardines']);
+  CW('shelf','A','x0',21.4,[]);
+  CW('crate','LH','z1',15,['leather','chili']);
+  addContainer('toolbox',25.5,1.6,3,.5,['ammo9']);              // on a crate stack
+  CW('desk','RH','x0',-18.2,['scrap'],['toolbox',['bandage','leather']]);
+  CW('crate','B','x0',-33,['key','ammo9']);
+  CW('crate','C','z0',1.5,['rifle','ammo762','ammo762']);
+  CON('toolbox',DEC.cartST,.5,.5,[]);
+  CON('toolbox',DEC.cartC,.5,.5,['bandage']);
+  CW('desk','C','x1',-26.5,[],['chest',['pliers']]);           // garage: red tool chest hides the pliers
+  CW('desk','D','z0',13.6,['ammo9'],['crate',['leather','chili']]);
+  CW('desk','BR','z0',30.4,[],['toolbox',['leather']]);
+  CW('shelf','E','x1',-8,['medkit']);
+  CW('desk','AT','x1',-1,['scrap'],['toolbox',['screwdriver','leather']]);
+  CW('crate','AT','z1',31.5,['ammo762','ammo762','medkit']);
 }
 
 // interactables
@@ -635,6 +647,8 @@ const locked = ()=>document.pointerLockElement===renderer.domElement;
 
 addEventListener('keydown', e=>{
   if(e.code==='Tab'||e.code==='Space') e.preventDefault();
+  // while playing, block browser shortcuts that reload or leave the page (Ctrl+R, F5, Ctrl+W where the browser allows it)
+  if(state!=='title' && state!=='loading' && (e.ctrlKey||e.metaKey||e.code==='F5'||e.code==='BrowserBack')) e.preventDefault();
   if(e.repeat) return;
   if(state==='inv'){
     if(e.code==='KeyR' && drag){ rotateDrag(); return; }
@@ -642,6 +656,7 @@ addEventListener('keydown', e=>{
     if(e.code==='Tab'||e.code==='KeyE'||e.code==='KeyI'||e.code==='Escape') closeInv();
     return;
   }
+  if(e.code==='Escape' && state==='play'){ try{ document.exitPointerLock(); }catch(er){} setPause(true); return; }
   keys[e.code]=true;
   if(state!=='play') return;
   if(e.code==='KeyR') startReload();
@@ -651,6 +666,8 @@ addEventListener('keydown', e=>{
   if(e.code==='Digit1'||e.code==='Digit2') swapGuns();
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; });
+// closing or reloading the tab mid-run asks first
+addEventListener('beforeunload', e=>{ if(state==='play'||state==='inv'||state==='pause'){ e.preventDefault(); e.returnValue=''; } });
 addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10) swapGuns(); });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; mouseDown=false; ads=false; });
 addEventListener('mousemove', e=>{ if(state!=='play'||!locked()) return;
@@ -683,7 +700,7 @@ function slide(np, old, axis){
 const WALK=4.2, SPRINT=7, CROUCH=2.1;
 let stepDist=0, bobT=0;
 function movePlayer(dt, canInput){
-  const wantCrouch = canInput && keys.KeyC;
+  const wantCrouch = canInput && (keys.KeyC||keys.ControlLeft);
   if(wantCrouch) P.crouch=true; else if(P.crouch && !collides(P.pos, STAND_H)) P.crouch=false;
   P.h = P.crouch ? CROUCH_H : STAND_H;
   const fwd = new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw));
@@ -1605,7 +1622,10 @@ function resetGame(){
     for(const t of c.loot) autoPlaceIn(c.grid,newItem(t,t==='rifle'?{mag:5}:{})); updateShelfDisplay(c); }
   updateHUD();
 }
-function startGame(){ if(state==='loading') return; audio(); decodeSounds(); el.title.style.display='none'; el.over.style.display='none'; el.hud.style.display='block'; resetGame(); state='play'; lockPointer(); }
+// fullscreen + keyboard lock: the only way a page can catch Ctrl+W (Chrome and Edge)
+function lockKeys(){ try{ const go=()=>{ if(navigator.keyboard&&navigator.keyboard.lock) navigator.keyboard.lock().catch(()=>{}); };
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go).catch(()=>{}); else go(); }catch(e){} }
+function startGame(){ if(state==='loading') return; audio(); decodeSounds(); lockKeys(); el.title.style.display='none'; el.over.style.display='none'; el.hud.style.display='block'; resetGame(); state='play'; lockPointer(); }
 function setPause(p){ if(p){ state='pause'; el.pause.style.display='flex'; } else { el.pause.style.display='none'; state='play'; lockPointer(); } }
 function gameOver(){
   state='over'; try{ document.exitPointerLock(); }catch(e){}
@@ -1627,7 +1647,7 @@ function updateHUD(){
 }
 function showMsg(h){ el.msg.innerHTML=h; el.msg.style.opacity=1; msgT=3; }
 function note(t){ el.note.textContent=t; el.note.style.opacity=1; noteT=1.8; }
-$('play').onclick=startGame; $('again').onclick=startGame; $('resume').onclick=()=>setPause(false);
+$('play').onclick=startGame; $('again').onclick=startGame; $('resume').onclick=()=>{ lockKeys(); setPause(false); };
 
 // ---------- loop ----------
 const clock=new THREE.Clock();
