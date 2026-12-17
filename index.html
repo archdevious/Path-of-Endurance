@@ -112,7 +112,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v9</div>
+<div id="ver">v10</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -545,7 +545,7 @@ function buildDecor(){
   W('Barrel_01','WH','x1',9.3); W('Barrel_01','WH','x1',8.6);
   { const c=W('plastic_crate_01','WH','x0',-6.5,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
   // attic (low walls under the sloped roof: only short things against the side walls)
-  W('old_bed_frame','AT','x1',-24);
+  W('old_bed_frame','AT','x1',-13);
   W('vintage_suitcase','AT','x0',-20,{},false);
   W('wicker_basket_01','AT','x0',-22.4,{scale:1.3},false);
   W('Rockingchair_01','AT','z0',30);
@@ -916,7 +916,7 @@ function dropWorld(type, pos, extra){
 function removeWorld(wi){ scene.remove(wi.g); scene.remove(wi.hb); worldItems.splice(worldItems.indexOf(wi),1); }
 const LOOSE = [
   ['ammo762',-15.6,9.75,3.76],   // top of the climbable rack
-  ['leather',-15,27],['leather',25.5,-8],['chili',9,-13.4],['sardines',11.25,2.25],['bandage',20,-19.5],['sardines',33,-17],
+  ['leather',-15,27],['leather',25.5,-8],['chili',17.2,-9.75,2.06],['sardines',11.25,2.25],['bandage',20,-19.5],['sardines',33,-17],
   ['leather',33,-10,ATTIC_Y],['chili',30,3,ATTIC_Y],['bandage',34.5,10,ATTIC_Y],
 ];
 
@@ -1212,8 +1212,8 @@ function buildViews(){
     const fr2=stats(box.min.z-.05,zF1+.02); holder.position.x-=fr2.top.x;
     const yF2=ys(box.min.z-.05,zF1+.02);
     const sb=new THREE.Box3().setFromObject(scopeMesh); const sc=sb.getCenter(new THREE.Vector3());
-    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.12,-.17,-.5), aim:new THREE.Vector3(0,-yF2-.004,-.55), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
-      grips:{R:{pos:[.01,-.07,L*.5*.42],f:[0,.2,-1],n:[-1,0,0],curl:1.1}, L:{pos:[-.03,-.06,-L*.5*.06+.04],f:[.35,.15,-.9],n:[.9,.6,0],curl:.9}}}; }
+    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.08,-.16,-.5), aim:new THREE.Vector3(0,-yF2-.004,-.45), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
+      grips:{R:{pos:[.01,-.07,L*.5*.42],f:[0,.2,-1],n:[-1,0,0],curl:1.1}, L:{pos:[-.03,-.06,-L*.5*.3],f:[.35,.15,-.9],n:[.9,.6,0],curl:.9}}}; }
   // bolt: pivot on the bolt's own axis so it can lift and slide back
   { const V=VIEW.rifle, H=V.holder; let bm=null; H.traverse(o=>{ if(o.name==='bolt_action_rifle_7_62_bolt_a') bm=o; });
     if(bm){ H.updateMatrixWorld(true); V.pivot.updateMatrixWorld(true);
@@ -1375,13 +1375,28 @@ function setupRifleArms(){
   for(const s of ['R','L']){ const up=B['UpArm_'+s], fore=B['Forearm_'+s], ctrl=B['IK_Hand_Cntrl_'+s], hand=B['Hand_'+s];
     RA[s]={up,fore,ctrl,hand,upQ:up.quaternion.clone(),foreQ:fore.quaternion.clone(),ctrlP:ctrl.position.clone(),ctrlQ:ctrl.quaternion.clone(),
       end:fore.worldToLocal(hand.getWorldPosition(new THREE.Vector3())), restQ:relQ(ctrl), sh:root.worldToLocal(up.getWorldPosition(new THREE.Vector3()))}; }
+  // how each hand sits on the pistol in the idle pose, measured against the pistol's sight line:
+  // the same hold is then laid onto the rifle (grip hand on the wrist of the stock, other hand under the forend)
+  const sb=model.getObjectByName(PV.bone.name), mS=toRig.clone().multiply(sb.matrixWorld);
+  const O=PV.R0.clone().applyMatrix4(mS), fw=PV.F0.clone().applyMatrix4(mS).sub(O).normalize(), upd=PV.up.clone().transformDirection(mS);
+  upd.addScaledVector(fw,-upd.dot(fw)).normalize(); const Qi=frameQ(fw,upd).invert();
+  for(const s of ['R','L']){ const A=RA[s]; const hp=new THREE.Vector3().setFromMatrixPosition(A.hand.matrixWorld).applyMatrix4(toRig);
+    A.relP=hp.sub(O).applyQuaternion(Qi); A.relQ=Qi.clone().multiply(relQ(A.ctrl)); }
   // the arm whose shoulder ends up on the left holds the grip; turn the body so the other shoulder comes forward to reach the forend
   const pre=v=>new THREE.Vector3(-v.x,v.y,v.z);
   const sR=pre(RA.R.sh), sL=pre(RA.L.sh); const [g,o]= sR.x<sL.x ? ['R','L'] : ['L','R'];
   RA.G=RA[g]; RA.S=RA[o]; const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const a=Math.asin(Math.max(-.9,Math.min(.9,.3/dx))); root.rotation.y=a;
   const mid=pg.clone().add(ps).multiplyScalar(.5).applyAxisAngle(new THREE.Vector3(0,1,0),a);
-  root.position.set(-.02,-.3,0).sub(mid);
+  root.position.set(-.02,-.3,0).sub(mid); RA.base=root.position.clone();
+}
+function frameQ(fw,up){ const sd=new THREE.Vector3().crossVectors(up,fw).normalize(); const u=new THREE.Vector3().crossVectors(fw,sd); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(sd,u,fw)); }
+// a hand pose laid onto the rifle: frame origin (view space) + the rifle's forward and up
+function holdOn(A,originV,fwV,upV){
+  const root=RA.root; root.updateMatrixWorld(true); const M=new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(view.matrixWorld);
+  const o=originV.clone().applyMatrix4(M), f=fwV.clone().transformDirection(M), u=upV.clone().transformDirection(M); u.addScaledVector(f,-u.dot(f)).normalize();
+  const Q=frameQ(f,u); const pr=o.add(A.relP.clone().applyQuaternion(Q));
+  return {pos:pr.applyMatrix4(new THREE.Matrix4().copy(M).invert()), q:Q.multiply(A.relQ)};
 }
 const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_p1=new THREE.Vector3(),_p2=new THREE.Vector3(),_rq=new THREE.Quaternion(),_rq2=new THREE.Quaternion(),_sc=new THREE.Vector3();
 // pose one arm: hand control at a point (view space) with an orientation (rig space), elbow/shoulder by a few solver passes
@@ -1421,22 +1436,33 @@ function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
   // move the bolt part itself
   if(V.bolt){ V.bolt.piv.quaternion.setFromAxisAngle(V.bolt.axis, V.bolt.side*1.15*ph.lift); V.bolt.piv.position.copy(V.bolt.base).addScaledVector(V.bolt.axis,V.bolt.travel*ph.slide); }
+  // the body follows the rifle (aiming raises both together, so the arms keep their shape)
+  RA.root.position.copy(RA.base).add(V.pivot.position).sub(V.hip);
   V.pivot.updateMatrixWorld(true);
   const toView=p=>view.worldToLocal(V.pivot.localToWorld(p.clone()));
-  const grip=toView(new THREE.Vector3(...V.grips.R.pos)), fore=toView(new THREE.Vector3(...V.grips.L.pos));
-  let hand=grip, q=RA.G.restQ.clone().multiply(GRIP_ADJ);
+  const fwV=toView(new THREE.Vector3(0,0,-1)).sub(toView(new THREE.Vector3())).normalize(), upV=toView(new THREE.Vector3(0,1,0)).sub(toView(new THREE.Vector3())).normalize();
+  const gH=holdOn(RA.G, toView(new THREE.Vector3(...V.grips.R.pos)).addScaledVector(upV,HOLD_UP), fwV, upV);
+  const sH=holdOn(RA.S, toView(new THREE.Vector3(...V.grips.L.pos)).addScaledVector(upV,HOLD_UP_FORE), fwV, upV);
+  let hand=gH.pos, q=gH.q;
   if(ph.reach>0 && V.bolt){
-    const h=view.worldToLocal(V.bolt.knob.clone().applyMatrix4(V.bolt.mesh.matrixWorld));
+    const h=view.worldToLocal(V.bolt.knob.clone().applyMatrix4(V.bolt.mesh.matrixWorld)).addScaledVector(upV,.045).addScaledVector(fwV,-.03);
     let tgt=h;
     if(ph.load>=0){ // between bolt strokes: down to the belt for rounds, then press them in from above, twice
-      const c=(ph.load*2)%1, belt=new THREE.Vector3(-.24,-.42,-.1), act=view.worldToLocal(V.bolt.port.clone().applyMatrix4(V.holder.matrixWorld));
+      const c=(ph.load*2)%1, belt=new THREE.Vector3(-.24,-.42,-.1), act=view.worldToLocal(V.bolt.port.clone().applyMatrix4(V.holder.matrixWorld)).addScaledVector(upV,.06);
       const k=Math.sin(c*Math.PI); tgt=act.clone().lerp(belt,k); if(ph.load<.03||ph.load>.97) tgt=h.clone().lerp(tgt,Math.min(ph.load,1-ph.load)/.03); }
-    const arc=Math.sin(ph.reach*Math.PI)*.035;   // cross over the top of the rifle
-    hand=grip.clone().lerp(tgt,ph.reach); hand.y+=arc;
-    q=q.slerp(RA.G.restQ.clone().multiply(BOLT_ADJ),ph.reach);
+    const arc=Math.sin(ph.reach*Math.PI)*.05;   // cross over the top of the rifle
+    hand=hand.clone().lerp(tgt,ph.reach).addScaledVector(upV,arc);
   }
   poseRigArm(RA.G,hand,q);
-  poseRigArm(RA.S,fore,RA.S.restQ.clone().multiply(FORE_ADJ));
+  poseRigArm(RA.S,sH.pos,sH.q);
+}
+const HOLD_UP=.08, HOLD_UP_FORE=.08;
+// the vise belongs on the workbench in E only: remove any stray copy anywhere else
+function removeStrays(){
+  const bench=DEC.bench?new THREE.Box3().setFromObject(DEC.bench).expandByScalar(1.5):null; const gone=[];
+  for(const top of scene.children){ let vise=false; top.traverse(o=>{ if(o.name&&o.name.startsWith('bench_vice')) vise=true; }); if(!vise) continue;
+    const p=new THREE.Box3().setFromObject(top).getCenter(new THREE.Vector3()); if(!bench||!bench.containsPoint(p)) gone.push(top); }
+  for(const o of gone) scene.remove(o);
 }
 function onWeaponChange(){ G.reloading=0; G.cd=.3; updateHUD(); }
 function swapGuns(){ if(!inv.hasBelt||!inv.belt||swapT>0||G.reloading>0) return; swapT=.8; swapStage=0; sfx.swap(); }
@@ -1757,7 +1783,7 @@ function resetGame(){
 // fullscreen + keyboard lock: the only way a page can catch Ctrl+W (Chrome and Edge)
 function lockKeys(){ try{ const go=()=>{ if(navigator.keyboard&&navigator.keyboard.lock) navigator.keyboard.lock().catch(()=>{}); };
   if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go).catch(()=>{}); else go(); }catch(e){} }
-function startGame(){ if(state==='loading') return; audio(); decodeSounds(); lockKeys(); el.title.style.display='none'; el.over.style.display='none'; el.hud.style.display='block'; resetGame(); state='play'; lockPointer(); }
+function startGame(){ if(state==='loading') return; audio(); decodeSounds(); lockKeys(); el.title.style.display='none'; el.over.style.display='none'; el.hud.style.display='block'; resetGame(); removeStrays(); state='play'; lockPointer(); }
 function setPause(p){ if(p){ state='pause'; el.pause.style.display='flex'; } else { el.pause.style.display='none'; state='play'; lockPointer(); } }
 function gameOver(){
   state='over'; try{ document.exitPointerLock(); }catch(e){}
@@ -1834,7 +1860,7 @@ function precompile(){ // prepare every material now so the first drop or spark 
 loadAll().then(()=>{
   scene.background=MODELS.sky;
   setupPistolPack();
-  buildMap(); buildProps(); buildDoors(); buildContainers(); setupPortals();
+  buildMap(); buildProps(); buildDoors(); buildContainers(); setupPortals(); removeStrays();
   benchGrid={cols:4,rows:2,items:[]}; interacts.find(i=>i.kind==='bench').grid=benchGrid;
   buildViews(); makeIcons(); precompile(); renderer.shadowMap.needsUpdate=true;
   state='title'; $('play').disabled=false; $('play').textContent='PLAY';
