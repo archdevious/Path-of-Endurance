@@ -105,7 +105,7 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
-  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): Q swaps guns</label>
+  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): mouse wheel switches guns</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
   <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v19</div>
+<div id="ver">v20</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -1170,7 +1170,7 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{ keys[e.code]=false; if(e.code==='KeyR'){ G.rHold=0; G.rUsed=false; } });
 // closing or reloading the tab mid-run asks first
 addEventListener('beforeunload', e=>{ if(state==='play'||state==='inv'||state==='pause'){ e.preventDefault(); e.returnValue=''; } });
-addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10) swapGuns(); });
+addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10){ if(inv.rack&&inv.rack.length) rackCycle(e.deltaY>0?1:-1); else swapGuns(); } });   // the test rack: the wheel goes through every gun
 addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; mouseDown=false; ads=false; });
 addEventListener('mousemove', e=>{ if(state!=='play'||!locked()) return;
   const zoom=scoped()?.4:ads?.64:1; const s=.0022*zoom; P.yaw -= e.movementX*s; P.pitch -= e.movementY*s; P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch)); });
@@ -1359,7 +1359,7 @@ const ITEMS = {
 const WEAPONS = {
   pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:1.5,walk:3,sprint:5,air:6}, adsMul:.53, sound:'shot'},
   carbine:{ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:.7,walk:2.2,sprint:5,air:6}, adsMul:.3, sound:'rifle'},
-  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:2.6, recoil:.15, kick:1.6, spread:{stand:.3,walk:2.5,sprint:5,air:6}, adsMul:.05, sound:'rifle'},
+  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:.3,walk:2.5,sprint:5,air:6}, adsMul:.05, sound:'rifle'},
   rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:.9,walk:2.5,sprint:5,air:6}, adsMul:.35, sound:'rifle'},
 };
 const magSize=w=>w.type==='pistol'&&w.mod==='extmag'?25:WEAPONS[w.type].mag;
@@ -1443,7 +1443,7 @@ const LOOSE = [
 // ---------- backpack & side panels ----------
 const CELL=56;
 const bag={cols:6,rows:4,items:[]};
-const inv={ hand:null, belt:null, hasBelt:false, bigPack:false };
+const inv={ hand:null, belt:null, hasBelt:false, bigPack:false, rack:null };
 let uid=1;
 function fitsIn(g,x,y,w,h,ignore){
   if(x<0||y<0||x+w>g.cols||y+h>g.rows) return false;
@@ -1899,11 +1899,20 @@ function updatePack(dt){
 // ---------- rifle: the AK-74M pack (LokitoBlu, CC BY 4.0), mirrored to left-handed; its own camera is cancelled so the gun moves, not the view ----------
 let AV=null; const PACKS={}; const _akM=new THREE.Matrix4();
 const PACK_CFG={   // first-person long guns: an animated arms pack each (mirrored to left-handed); the sniper borrows the carbine's arms
-  rifle:  {file:'fps_ak', cam:'Camera_49', fix:[Math.PI/2,0,.025], clips:{idle:'Idle',walk:'Walk',fire:'Shot',fast:'Reload_Fast',full:'Reload_Complete'}, loop:true, mesh:'Object_71', gunNode:'Gun_56', bands:[[0,.1],[.42,.6]]},
+  rifle:  {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'akStatic', len:'akLen', flip:'akFlip', sights:[[0,.1],[.42,.6]]},
   carbine:{file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose/},
-  sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle'},
+  sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle', len:'snLen', flip:'snFlip'},
 };
-function setupAKPack(){ for(const k in PACK_CFG) PACKS[k]=makePack(k,PACK_CFG[k]); }
+function bakeAK(){   // a still AK from the AK pack's idle pose, its barrel turned onto the z axis
+  const g=MODELS.fps_ak, m=g.scene; const mx=new THREE.AnimationMixer(m); mx.clipAction(g.animations.find(c=>c.name==='Idle')).play(); mx.update(0); m.updateMatrixWorld(true);
+  const o=m.getObjectByName('Object_71'), v=new THREE.Vector3(), pos=[];
+  for(let i=0;i<o.geometry.attributes.position.count;i++){ o.getVertexPosition(i,v); v.applyMatrix4(o.matrixWorld); pos.push(v.x,v.y,v.z); }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',o.geometry.attributes.uv); geo.setIndex(o.geometry.index);
+  geo.computeBoundingBox(); const sz=geo.boundingBox.getSize(new THREE.Vector3()); const ax=sz.x>sz.y&&sz.x>sz.z?'x':sz.y>sz.z?'y':'z';
+  if(ax==='x') geo.rotateY(Math.PI/2); if(ax==='y') geo.rotateX(Math.PI/2);
+  geo.rotateZ(RTUNE.akRoll); geo.computeVertexNormals(); mx.stopAllAction();
+  const grp=new THREE.Group(); grp.add(new THREE.Mesh(geo,o.material)); MODELS.akStatic={scene:grp}; }
+function setupAKPack(){ bakeAK(); for(const k in PACK_CFG) PACKS[k]=makePack(k,PACK_CFG[k]); }
 function makePack(type,C){
   const g=MODELS[C.file], model=C.attach?SkeletonUtils.clone(g.scene):g.scene; const root=new THREE.Group(), inner=new THREE.Group(); inner.matrixAutoUpdate=false; inner.add(model); root.add(inner); view.add(root);
   model.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=false; o.receiveShadow=false; } });
@@ -1930,7 +1939,7 @@ function makePack(type,C){
     const sm=MODELS[C.attach].scene.clone(true); const sb=new THREE.Box3().setFromObject(sm), ss=sb.getSize(new THREE.Vector3());
     const rearV=new THREE.Vector3(0,0,0), n=pv.filter(p=>p.z>z1-.05*L); n.forEach(p=>rearV.add(p)); rearV.multiplyScalar(1/n.length);
     const dir=new THREE.Vector3().subVectors(muzzleV,rearV).normalize(), up=new THREE.Vector3(0,1,0).addScaledVector(dir,-dir.y).normalize(), sd=new THREE.Vector3().crossVectors(dir,up);
-    const k=L*RTUNE.snLen/ss.z, mz2=RTUNE.snFlip?1:-1;   // model's barrel runs along its z axis
+    const k=L*RTUNE[C.len]/ss.z, mz2=RTUNE[C.flip]?1:-1;   // model's barrel runs along its z axis
     const basis=new THREE.Matrix4().makeBasis(sd.clone().multiplyScalar(-mz2),up,dir.clone().multiplyScalar(mz2));
     const c=sb.getCenter(new THREE.Vector3());
     const M=new THREE.Matrix4().compose(new THREE.Vector3(),new THREE.Quaternion().setFromRotationMatrix(basis),new THREE.Vector3(k,k,k));
@@ -1938,7 +1947,11 @@ function makePack(type,C){
     const off=new THREE.Vector3(c.x,c.y+RTUNE.snUp/k,endZ).applyMatrix4(M); const pos=rearV.clone().sub(off);
     M.setPosition(pos); const local=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld).multiply(M);
     sm.matrixAutoUpdate=false; sm.matrix.copy(local); sm.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } }); gun.add(sm);
-    const fv=muzzleV.clone().addScaledVector(dir,L*(RTUNE.snLen-1)); A.muzzleG=fv.applyMatrix4(toGun); }
+    const fv=muzzleV.clone().addScaledVector(dir,L*(RTUNE[C.len]-1)); A.muzzleG=fv.applyMatrix4(toGun);
+    if(C.sights){   // aim along the attached gun's own sights
+      gun.updateMatrixWorld(true); const q=[]; sm.traverse(o=>{ if(o.isMesh){ const pa=o.geometry.attributes.position; for(let i=0;i<pa.count;i++) q.push(new THREE.Vector3().fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld).applyMatrix4(toView)); } });
+      let a0=1e9,a1=-1e9; for(const p of q){ a0=Math.min(a0,p.z); a1=Math.max(a1,p.z); } const LL=a1-a0, bd=(a,b)=>q.filter(p=>p.z>=a0+a*LL&&p.z<=a0+b*LL);
+      A.F0=top(bd(...C.sights[0])).clone().applyMatrix4(toGun); A.R0=top(bd(...C.sights[1])).clone().applyMatrix4(toGun); } }
   if(C.hide) model.traverse(o=>{ if(o.isMesh && C.hide.test(o.name+' '+(o.material&&o.material.name))) o.visible=false; });
   A.hip=new THREE.Vector3(...RTUNE.akHip); A.aimAt=new THREE.Vector3(0,-.004,-.24);
   root.visible=false; return A;
@@ -2054,7 +2067,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={snLen:1.25,snFlip:0,snUp:0,akHip:[-.03,-.06,.02],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={akLen:1.0,akFlip:1,akRoll:0,snLen:1.25,snFlip:1,snUp:0,akHip:[-.03,-.06,.02],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -2527,6 +2540,10 @@ function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.f
 function tagSurface(){   // town meshes go on layer 2, so the tunnels can skip drawing them
   const walk=o=>{ if(o===camera||(UG&&o===UG.g)) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
   for(const c of [...scene.children]) walk(c); camera.layers.enable(2); sun.shadow.camera.layers.enable(2); }
+function rackCycle(dir){   // guns kept to one side, outside the backpack
+  if(G.reloading>0||swapT>0) return; const all=[inv.hand,...inv.rack].filter(Boolean); if(all.length<2) return;
+  const order=['pistol','rifle','carbine','sniper']; all.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+  const i=all.indexOf(inv.hand), nx=all[(i+dir+all.length)%all.length]; inv.rack=all.filter(g=>g!==nx); inv.hand=nx; onWeaponChange(); sfx.swap(); note(ITEMS[nx.type].name); }
 function cycleGun(){   // Q: the next gun in the backpack goes to your hands, the one in your hands goes back in the pack
   const guns=bag.items.filter(i=>ITEMS[i.type].weapon); if(!guns.length||G.reloading>0) return; const nx=guns[0], cur=inv.hand;
   bag.items.splice(bag.items.indexOf(nx),1);
@@ -2597,7 +2614,7 @@ const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
   const ids=[...ROUTES.map((r,i)=>i),'T',...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
-    inv:{hand:inv.hand,belt:inv.belt,hasBelt:inv.hasBelt,bigPack:inv.bigPack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
+    inv:{hand:inv.hand,belt:inv.belt,hasBelt:inv.hasBelt,bigPack:inv.bigPack,rack:inv.rack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
   for(const c of containers){ const k='c'+keyOf(c.hb.position); S.grids[k]=c.grid.items; S.opened[k]=!!c.opened; }
   for(const i of interacts) if(i.kind==='bench') S.grids['b'+keyOf(i.hb.position)]=i.grid.items;
@@ -2617,7 +2634,7 @@ function loadGame(n){
   const ok=i=>i&&ITEMS[i.type];
   if(S.xp) Object.assign(XP,S.xp); for(const k of S.perks||[]) if(PERKS[k]) PERK.add(k); lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
   Object.assign(P,{hp:S.P.hp,stam:S.P.stam,food:S.P.food,yaw:S.P.yaw,pitch:S.P.pitch}); P.pos.fromArray(S.P.pos); starveT=S.starveT||0; kills=S.kills||0; uid=Math.max(uid,S.uid||0);
-  inv.hand=ok(S.inv.hand)?S.inv.hand:null; inv.belt=ok(S.inv.belt)?S.inv.belt:null; inv.hasBelt=!!S.inv.hasBelt; inv.bigPack=!!S.inv.bigPack;
+  inv.hand=ok(S.inv.hand)?S.inv.hand:null; inv.belt=ok(S.inv.belt)?S.inv.belt:null; inv.hasBelt=!!S.inv.hasBelt; inv.bigPack=!!S.inv.bigPack; inv.rack=S.inv.rack?S.inv.rack.filter(ok):null;
   bag.cols=S.bag.cols; bag.rows=S.bag.rows; bag.items.length=0; bag.items.push(...S.bag.items.filter(ok));
   for(const wi of [...worldItems]) removeWorld(wi); for(const [t,p,r] of S.world||[]) if(ITEMS[t]) spawnWorld(t,p[0],p[1],p[2],r);
   for(const c of containers){ const k='c'+keyOf(c.hb.position); if(S.grids[k]){ c.grid.items.length=0; c.grid.items.push(...S.grids[k].filter(ok)); }
@@ -2648,8 +2665,8 @@ function resetGame(){
   P.pos.set(-15.5,0,84); P.vel.set(0,0,0); starveT=0;   // house A, facing the front door
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.hasBelt=false; inv.bigPack=false; inv.belt=null;
-  inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
-  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.bigPack=true; bag.cols=8; bag.rows=packRows(); inv.hand=newItem('rifle',{mag:30}); for(const t of ['carbine','sniper']) autoPlace(newItem(t,{mag:WEAPONS[t].mag})); autoPlace(p); for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start
+  inv.rack=null; inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
+  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.bigPack=true; bag.cols=8; bag.rows=packRows(); inv.hand=newItem('rifle',{mag:30}); inv.rack=[p,...['carbine','sniper'].map(t=>newItem(t,{mag:WEAPONS[t].mag}))]; for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
   makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
