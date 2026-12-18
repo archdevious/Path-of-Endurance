@@ -118,7 +118,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v12</div>
+<div id="ver">v13</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -156,8 +156,8 @@ function concreteTex(){
 
 // ---------- assets ----------
 const MODEL_FILES = ['service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
-  'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','painted_wooden_bench','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree'];
-const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor'];
+  'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
+const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor'];
 const MODELS = {};
 let loadedCount=0;
 const gltfLoader = new GLTFLoader();
@@ -285,8 +285,8 @@ function buildYard(){
     const c=new THREE.Box3(new THREE.Vector3(a,0,Y.z1-.15),new THREE.Vector3(b,3,Y.z1+.15)); c.hole=true; colliders.push(c); }
   // front yard
   prop('wooden_picnic_table',null,8,0,34,0);
-  prop('outdoor_table_chair_set_01',null,20,0,33,.4);
-  prop('covered_car',null,32,0,27.6,Math.PI/2);
+  for(const x of [31.6,34.5,37.4,40.3,43.2]) prop('covered_car',null,x,0,23.6,0);   // parked in a row facing the building
+  for(const z of [35,39.5]) for(const x of [-2,2.5,12.5,17]) prop('outdoor_table_chair_set_01',null,x,0,z,0);   // outdoor seating, two rows of four
   prop('street_lamp_01',null,-3,0,43,Math.PI,{},true); prop('street_lamp_01',null,25,0,43,Math.PI,{},true);
   prop('fire_hydrant',null,-24.5,0,40);
   prop('planter_box_01',null,-16,0,30.55); prop('planter_box_01',null,-4,0,30.55);
@@ -294,8 +294,8 @@ function buildYard(){
   prop('metal_trash_can',null,-4.5,0,21.3,0);
   // dumpsters (scaled to a real 1.9 m wide), backs against the yard walls
   { const b=dims('trash_dumpster',{},0), sc=1.9/(b.max.x-b.min.x), dz=(b.max.z-b.min.z)*sc;
-    prop('trash_dumpster',null,25,0,Y.z0+.05+dz/2,0,{scale:sc});            // back walkway, behind D
-    prop('trash_dumpster',null,-24.9,0,34,Math.PI/2,{scale:sc}); }           // front yard, west corner
+    prop('trash_dumpster',null,25,0,Y.z0+.05+dz/2,Math.PI,{scale:sc});            // back walkway, behind D, back to the wall
+    prop('trash_dumpster',null,Y.x0+.05+dz/2,0,36,-Math.PI/2,{scale:sc}); }        // front yard, west corner, back to the wall
   // back walkway
   prop('dead_tree_trunk',null,30,0,-35,0,{},false);
   prop('concrete_road_barrier',null,20,0,-38.6,0);
@@ -304,12 +304,13 @@ function buildYard(){
 }
 // ---------- the neighborhood: street, sidewalks, two houses, the park and its hill, the alley, the map wall ----------
 const MAPB={x0:-58.5,x1:117.5,z0:-50,z1:110};
-const HILL={x:71.5,z:2,rx:18,rz:16,h:7.5};
+const HILL={x:71.5,z:2,rx:22.5,rz:20,h:7.5};
 function groundAt(x,z){   // the ground is flat except the park hill: an uneven, rounded mound, steeper on the road side
   const dx=(x-HILL.x)/HILL.rx, dz=(z-HILL.z)/HILL.rz; if(dx*dx+dz*dz>2.6) return 0;
   const a=Math.atan2(dz,dx), wob=1+.14*Math.sin(3*a+1.1)+.07*Math.sin(5*a+2.3)+.05*Math.sin(2*a-.4);
   const sx=dx>0?dx*1.25:dx, d=Math.sqrt(sx*sx+dz*dz)/wob; if(d>=1) return 0;
-  const t=1-d*d; return HILL.h*t*t*(1+.05*Math.sin(x*.7)*Math.cos(z*.6));
+  const t=1-d*d, edge=Math.min(1,Math.max(0,(x-49.5)/5))*Math.min(1,Math.max(0,(91.5-x)/5));   // fades out before the park edge
+  return HILL.h*t*t*edge*(1+.05*Math.sin(x*.7)*Math.cos(z*.6));
 }
 const HILLBOX=new THREE.Box3(new THREE.Vector3(HILL.x-HILL.rx*1.4,-.1,HILL.z-HILL.rz*1.4),new THREE.Vector3(HILL.x+HILL.rx*1.4,HILL.h*1.15,HILL.z+HILL.rz*1.4));
 const _tr=new THREE.Ray(), _tp=new THREE.Vector3();
@@ -324,6 +325,26 @@ let EXT_MAT=null;   // outside face of walls built while this is set (house sidi
 const HINGES=[], LADDERS=[], AREAS=[], BENCHES=[];
 function flat(tex,x0,x1,z0,z1,y,rep=4){ const w=x1-x0, d=z1-z0; const g=new THREE.PlaneGeometry(w,d); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w/rep,uv.getY(i)*d/rep);
   const m=new THREE.Mesh(g,wallMat(tex)); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y,(z0+z1)/2); m.receiveShadow=true; scene.add(m); return m; }
+// raised sidewalk (a 12 cm curb you step up onto)
+function walk(x0,x1,z0,z1){ const w=x1-x0, d=z1-z0, h=.12; const g=boxUV(w,h,d,2); const m=new THREE.Mesh(g,wallMat('concrete_pavement')); m.position.set((x0+x1)/2,h/2,(z0+z1)/2); m.receiveShadow=true; scene.add(m); SOLIDS.push(m);
+  const b=new THREE.Box3(new THREE.Vector3(x0,0,z0),new THREE.Vector3(x1,h,z1)); b.hole=true; colliders.push(b); }
+// the park path: one winding loop around the hill that follows the ground, with branches out to the sidewalks
+const PATH_LOOP=[], PATH_ALL=[];
+function ribbon(pts,w){ const pos=[], uv=[], idx=[]; let L=0;
+  for(let i=0;i<pts.length;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], p=pts[i]; let tx=b[0]-a[0], tz=b[1]-a[1]; const tl=Math.hypot(tx,tz)||1; tx/=tl; tz/=tl;
+    if(i) L+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+    for(const s of [-1,1]){ const x=p[0]-tz*s*w/2, z=p[1]+tx*s*w/2; pos.push(x,groundAt(x,z)+.03,z); uv.push((s+1)/2*w/3,L/3); } }
+  for(let i=0;i<pts.length-1;i++){ const a=i*2; idx.push(a,a+2,a+1, a+1,a+2,a+3); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  if(!ribbon.mat){ ribbon.mat=wallMat('stony_dirt_path').clone(); ribbon.mat.side=THREE.DoubleSide; }
+  const m=new THREE.Mesh(g,ribbon.mat); m.receiveShadow=true; scene.add(m); return m; }
+function loopPt(t){ const a=t*Math.PI*2, r=1+.09*Math.sin(2*a+.7)+.05*Math.sin(3*a+2); return [HILL.x+Math.cos(a)*17.5*r, HILL.z+Math.sin(a)*31*r]; }
+function parkPaths(){
+  const N=180; for(let i=0;i<=N;i++) PATH_LOOP.push(loopPt(i/N));
+  ribbon(PATH_LOOP,2.2); PATH_ALL.push(...PATH_LOOP);
+  const branch=(t,to)=>{ const p=loopPt(t), pts=[]; for(let k=0;k<=14;k++){ const u=k/14, bend=Math.sin(u*Math.PI)*2.5; pts.push([p[0]+(to[0]-p[0])*u+bend, p[1]+(to[1]-p[1])*u]); } ribbon(pts,2); PATH_ALL.push(...pts); };
+  branch(0,[93.6,4]); branch(.29,[86,54.1]); branch(.62,[53,-40.2]);   // to the sidewalk by the road, to the front sidewalk, to the alley
+}
 function area(x,z,r){ const g=new THREE.Group(); scene.add(g); const a={g,x,z,r}; AREAS.push(a); return a; }
 const into=(a,o)=>{ a.g.add(o); return o; };   // props of an area: hidden while you are far away
 // a hinged door or gate leaf: E opens or closes it from either side
@@ -347,18 +368,18 @@ function toggleHinge(h){
 function updateHinges(dt){ for(const h of HINGES){ const want=h.open?h.sign*Math.PI/2:0; if(Math.abs(h.ang-want)>.001){ h.ang+=Math.sign(want-h.ang)*Math.min(Math.abs(want-h.ang),dt*3); h.piv.rotation.y=h.base+h.ang; renderer.shadowMap.needsUpdate=true; } } }
 function buildGround(){
   const G=MAPB;
-  flat('leafy_grass',G.x0,G.x1,G.z0,G.z1,-.03,3);
+  flat('leafy_grass',G.x0,G.x1,G.z0,G.z1,-.05,3);
   flat('asphalt_02',-58.5,105.5,58,66,-.012); flat('asphalt_02',97.5,105.5,G.z0,58,-.012);          // main road, turning south
-  flat('concrete_pavement',-58.5,95.5,54,56,-.006,2); flat('concrete_pavement',93.5,95.5,-40,54,-.006,2);   // sidewalk, warehouse side
-  flat('concrete_pavement',-58.5,109.5,68,70,-.006,2); flat('concrete_pavement',107.5,109.5,G.z0,68,-.006,2); // sidewalk, house side
-  flat('concrete_pavement',-9.5,-7.5,44,54,-.008,2);                   // path to the front gate
+  walk(-58.5,95.5,54,56); walk(93.5,95.5,-40,54);       // sidewalk, warehouse side, all the way along the park to the alley
+  walk(-58.5,109.5,68,70); walk(107.5,109.5,G.z0,68);   // sidewalk, house side
+  walk(-9.5,-7.5,44,54);                                // path to the front gate
   flat('asphalt_02',26.5,30.5,44,58,-.01);                             // driveway into the yard
   flat('stony_dirt_path',-58.5,97.5,G.z0,-40,-.01,3);                  // dirt alley behind the warehouse
-  flat('stony_dirt_path',86,93.5,1,3,-.02,2); flat('stony_dirt_path',52,54,-36,40,-.02,2); flat('stony_dirt_path',52,93.5,-32,-30,-.021,2); flat('stony_dirt_path',52,93.5,34,36,-.021,2);   // park paths
+  parkPaths();
   // the hill: one shaped piece of ground
-  { const w=HILL.rx*2.9, d=HILL.rz*2.9, g=new THREE.PlaneGeometry(w,d,64,56); g.rotateX(-Math.PI/2); const p=g.attributes.position, uv=g.attributes.uv;
-    for(let i=0;i<p.count;i++){ const x=p.getX(i)+HILL.x, z=p.getZ(i)+HILL.z; p.setY(i,groundAt(x,z)); uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3); }
-    g.computeVertexNormals(); const m=new THREE.Mesh(g,wallMat('leafy_grass')); m.position.set(HILL.x,-.005,HILL.z); m.receiveShadow=true; m.castShadow=true; scene.add(m); }
+  { const cx=70.5, cz=2, w=42, d=84, g=new THREE.PlaneGeometry(w,d,60,110); g.rotateX(-Math.PI/2); const p=g.attributes.position, uv=g.attributes.uv;   // covers the park only
+    for(let i=0;i<p.count;i++){ const x=p.getX(i)+cx, z=p.getZ(i)+cz; p.setY(i,groundAt(x,z)); uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3); }
+    g.computeVertexNormals(); const m=new THREE.Mesh(g,wallMat('leafy_grass')); m.position.set(cx,-.005,cz); m.receiveShadow=true; m.castShadow=true; scene.add(m); }
 }
 function buildMapWall(){
   const G=MAPB, H=4, t=.5, cw=wallMat('concrete_wall_004');
@@ -374,10 +395,10 @@ function buildHouse(o){
   EXT_MAT=wallMat(ext);
   const win=(a0,a1)=>({a0,a1,y0:1.05,y1:2.15});
   const gw=4.2, gc=(gx0+gx1)/2;
-  wall('x',z0,x0,x1,3,[{a0:dc-.6,a1:dc+.6,y0:0,y1:2.5},win(rx0+1.5,rx0+3.7),win(rx1-3.7,rx1-1.5),{a0:gc-gw/2,a1:gc+gw/2,y0:0,y1:2.6}]);
-  wall('x',z1,x0,x1,3,[{a0:dc-.6,a1:dc+.6,y0:0,y1:2.5},win(rx0+2,rx0+4.2),win(rx1-4.2,rx1-2),win(gc-1,gc+1)]);
-  wall('z',rx0===x0?x0:x1,z0,z1,3,[win(z0+3,z0+5.4),win(z1-5.4,z1-3)]);
-  wall('z',gx0===x0?x0:x1,z0,z1,3,[win(zm-1,zm+1)]);
+  wall('x',z0,x0,x1,3.3,[{a0:dc-.6,a1:dc+.6,y0:0,y1:2.5},win(rx0+1.5,rx0+3.7),win(rx1-3.7,rx1-1.5),{a0:gc-gw/2,a1:gc+gw/2,y0:0,y1:2.6}]);
+  wall('x',z1,x0,x1,3.3,[{a0:dc-.6,a1:dc+.6,y0:0,y1:2.5},win(rx0+2,rx0+4.2),win(rx1-4.2,rx1-2),win(gc-1,gc+1)]);
+  wall('z',rx0===x0?x0:x1,z0,z1,3.3,[win(z0+3,z0+5.4),win(z1-5.4,z1-3)]);
+  wall('z',gx0===x0?x0:x1,z0,z1,3.3,[win(zm-1,zm+1)]);
   const divX = rx0===x0 ? rx1 : rx0;   // wall between the rooms and the garage, doorway from the entry room
   wall('z',divX,z0,z1,3,[DOOR(z0+1.5,z0+2.9)]);
   wall('x',zm,rx0,rx1,3,[DOOR(dc-.8,dc+.8)]);
@@ -391,21 +412,21 @@ function buildHouse(o){
   for(const [a,b] of [[z0+3,z0+5.4],[z1-5.4,z1-3]]) pane(rx0===x0?x0:x1,(a+b)/2,b-a,Math.PI/2);
   pane(gx0===x0?x0:x1,zm,2,Math.PI/2);
   // gable roof, ridge along x
-  const Y=3.3, rise=2.2, half=(z1-z0)/2+.4, slope=Math.atan2(rise,half), len=Math.hypot(half,rise)+.2;
+  const Y=3.22, rise=2.2, half=(z1-z0)/2+.4, slope=Math.atan2(rise,half), len=Math.hypot(half,rise)+.2;
   const rm=new THREE.MeshStandardMaterial({map:MODELS.tex_grey_roof_tiles,roughness:.9,color:roofTint});
   for(const s of [-1,1]){ const r=new THREE.Mesh(new THREE.BoxGeometry(x1-x0+.8,.15,len),rm); r.position.set((x0+x1)/2,Y+rise/2,zm+s*half/2); r.rotation.x=s*slope; r.castShadow=true; r.receiveShadow=true; scene.add(r); }
   for(const x of [x0,x1]){ const sh=new THREE.Shape(); sh.moveTo(z0,0); sh.lineTo(z1,0); sh.lineTo(zm,rise); sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/3,uv.getY(i)/3);
-    const m=new THREE.Mesh(g,wallMat(ext)); m.rotation.y=-Math.PI/2; m.position.set(x-.15,Y-.3,0); m.castShadow=true; scene.add(m); }
+    const m=new THREE.Mesh(g,wallMat(ext)); m.rotation.y=-Math.PI/2; m.position.set(x-.15,Y,0); m.castShadow=true; scene.add(m); }
   // doors: front and back are plain hinged doors; the garage has a roller door and a power panel inside
   const dm=wallMat(o.door);
-  hinge('x',z0,dc-.6,dc+.6,plankDoor(1.2,dm),-1); hinge('x',z1,dc-.6,dc+.6,plankDoor(1.2,dm),1);
+  hinge('x',z0,dc-.6,dc+.6,plankDoor(1.2,dm),1); hinge('x',z1,dc-.6,dc+.6,plankDoor(1.2,dm),-1);   // both swing outward
   doors[key]=mkShutter(gc,z0,gw);
-  const px = gx0===x0 ? gx0+.8 : gx1-.8;
+  const px = gx0===x0 ? gc-gw/2-.45 : gc+gw/2+.45;   // right beside the garage door
   prop('power_box_01',null,px,1.0,z0+.48,0,{},false).userData.wall=true;
   PANELS.push(addInteract(new THREE.Vector3(px,1.25,z0+.32),{kind:'panel',label:'Power panel',door:key,grid:{cols:2,rows:1,items:[],only:'battery'}},.8));
   // walks and driveway
-  flat('concrete_pavement',dc-1,dc+1,70,z0,-.007,2); flat('asphalt_02',gc-2.5,gc+2.5,66,z0,-.011);
+  walk(dc-1,dc+1,70,z0); flat('asphalt_02',gc-2.5,gc+2.5,66,z0,-.011);
 }
 // fewer draw calls: props that never move are joined by material, in 25 m patches (so what's off screen is still skipped), per area
 function mergeProps(){
@@ -446,29 +467,51 @@ function buildNeighborhoodProps(){
     I(W('old_bed_frame','HA2','x0',93));
     I(W('electric_stove','HA2','z1',-11.2)); CW('cabinet','HA2','z1',-13.1,['sardines','bandage']);
     I(prop('dining_table',null,-12.6,0,91.8,0));
-    I(W('WoodenChair_01','HA2','z0',-11,{scale:.55}));
+    for(const [x,z,r] of [[-13.3,90.4,0],[-11.9,90.4,0],[-13.3,93.2,Math.PI],[-11.9,93.2,Math.PI]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));   // chairs at the dining table
+    I(WM('wall_clock','HA1','z1',-19.5,2.1)); I(W('trashbag','HAG','x0',94.5,{},false)); { const b=I(W('cardboard_box_01','HAG','x0',85.5,{scale:2.2})); I(ON(b,'cardboard_box_01',.5,.5,{scale:2.2})); }
     const desk=W('metal_office_desk','HAG','z1',-3.5); DEC.benchHA=desk;
     I(ON(desk,'metal_toolbox',.2,.5)); I(ON(desk,'bench_vice_01',.9,.5));
     { const db=new THREE.Box3().setFromObject(desk), c=db.getCenter(new THREE.Vector3()); const bi=addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
-    I(W('tool_cart','HAG','x1',92)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90,{scale:.1})); }
+    CW('shelf','HAG','z1',-1.1,['scrap']);   // storage next to the workbench
+    I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90,{scale:.1})); }
   // house B: a couple of drones live here
   { const B=area(31.5,87,45), I=o=>into(B,o);
     I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili']); I(W('wooden_bookshelf_worn','HB1','x0',84));
     I(W('old_bed_frame','HB2','x1',92.5)); I(W('electric_stove','HB2','z1',33)); I(W('WoodenTable_01','HB2','x0',90));
-    I(W('covered_car','HBG','z1',24.5)); I(W('cardboard_box_01','HBG','x1',91,{scale:2.2})); I(W('metal_trash_can','HBG','x0',93)); }
+    I(W('covered_car','HBG','z1',24.5));
+    for(const [x,z,r] of [[35,91.2,.3],[34,93.6,2.8]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));
+    I(WM('wall_clock','HB1','z1',33,2.1)); I(W('trashbag','HB2','x1',94.5,{},false)); I(W('plastic_crate_01','HBG','x0',82,{scale:1.4})); I(W('cardboard_box_01','HBG','x1',91,{scale:2.2})); I(W('metal_trash_can','HBG','x0',93)); }
   // park: benches by the paths, trees, shrubs, lamps, a picnic table; the turret sits on the hill
   MODELS.park_tree.scene.traverse(o=>{ if(o.isMesh && o.material.name.includes('leaf')){ o.material.transparent=false; o.material.alphaTest=.4; o.material.side=THREE.DoubleSide; } });
-  { const pk=area(70,2,200), I=o=>into(pk,o);
-    for(const [x,z,r] of [[55.4,-24,PI/2],[55.4,26,PI/2],[66,-28.6,0],[80,-28.6,0],[66,32.6,PI],[80,32.6,PI]]) I(prop('painted_wooden_bench',null,x,groundAt(x,z),z,r));
-    for(const [x,z,k] of [[50.5,-37.5,'b'],[60,-37,'c'],[89,-37,'b'],[51,41,'c'],[62,41,'b'],[89,41,'c'],[88,-15,'b'],[88,22,'c'],[58,-6,'b']]) I(prop('park_tree',null,x,groundAt(x,z)-.05,z,(x*3.1)%6.28,{scale:k==='b'?.016:.013},false));
-    for(const [x,z,k] of [[57.5,-14,'a'],[57.5,16,'b'],[85,-24,'c'],[85,28,'a'],[61,24,'b'],[63,-22,'c'],[-20,73.5,'b'],[-3,73.6,'a'],[36,73.5,'c'],[42,73.6,'a']]) I(prop('shrub_02',['shrub_02_'+k],x,groundAt(x,z),z,(z*1.7)%6.28,{},false));
-    for(const [x,z] of [[51,-29],[51,33],[92.6,-29],[92.6,33]]) I(prop('street_lamp_01',null,x,0,z,0));
-    I(prop('wooden_picnic_table',null,60,0,-34.5,0)); I(prop('metal_trash_can',null,56.2,0,-33.2,0)); I(prop('metal_trash_can',null,91.6,0,4.6,0));
+  { const pk=area(70,2,200), I=o=>into(pk,o); const used=[];
+    const near=(x,z,r)=>PATH_ALL.some(p=>Math.hypot(p[0]-x,p[1]-z)<r) || used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+r-1);
+    const take=(x,z,r)=>{ used.push([x,z,r]); };
+    // benches: just off the loop, facing it
+    for(const t of [.08,.2,.36,.47,.58,.74,.86,.96]){ const a=loopPt(t), b=loopPt(t+.004), tx=b[0]-a[0], tz=b[1]-a[1], tl=Math.hypot(tx,tz); let nx=tz/tl, nz=-tx/tl;
+      if((a[0]+nx-HILL.x)*nx+(a[1]+nz-HILL.z)*nz<0){ nx=-nx; nz=-nz; }   // outer side of the loop
+      const x=a[0]+nx*2.3, z=a[1]+nz*2.3; if(x<50.5||x>91||z<-39||z>43) continue;
+      I(prop('modular_street_seating',['seat','back_support_r','back_support_l','legs_single','legs_double','arm_rest_01','arm_rest_02','crossbar'],x,groundAt(x,z),z,Math.atan2(-nx,-nz))); take(x,z,1.6); }
+    // picnic tables on the grass between the loop and the park edge
+    for(const [x,z] of [[55,-36],[88,-36],[55,40],[88,40],[52.5,0],[90,-14]]){ if(near(x,z,3.2)) continue; I(prop('wooden_picnic_table',null,x,groundAt(x,z),z,(x+z)%1.2-.6)); take(x,z,2.2); }
+    // trees, kept off the paths and away from benches and tables
+    let n=0; for(const [x,z] of [[51,-38],[61,-38.5],[80,-38],[90.5,-27],[51,-20],[90.5,8],[51,20],[90.5,25],[60,42],[76,42.5],[64,-12],[79,16],[59,14],[83,-10]]){
+      if(n>=11 || near(x,z,3.5)) continue; I(prop('park_tree',null,x,groundAt(x,z)-.05,z,(x*3.1)%6.28,{scale:n%2?.016:.013},false)); take(x,z,2.5); n++; }
+    for(const [x,z,k] of [[57.5,-14,'a'],[85,-24,'c'],[85,28,'a'],[61,24,'b'],[63,-22,'c']]){ if(near(x,z,2.2)) continue; I(prop('shrub_02',['shrub_02_'+k],x,groundAt(x,z),z,(z*1.7)%6.28,{},false)); take(x,z,1.5); }
+    for(const [x,z] of [[51,-30],[51,34],[92.4,-30],[92.4,34]]) if(!near(x,z,1.5)) I(prop('street_lamp_01',null,x,0,z,0));
+    // house yards: a tree in front and two in back of each house, bushes along the walls
+    for(const [x,z,sc] of [[-21.5,72.6,.012],[42.5,72.6,.012],[-19,102.5,.015],[-5,103.5,.013],[24,102.5,.014],[38.5,103.5,.015]]) prop('park_tree',null,x,-.05,z,(x*2.3)%6.28,{scale:sc},false);
+    for(const [x,z,k] of [[-21,76.4,'b'],[-11.5,76.4,'d'],[32.5,76.4,'b'],[41.5,76.4,'d'],[-20,97.6,'b'],[-11,97.6,'d'],[33,97.6,'d'],[41,97.6,'b']]) prop('shrub_02',['shrub_02_'+k],x,0,z,0,{},false);   // the two compact shrubs, kept clear of the walls
+    // street: trash cans at the driveways, hydrants, barriers where the roads end at the wall; alley junk along the yard wall
+    for(const x of [-8,30]) prop('metal_trash_can',null,x,0,67.2,0);
+    prop('fire_hydrant',null,40,0,57.2); prop('fire_hydrant',null,8,0,67.2); prop('fire_hydrant',null,-40,0,57.2);
+    for(const [x,z,r] of [[-57,60,Math.PI/2],[-57,64,Math.PI/2],[99.5,-48.6,0],[103.5,-48.6,0]]) prop('concrete_road_barrier',null,x,0,z,r);
+    for(const [f,x,o] of [['Barrel_01',-52,{}],['cardboard_box_01',-38,{scale:2.2}],['trashbag',-36.6,{}],['Barrel_01',12,{}],['plastic_crate_01',48,{scale:1.4}],['cardboard_box_01',70,{scale:2.2}],['trashbag',71.3,{}],['Barrel_01',88,{}]])
+      { const b=dims(f,o,0); prop(f,null,x,0,-40.45+b.min.z,0,o,f!=='trashbag'); }
     // street lamps along the road
     for(const x of [-40,-10,20,50,80]) prop('street_lamp_01',null,x,0,56.6,PI);
     prop('fire_hydrant',null,95.2,0,30); prop('metal_trash_can',null,-30,0,56.7,0);
     // alley junk
-    prop('trash_dumpster',null,-45,0,-47.8,0,{scale:1.9/(dims('trash_dumpster',{},0).max.x-dims('trash_dumpster',{},0).min.x)});
+    { const b=dims('trash_dumpster',{},0), sc=1.9/(b.max.x-b.min.x); prop('trash_dumpster',null,-45,0,MAPB.z0+.05+(b.max.z-b.min.z)*sc/2,Math.PI,{scale:sc}); }   // alley, back to the map wall
     prop('old_tyre',null,60,0,-47,0); prop('concrete_road_barrier',null,95.5,0,-45,PI/2); }
   // the warehouse roof: hatch in the attic roof with a ladder under it, and a ladder up the warehouse wall
   buildRoofAccess();
@@ -489,6 +532,25 @@ function buildRoofAccess(){
   // on the warehouse roof: an AC unit and a suitcase with supplies
   prop('exterior_aircon_unit',null,16,7.05,9,-Math.PI/2);
   addContainer('bag',17.2,7.05,5.2,.4,['ammo762','bandage','battery']);
+  // the warehouse roof: gravel with darker patches, more units, a duct run, framed vents, a few low ledges, some junk
+  const RY=7.05, gm=wallMat('gravel_floor'); gm.color.setRGB(.38,.39,.41);
+  { const g=new THREE.PlaneGeometry(45,30); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*45/3,uv.getY(i)*30/3);
+    const m=new THREE.Mesh(g,gm); m.rotation.x=-Math.PI/2; m.position.set(0,RY+.005,0); m.receiveShadow=true; scene.add(m); }
+  const patch=new THREE.MeshStandardMaterial({color:0x2b2d30,roughness:1});
+  for(const [x,z,w,d] of [[-14,6,6,4],[3,-9,5,7],[15,-4,4,3],[-5,11,7,2.5]]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),patch); m.rotation.x=-Math.PI/2; m.position.set(x,RY+.01,z); m.receiveShadow=true; scene.add(m); }
+  for(const [x,z,r] of [[-15,-10,0],[-3,10.5,Math.PI],[7,-8,Math.PI/2]]) prop('exterior_aircon_unit',null,x,RY,z,r);
+  for(let i=0;i<6;i++) prop('modular_airduct_circular_01',['modular_airduct_circular_triple'],-18+i*1.4,RY,1.5,Math.PI/2);
+  prop('modular_airduct_circular_01',['modular_airduct_circular_fan'],-19.4,RY,1.5,Math.PI/2);
+  const fm=new THREE.MeshStandardMaterial({color:0x4a4f55,metalness:.6,roughness:.5});
+  for(const [x0,z0,x1,z1] of [[-9.75,-3.75,-8.25,-2.25],[9.75,5.25,11.25,6.75]]){ const t=.12, h=.3;
+    for(const [cx,cz,w,d] of [[(x0+x1)/2,z0-t/2,x1-x0+2*t,t],[(x0+x1)/2,z1+t/2,x1-x0+2*t,t],[x0-t/2,(z0+z1)/2,t,z1-z0],[x1+t/2,(z0+z1)/2,t,z1-z0]]) solidBox(w,h,d,cx,RY+h/2,cz,fm,1); }
+  // low ledges along parts of the edge only (the rest stays open to jump off)
+  const lm=wallMat('concrete_wall_004');
+  for(const [cx,cz,w,d] of [[-15.25,14.85,14.5,.3],[-22.35,-9,.3,12],[13.75,-14.85,17.5,.3]]) solidBox(w,.45,d,cx,RY+.225,cz,lm,2);
+  prop('Barrel_01',null,-20.5,RY,-13,0); prop('trashbag',null,-19.2,RY,-13.4,1.1,{},false); prop('wooden_crate_01',null,19.5,RY,-12.5,.3);
+  prop('plastic_crate_01',null,-8,RY,13.6,.2,{scale:1.4}); prop('metal_jerrycan',null,-6.9,RY,13.7,1.4,{},false); prop('old_tyre',null,4,RY,12.8,0,{},false);
+  // a half crate on the flat roof behind the warehouse: a step up onto the sloped roof
+  crate(21.4,3.3,-22.5,true);
 }
 function roomFloors(){
   for(const k in ROOM_FLOOR){ const r=ROOMS[k], w=r.x1-r.x0, d=r.z1-r.z0; const g=new THREE.PlaneGeometry(w,d); const uv=g.attributes.uv;
@@ -922,7 +984,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyT') openInv({mode:'ground'},'rec');
   if(e.code==='Digit1'||e.code==='Digit2') swapGuns();
 });
-addEventListener('keyup', e=>{ keys[e.code]=false; });
+addEventListener('keyup', e=>{ keys[e.code]=false; if(e.code==='KeyR'){ G.rHold=0; G.rUsed=false; } });
 // closing or reloading the tab mid-run asks first
 addEventListener('beforeunload', e=>{ if(state==='play'||state==='inv'||state==='pause'){ e.preventDefault(); e.returnValue=''; } });
 addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10) swapGuns(); });
@@ -933,7 +995,7 @@ addEventListener('mousedown', e=>{
   if(state!=='play') return;
   if(!locked()){ lockPointer(); return; }
   if(e.button===0){ mouseDown=true; shoot(); }
-  if(e.button===2) ads=true;
+  if(e.button===2){ ads=true; G.idleT=0; if(G.holster){ G.holster=false; } }
 });
 addEventListener('mouseup', e=>{ if(e.button===0) mouseDown=false; if(e.button===2) ads=false; });
 addEventListener('contextmenu', e=>e.preventDefault());
@@ -1036,7 +1098,7 @@ function loopSrc(buf,rate=1){ const a=audio(); const s=a.createBufferSource(); s
 function updateAmbient(dt){
   const a=actx; if(!a||!SND.hum_loop||!SND.drone_loop) return;
   if(!hum){ const g=a.createGain(); g.gain.value=0; loopSrc(SND.hum_loop,.8).connect(g).connect(a.destination); hum={g}; }
-  const room=roomAt(P.pos.x,P.pos.z,P.pos.y+1); const want=state==='play'||state==='inv' ? (room==='WH'?.22:room==='AT'?.16:room==='OUT'||room==='YD'?.04:.09) : 0;
+  const room=roomAt(P.pos.x,P.pos.z,P.pos.y+1); const want=state==='play'||state==='inv' ? (room==='WH'?.22:room==='AT'?.16:['A','LH','ST','RH','B','C','D','BR','E'].includes(room)?.09:0) : 0;
   hum.g.gain.value += (want-hum.g.gain.value)*Math.min(1,dt*2);
   const L=a.listener; const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion), upv=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
   if(L.positionX){ L.positionX.value=camera.position.x; L.positionY.value=camera.position.y; L.positionZ.value=camera.position.z;
@@ -1044,7 +1106,7 @@ function updateAmbient(dt){
   else { L.setPosition(camera.position.x,camera.position.y,camera.position.z); L.setOrientation(fwd.x,fwd.y,fwd.z,upv.x,upv.y,upv.z); }
   for(const d of drones){
     if(d.turret) continue;
-    if(!d.snd){ if(d.g.position.distanceToSquared(camera.position)>50*50) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'inverse',refDistance:2.5,rolloffFactor:1.6,maxDistance:45});
+    if(!d.snd){ if(d.g.position.distanceToSquared(camera.position)>32*32) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:2.5,rolloffFactor:1,maxDistance:30});   // silent past 30 m
       const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:1.45); src.connect(g).connect(pn).connect(a.destination); d.snd={src,g,pn}; }
     const p=d.g.position, pn=d.snd.pn; if(pn.positionX){ pn.positionX.value=p.x; pn.positionY.value=p.y; pn.positionZ.value=p.z; } else pn.setPosition(p.x,p.y,p.z);
     d.snd.g.gain.value = (state==='play'||state==='inv') && d.g.visible ? .55 : 0;
@@ -1480,7 +1542,7 @@ function buildViews(){
     const fr2=stats(box.min.z-.05,zF1+.02); holder.position.x-=fr2.top.x;
     const yF2=ys(box.min.z-.05,zF1+.02);
     const sb=new THREE.Box3().setFromObject(scopeMesh); const sc=sb.getCenter(new THREE.Vector3());
-    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.05,-.15,-.72), aim:new THREE.Vector3(0,-yF2-.004,-.7), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
+    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.11,-.19,-.55), aim:new THREE.Vector3(0,-yF2-.004,-.3), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
       grips:{R:{pos:[.01,-.07,L*.5*.42],f:[0,.2,-1],n:[-1,0,0],curl:1.1}, L:{pos:[-.03,-.06,-L*.5*.3],f:[.35,.15,-.9],n:[.9,.6,0],curl:.9}}}; }
   // bolt: pivot on the bolt's own axis so it can lift and slide back
   { const V=VIEW.rifle, H=V.holder; let bm=null; H.traverse(o=>{ if(o.name==='bolt_action_rifle_7_62_bolt_a') bm=o; });
@@ -1551,7 +1613,7 @@ let swapT=0, swapStage=0;
 function updateView(dt){
   const w=inv.hand; const pack=!!w && w.type==='pistol';
   for(const k in VIEW) VIEW[k].pivot.visible = !!w && k===w.type && !pack;
-  view.visible=!!w; ARM.root.visible=false; PV.root.visible=pack; RA.root.visible=!!w && w.type==='rifle'; if(!w) return;
+  view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; RA.root.visible=!!w && w.type==='rifle'; if(!w) return;
   if(pack){ updatePack(dt); return; }
   const V=VIEW[w.type], S=WEAPONS[w.type];
   const sway = Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
@@ -1746,7 +1808,7 @@ function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max
 
 
 // ---------- shooting ----------
-const G = { cd:0, reloading:0, boltT:0 };
+const G = { cd:0, reloading:0, boltT:0, holster:false, hol:0, idleT:0, low:0, rHold:0, rUsed:false };
 let recoilPitch=0, kick=0, bloom=0, adsT=0;
 const ray = new THREE.Raycaster();
 function reserve(){ const w=inv.hand; if(!w) return 0; const a=WEAPONS[w.type].ammo; return bag.items.filter(i=>i.type===a).reduce((s,i)=>s+i.rounds,0); }
@@ -1754,7 +1816,7 @@ function startReload(){
   const w=inv.hand; if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=S.reload; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=S.reload; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
   const w=inv.hand; if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
@@ -1777,8 +1839,9 @@ function boxNormal(b,p){ // which face of the box was hit
   d.sort((a,b)=>a[0]-b[0]); return new THREE.Vector3(...d[0][1]); }
 function shoot(){
   const w=inv.hand; if(state!=='play'||!w||G.cd>0||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
+  if(G.holster){ G.holster=false; G.idleT=0; G.cd=.45; return; }   // firing while holstered draws the gun first
   if(w.mag<=0){ G.cd=.25; sfx.empty(); startReload(); return; }
-  w.mag--; G.cd=S.delay;
+  w.mag--; G.cd=S.delay; G.idleT=0;
   const spread = THREE.MathUtils.degToRad(spreadDeg());
   recoilPitch += S.recoil; kick=1; bloom=Math.min(S.bloomMax||3,bloom+(S.bloomAdd||1.5));   // quick shots stack spread
   sfx[S.sound](); if(w.type==='rifle'){ sfx.bolt(); G.boltT=1.15; } alertNear(25);
@@ -1982,7 +2045,8 @@ function updateDrones(dt){
     } else if(!d.alert){
       if(d.returning && d.crumbs.length){ const c=d.crumbs[d.crumbs.length-1]; if(moveDrone(d,c,d.speed*1.2,dt)) d.crumbs.pop(); if(!d.crumbs.length){ d.returning=false; d.wp=nearestWp(d); } faceTo(d,c); }
       else { const tgt=d.pts[d.wp]; if(moveDrone(d,tgt,d.speed,dt)) d.wp=(d.wp+1)%d.pts.length; faceTo(d,d.pts[d.wp]); }
-      if(canSee(d) || (P.sprinting && d.g.position.distanceTo(eye)<10 && hasLOS(d.g.position,eye))) setAlert(d,true);
+      const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1;   // drones hear footsteps: walking 5 m, sprinting 10 m, crouch-walking never
+      if(canSee(d) || ((P.sprinting||walking) && d.g.position.distanceTo(eye)<(P.sprinting?10:5) && hasLOS(d.g.position,eye))) setAlert(d,true);
     } else {
       const see = hasLOS(d.g.position, eye);
       // breadcrumbs so it can find its way back
@@ -2197,7 +2261,13 @@ function step(dt){
   const w=inv.hand, S=w?WEAPONS[w.type]:null;
   if(G.boltT>0) G.boltT=Math.max(0,G.boltT-dt);
   recoilPitch*=Math.exp(-dt*(S&&w.type==='rifle'?5:7)); kick*=Math.exp(-dt*10); bloom=Math.max(0,bloom-dt*4);
-  adsT += ((ads&&state==='play'&&w&&G.reloading<=0&&swapT<=0?1:0)-adsT)*Math.min(1,dt*12);
+  if(G.holster && ads) ads=false;
+  adsT += ((ads&&state==='play'&&w&&G.reloading<=0&&swapT<=0?1:0)-adsT)*Math.min(1,dt*(w&&w.type==='rifle'?9:12));   // the rifle comes up to the sights a bit slower
+  // hold R with a full gun: put it away (hold again, aim or fire to draw it); 12 s without firing or aiming: lower it a little
+  if(state==='play' && keys.KeyR && w && !G.rUsed && G.reloading<=0 && (G.holster || w.mag>=magSize(w))){ G.rHold+=dt; if(G.rHold>.45){ G.holster=!G.holster; G.rUsed=true; G.idleT=0; sfx.swap(); } }
+  if(ads || swapT>0) G.idleT=0; else G.idleT+=dt;
+  G.hol += ((G.holster?1:0)-G.hol)*Math.min(1,dt*7); G.low += ((G.idleT>12&&!G.holster?1:0)-G.low)*Math.min(1,dt*2.5);
+  view.position.set(G.low*.02, -(G.hol*.75+G.low*.05), 0); view.rotation.set(-(G.hol*.6+G.low*.22), 0, G.low*.08);
   if(state==='play'||state==='inv'){
     camera.rotation.set(P.pitch+recoilPitch, P.yaw, 0, 'YXZ');
     const sc=w&&w.type==='rifle'&&w.mod==='scope';
