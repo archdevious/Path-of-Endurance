@@ -95,7 +95,7 @@
     <div class="bar"><b>Health</b><span><i id="hpF" style="background:#4cd07d"></i></span></div>
     <div class="bar"><b>Stamina</b><span><i id="stF" style="background:#e9c94a"></i></span></div>
     <div class="bar"><b>Food</b><span><i id="fdF" style="background:#e58a3a"></i></span></div>
-    <div class="bar"><b id="xpL">Lv 0</b><span style="height:4px"><i id="xpF" style="background:#8ab4ff"></i></span></div>
+    <div class="bar"><b id="xpL">Lv 1</b><span style="height:4px"><i id="xpF" style="background:#8ab4ff"></i></span></div>
     <div id="flashHud" style="font-size:11px;opacity:.75;margin-top:2px"></div>
   </div>
   <div id="ammoBox" class="panel"><span id="mag">8</span> <small>/ <span id="res">24</span></small></div>
@@ -105,6 +105,7 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
+  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with rifle (for testing)</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
   <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
@@ -121,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v14</div>
+<div id="ver">v15</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -640,7 +641,7 @@ function buildNeighborhoodProps(){
     I(ON(desk,'metal_toolbox',.2,.5)); I(ON(desk,'bench_vice_01',.9,.5));
     { const db=new THREE.Box3().setFromObject(desk), c=db.getCenter(new THREE.Vector3()); const bi=addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
     CW('shelf','HAG','z1',-1.1,['scrap']);   // storage next to the workbench
-    I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90,{scale:.1})); }
+    I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90)); }
   // house B: a couple of drones live here
   { const B=area(31.5,87,45), I=o=>into(B,o);
     I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili']); I(W('wooden_bookshelf_worn','HB1','x0',84));
@@ -663,11 +664,11 @@ function buildNeighborhoodProps(){
     // trees, kept off the paths and away from benches and tables
     let n=0; for(const [x,z] of [[51,-38],[61,-38.5],[80,-38],[90.5,-27],[51,-20],[90.5,8],[51,20],[90.5,25],[60,42],[76,42.5],[64,-12],[79,16],[59,14],[83,-10]]){
       if(n>=11 || near(x,z,3.5)) continue; I(prop('park_tree',null,x,groundAt(x,z)-.05,z,(x*3.1)%6.28,{scale:n%2?.016:.013},false)); take(x,z,2.5); n++; }
-    for(const [x,z,k] of [[57.5,-14,'a'],[85,-24,'c'],[85,28,'a'],[61,24,'b'],[63,-22,'c']]){ if(near(x,z,2.2)) continue; I(prop('shrub_02',['shrub_02_'+k],x,groundAt(x,z),z,(z*1.7)%6.28,{},false)); take(x,z,1.5); }
+    for(const [x,z,k] of [[57.5,-14,'a'],[85,-24,'c'],[85,28,'a'],[61,24,'b'],[63,-22,'c']]){ if(near(x,z,2.2)) continue; I(prop('shrub_02',['shrub_02_'+k],x,Math.min(groundAt(x,z),groundAt(x+.9,z),groundAt(x-.9,z),groundAt(x,z+.9),groundAt(x,z-.9))-.2,z,(z*1.7)%6.28,{},false)); take(x,z,1.5); }
     for(const [x,z] of [[51,-30],[51,34],[92.4,-30],[92.4,34]]) if(!near(x,z,1.5)) I(prop('street_lamp_01',null,x,0,z,0));
     // house yards: a tree in front and two in back of each house, bushes along the walls
     for(const [x,z,sc] of [[-21.5,72.6,.012],[42.5,72.6,.012],[-19,102.5,.015],[-5,103.5,.013],[24,102.5,.014],[38.5,103.5,.015]]) prop('park_tree',null,x,-.05,z,(x*2.3)%6.28,{scale:sc},false);
-    for(const [x,z,k] of [[-21,76.4,'b'],[-11.5,76.4,'d'],[32.5,76.4,'b'],[41.5,76.4,'d'],[-20,97.6,'b'],[-11,97.6,'d'],[33,97.6,'d'],[41,97.6,'b']]) prop('shrub_02',['shrub_02_'+k],x,0,z,0,{},false);   // the two compact shrubs, kept clear of the walls
+    for(const [x,z,k] of [[-21,76.4,'b'],[-11.5,76.4,'d'],[32.5,76.4,'b'],[41.5,76.4,'d'],[-20,97.6,'b'],[-11,97.6,'d'],[33,97.6,'d'],[41,97.6,'b']]) prop('shrub_02',['shrub_02_'+k],x,-.2,z,0,{},false);   // the two compact shrubs, kept clear of the walls
     // street: trash cans at the driveways, hydrants, barriers where the roads end at the wall; alley junk along the yard wall
     for(const x of [-8,30]) prop('metal_trash_can',null,x,0,67.2,0);
     prop('fire_hydrant',null,40,0,57.2); prop('fire_hydrant',null,8,0,67.2); prop('fire_hydrant',null,-40,0,57.2);
@@ -1163,7 +1164,7 @@ addEventListener('mousedown', e=>{
   if(state!=='play') return;
   if(!locked()){ lockPointer(); return; }
   if(e.button===0){ mouseDown=true; shoot(); }
-  if(e.button===2){ ads=true; G.idleT=0; if(G.holster){ G.holster=false; } }
+  if(e.button===2){ ads=true; G.idleT=0; if(G.holster){ G.holster=false; playSnd('holster',.8); } }
 });
 addEventListener('mouseup', e=>{ if(e.button===0) mouseDown=false; if(e.button===2) ads=false; });
 addEventListener('contextmenu', e=>e.preventDefault());
@@ -1254,10 +1255,11 @@ function noiseBurst(dur, freq, vol, type='lowpass'){
   const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start();
 }
 // recorded gun handling sounds (OpenGameArt, CC0)
-const SND_FILES=['pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
+const SND_FILES=['holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
 const OPEN_SND={toolbox:'open_metal',chest:'open_metal',crate:'open_crate',desk:'open_drawer',shelf:'open_shelf',cabinet:'open_drawer',bag:'open_crate'};
 function loadSounds(){ return Promise.all([...SND_FILES,'drone_loop','hum_loop'].map(n=>fetch('sounds/'+n+(n.endsWith('_loop')?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
 function decodeSounds(){ const a=audio(); if(!a) return; for(const n in SNDRAW){ const b=SNDRAW[n]; delete SNDRAW[n]; a.decodeAudioData(b).then(x=>{ SND[n]=x; }).catch(()=>{}); } }
+function playSndAt(n,vol,rate){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return; const s=a.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 function playSnd(n,vol=1,delay=0){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return;
   const s=a.createBufferSource(); s.buffer=b; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(a.destination); s.start(a.currentTime+delay); }
 // ambient: a low building hum, and a buzz on each drone that comes from where it is
@@ -2017,7 +2019,7 @@ function boxNormal(b,p){ // which face of the box was hit
   d.sort((a,b)=>a[0]-b[0]); return new THREE.Vector3(...d[0][1]); }
 function shoot(){
   const w=inv.hand; if(state!=='play'||!w||G.cd>0||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
-  if(G.holster){ G.holster=false; G.idleT=0; G.cd=.45; return; }   // firing while holstered draws the gun first
+  if(G.holster){ G.holster=false; G.idleT=0; G.cd=.45; playSnd('holster',.8); return; }   // firing while holstered draws the gun first
   if(w.mag<=0){ G.cd=.25; sfx.empty(); startReload(); return; }
   w.mag--; G.cd=S.delay; G.idleT=0;
   const spread = THREE.MathUtils.degToRad(spreadDeg());
@@ -2334,9 +2336,10 @@ function makeSwarm(roomKey,n){
     const d=makeDrone(pts,false); d.g.scale.setScalar(.55); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
   return out;
 }
+const CRAWL_MAT=new THREE.MeshStandardMaterial({vertexColors:true,color:0x6a7078,metalness:.55,roughness:.45,side:THREE.FrontSide});
 function makeCrawler(id,a,b){
   const g=new THREE.Group(); const m=SkeletonUtils.clone(MODELS.crawler_bot.scene); const s=1.15/217; m.scale.setScalar(s); m.position.set(0,-27*s,27*s);
-  m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; if(!o.material.userData.tinted){ o.material.color.setRGB(.55,.58,.62); o.material.userData.tinted=true; } } }); g.add(m);
+  m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; o.material=CRAWL_MAT; o.geometry.computeVertexNormals(); } }); g.add(m);
   const hitbox=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,1.3),hitboxMat); hitbox.position.y=.45; g.add(hitbox);
   const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL}); const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));
   glow.scale.setScalar(.35); glow.position.set(0,.55,.55); g.add(glow);
@@ -2355,7 +2358,8 @@ function crawlerStep(d,tx,tz,speed,dt){   // walk along the floor, sliding along
 }
 function updateCrawler(d,dt){
   const eye=camera.position, p=d.g.position, dist=p.distanceTo(P.pos);
-  d.mixer.update(dt*(d.alert?2.2:1.2)); d.g.rotation.y += Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*8);
+  d.mixer.update(dt*(d.alert?2.2:1.2));
+  d.stepT=(d.stepT||0)-dt*(d.alert?2.2:1.2); if(d.stepT<=0){ d.stepT=.16+Math.random()*.06; const v=1-dist/20; if(v>0 && camera.position.y<-1) playSndAt('crawl_step',.45*v,.85+Math.random()*.35); }   // skittering legs, heard within 20 m d.g.rotation.y += Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*8);
   const head=p.clone().setY(p.y+.6);
   if(!d.alert){
     if(crawlerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed*.6,dt)) d.wp=1-d.wp;
@@ -2399,7 +2403,7 @@ const xpNeed=()=>50*(XP.lvl+1);
 const maxHp=()=>PERK.has('tough')?125:100, maxFood=()=>PERK.has('stomach')?125:100, maxStam=()=>PERK.has('wind')?125:100;
 const packRows=()=>(inv.bigPack?5:4)+(PERK.has('pockets')?1:0);
 function gainXP(n){ XP.xp+=n; let up=false; while(XP.xp>=xpNeed()){ XP.xp-=xpNeed(); XP.lvl++; XP.pts++; up=true; }
-  if(up){ showMsg(`Level ${XP.lvl}<br><small>Rest at a bed to choose a perk</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
+  if(up){ showMsg(`Level ${XP.lvl+1}<br><small>Rest at a bed to choose a perk</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
 function xpKind(d){ return d.turret?'turret':d.crawler?'crawler':d.swarm?'swarm':d.hunter?'hunter':'drone'; }
 let lastSlot=+(localStorage.getItem('poe_last')||1);
 function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.file==='old_bed_frame') bs.push(o); });
@@ -2415,7 +2419,7 @@ function showPerkPick(){
   const left=Object.keys(PERKS).filter(k=>!PERK.has(k)); if(!left.length){ XP.pts=0; restAtBed(); return; }
   const pick=[]; while(pick.length<Math.min(3,left.length)){ const k=left[Math.floor(Math.random()*left.length)]; if(!pick.includes(k)) pick.push(k); }
   state='perk'; mouseDown=false; ads=false; for(const k in keys) keys[k]=false; try{ document.exitPointerLock(); }catch(e){}
-  const box=$('perkBox'); box.innerHTML=`<h2>Level ${XP.lvl}: choose a perk</h2>`+(XP.pts>1?`<p>${XP.pts} perks to choose</p>`:'');
+  const box=$('perkBox'); box.innerHTML=`<h2>Level ${XP.lvl+1}: choose a perk</h2>`+(XP.pts>1?`<p>${XP.pts} perks to choose</p>`:'');
   for(const k of pick){ const b=document.createElement('button'); b.className='perk'; b.innerHTML=`<b>${PERKS[k].name}</b><br><small>${PERKS[k].desc}</small>`;
     b.onclick=()=>{ applyPerk(k); XP.pts--; if(XP.pts>0) showPerkPick(); else { $('perkWrap').style.display='none'; state='play'; lockPointer(); saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`); } }; box.appendChild(b); }
   $('perkWrap').style.display='flex';
@@ -2518,6 +2522,7 @@ function resetGame(){
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.hasBelt=false; inv.bigPack=false; inv.belt=null;
   inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
+  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.hand=newItem('rifle',{mag:5,mod:'scope'}); autoPlace(p); for(let i=0;i<3;i++) autoPlace(newItem('ammo762')); }   // test start
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
   makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
@@ -2550,7 +2555,7 @@ let dmgFlash=0, hitT=0, msgT=0, noteT=0;
 function updateHUD(){
   $('hpF').style.width=(P.hp/maxHp()*100)+'%'; $('hpF').style.background=P.hp>50?'#4cd07d':P.hp>25?'#e0b020':'#e03030';
   $('stF').style.width=(P.stam/maxStam()*100)+'%'; $('stF').style.opacity=P.exhausted?.45:1;
-  $('fdF').style.width=(P.food/maxFood()*100)+'%'; $('xpF').style.width=(XP.xp/xpNeed()*100)+'%'; $('xpL').textContent='Lv '+XP.lvl+(XP.pts?' +':'');
+  $('fdF').style.width=(P.food/maxFood()*100)+'%'; $('xpF').style.width=(XP.xp/xpNeed()*100)+'%'; $('xpL').textContent='Lv '+(XP.lvl+1)+(XP.pts?' +':'');
   $('mag').textContent=inv.hand?inv.hand.mag:'–'; $('res').textContent=inv.hand?reserve():'–';
 }
 function showMsg(h){ el.msg.innerHTML=h; el.msg.style.opacity=1; msgT=3; }
@@ -2589,7 +2594,7 @@ function step(dt){
   if(G.holster && ads) ads=false;
   adsT += ((ads&&state==='play'&&w&&G.reloading<=0&&swapT<=0?1:0)-adsT)*Math.min(1,dt*(w&&w.type==='rifle'?9:12));   // the rifle comes up to the sights a bit slower
   // hold R with a full gun: put it away (hold again, aim or fire to draw it); 12 s without firing or aiming: lower it a little
-  if(state==='play' && keys.KeyR && w && !G.rUsed && G.reloading<=0 && (G.holster || w.mag>=magSize(w))){ G.rHold+=dt; if(G.rHold>.45){ G.holster=!G.holster; G.rUsed=true; G.idleT=0; sfx.swap(); } }
+  if(state==='play' && keys.KeyR && w && !G.rUsed && G.reloading<=0 && (G.holster || w.mag>=magSize(w) || reserve()<=0)){ G.rHold+=dt; if(G.rHold>.9){ G.holster=!G.holster; G.rUsed=true; G.idleT=0; playSnd('holster',.8); } }
   if(ads || swapT>0) G.idleT=0; else G.idleT+=dt;
   G.hol += ((G.holster?1:0)-G.hol)*Math.min(1,dt*7); G.low += ((G.idleT>12&&!G.holster?1:0)-G.low)*Math.min(1,dt*2.5);
   view.position.set(G.low*.02, -(G.hol*.75+G.low*.05), 0); view.rotation.set(-(G.hol*.6+G.low*.22), 0, G.low*.08);
