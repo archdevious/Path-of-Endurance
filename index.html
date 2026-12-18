@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v15</div>
+<div id="ver">v16</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -456,7 +456,7 @@ function buildTunnels(){
   room(TUN.R1,true,true); room(TUN.R2,true,true); room(TUN.R3,true,true,[[30,34,TY+2.6]]);
   cor(TUN.C1,TY,3.2); cor(TUN.C2,TY,3.2); cor(TUN.C3,TY,3.2);
   // the north passage, with a side opening into the nook; it ends in a ladder up into the basement
-  { const c=TUN.C5; flr(c.x0,c.x1,c.z0,c.z1,TY); for(const [cx,cz,w,d] of rectPieces(c.x0,c.x1,c.z0-t,c.z1+t,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) ceil(cx-w/2,cx+w/2,cz-d/2,cz+d/2,TY+c.h);   // open over the ladder
+  { const c=TUN.C5; flr(c.x0,c.x1,c.z0,c.z1,TY); for(const [cx,cz,w,d] of rectPieces(c.x0,c.x1,c.z0-t,c.z1+t,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) ceil(cx-w/2,cx+w/2,cz-d/2,cz+d/2,TY+c.h-.04);   // open over the ladder; just under the basement floor so they don't flicker
     tw('x',c.z0-t/2,c.x0,c.x1,TY,TY+c.h,[],pm); tw('x',c.z1+t/2,c.x0,c.x1,TY,TY+c.h,[[-19.2,-18,TY+2.1]],pm); seg('z',c.x0-t/2,c.z0-t,c.z1+t,TY,TY+c.h,wm);
     const N=NOOK; flr(N.x0,N.x1,N.z0,N.z1,TY); ceil(N.x0-t,N.x1+t,N.z0,N.z1+t,TY+N.h);
     seg('z',N.x0-t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('z',N.x1+t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('x',N.z1+t/2,N.x0,N.x1,TY,TY+N.h,wm); }
@@ -470,7 +470,7 @@ function buildTunnels(){
   toUG(n0);
   // basement of the north house
   { const b=TUN.BS; for(const [cx,cz,w,d] of rectPieces(b.x0,b.x1,b.z0,b.z1,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) flr(cx-w/2,cx+w/2,cz-d/2,cz+d/2,b.f);
-    for(const [cx,cz,w,d] of rectPieces(b.x0,b.x1,b.z0,b.z1,[[HATCH2.x0,HATCH2.z0,HATCH2.x1,HATCH2.z1]])) solidBox(w,.3,d,cx,-.15,cz,cm,3,false,false);   // its ceiling is the house floor
+    for(const [cx,cz,w,d] of rectPieces(b.x0,b.x1,b.z0,b.z1,[[HATCH2.x0,HATCH2.z0,HATCH2.x1,HATCH2.z1]])) solidBox(w,.3,d,cx,-.2,cz,cm,3,false,false);   // its ceiling sits just under the house floor
     const bw=wallMat('concrete_block_wall'); seg('z',b.x0-t/2,b.z0-t,b.z1+t,b.f,0,bw); seg('z',b.x1+t/2,b.z0-t,b.z1+t,b.f,0,bw); seg('x',b.z0-t/2,b.x0,b.x1,b.f,0,bw); seg('x',b.z1+t/2,b.x0,b.x1,b.f,0,bw); }
   // ladders: passage → basement, basement → house
   const lad=(x,y0,y1,z,rotY)=>{ const o=part('ladder_sectioned_01',null,{}); const bb=new THREE.Box3().setFromObject(o), s=bb.getSize(new THREE.Vector3()); o.scale.multiplyScalar((y1-y0)/s.y); o.position.set(x,y0,z); o.rotation.y=rotY; scene.add(o); };
@@ -478,7 +478,7 @@ function buildTunnels(){
   lad(-49.75,-3,.6,15.5,Math.PI/2); LADDERS.push({x0:-50,x1:-49.05,z0:15,z1:16,y0:-3.05,y1:.62});
   // the crater headwall: a concrete retaining wall with the bunker door at the bottom
   { const X=CRATER.wallX, cw=wallMat('concrete_wall_004');
-    for(let z=-2;z<42;z+=2){ const z1=z+2; const gy=Math.min(groundAt(X+.4,z),groundAt(X+.4,z1),groundAt(X+.4,(z+z1)/2))-.4;
+    for(let z=-2;z<42;z+=2){ const z1=z+2; const gy=-CRATER.D-1.5;   // reaches below the crater floor everywhere, so no gaps show under it
       if(z1<=18.5||z>=21.5) solidBox(.6,.9-gy,2,X,(gy+.9)/2,z+1,cw,3,true);
       else { const a=Math.max(z,18.5), b=Math.min(z1,21.5); if(a>z) solidBox(.6,.9-gy,a-z,X,(gy+.9)/2,(z+a)/2,cw,3,true); if(b<z1) solidBox(.6,.9-gy,z1-b,X,(gy+.9)/2,(b+z1)/2,cw,3,true);
         solidBox(.6,.9-(TY+3.2),b-a,X,(TY+3.2+.9)/2,(a+b)/2,cw,3,true); } }
@@ -616,6 +616,9 @@ function buildUnderProps(){
   for(const [x,y,z] of [[104,-1.3,12.2],[68,-1.3,12.2],[32,-1.3,27.8],[124,-3.2,18.6],[86,-3.2,21.4],[50,-3.2,18.6],[32,-3.7,-10],[33.8,-3.3,-40],[0,-3.6,18.6],[-30,-3.6,21.4]]){
     const m=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.22),lampM); m.position.set(x,y,z); scene.add(m);
     const g=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xff3020,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55})); g.scale.setScalar(1.2); g.position.set(x,y,z); scene.add(g); }
+  { const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xffe2a0})); bulb.position.set(-46,-.75,18); scene.add(bulb);
+    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,4),new THREE.MeshBasicMaterial({color:0x111111})); cord.position.set(-46,-.45,18); scene.add(cord);
+    const g=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xffc870,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6})); g.scale.setScalar(1.4); g.position.copy(bulb.position); scene.add(g); }   // basement bulb
   // the nook: somebody waited things out down here
   { const N=NOOK; W('old_bed_frame','NK','x0',24.5); const tbl=W('small_wooden_table_01','NK','z1',-15.2); tbl.updateMatrixWorld(true);
     const tb=new THREE.Box3().setFromObject(tbl); const r=prop('vintage_radio_transceiver',null,(tb.min.x+tb.max.x)/2,tb.max.y,(tb.min.z+tb.max.z)/2,Math.PI,{scale:.55},false); r.userData.noMerge=true;
@@ -838,7 +841,7 @@ const TO_MERGE=[];
 // fewer draw calls: join simple boxes that share a material into one mesh
 function mergeStatic(list){
   const by=new Map(); let par=scene; const add=(mat,g)=>{ const k=mat.uuid+'/'+par.uuid; if(!by.has(k)) by.set(k,{mat,par,gs:[]}); by.get(k).gs.push(g); };   // kept per parent: the tunnels stay in their own group
-  for(const m of list){ m.updateMatrixWorld(true); par=m.parent;
+  for(const m of list){ m.updateMatrixWorld(true); par=(UG&&m.parent===UG.g)?UG.g:scene;   // merged geometry is in world space: only an untransformed parent may hold it
     if(Array.isArray(m.material)){ for(const gr of m.geometry.groups){ const gg=m.geometry.clone(); gg.setIndex(Array.from(m.geometry.index.array.slice(gr.start,gr.start+gr.count))); gg.clearGroups(); gg.applyMatrix4(m.matrixWorld); add(m.material[gr.materialIndex],gg); } }
     else { const gg=m.geometry.clone().applyMatrix4(m.matrixWorld); gg.clearGroups(); add(m.material,gg); }
     m.parent.remove(m); }
@@ -1531,6 +1534,10 @@ function takeFrom(src,item){
 function asItem(src,o){ if(src==='ground'){ const r=cleanCopy(o); const t=r.type; delete r.type; return newItem(t,r); } return o; }
 function afterChange(){ checkPanel(); if(side.mode==='grid'&&side.ref.display) updateShelfDisplay(side.ref); renderInv(); updateHUD(); }
 function quickMove(src,item){ // shift+click
+  if((src==='side'||src==='ground') && item.rounds>0 && ITEMS[item.type].ammo){   // ammo tops up part-used boxes of the same kind first
+    for(const b of bag.items){ if(item.rounds<=0) break; if(b.type!==item.type||b.rounds>=ITEMS[b.type].ammo) continue; const t=Math.min(item.rounds,ITEMS[b.type].ammo-b.rounds); b.rounds+=t; item.rounds-=t; }
+    if(item.rounds<=0){ takeFrom(src,item); sfx.pick(); afterChange(); return; }
+  }
   if(src==='side'||src==='ground'||src==='hand'||src==='belt'){
     const it=asItem(src,item); const copy={...it}; delete copy.x; delete copy.y;
     if(!autoPlace(copy)){ note('No room in backpack'); return; }
@@ -1717,7 +1724,7 @@ function buildViews(){
     const fr2=stats(box.min.z-.05,zF1+.02); holder.position.x-=fr2.top.x;
     const yF2=ys(box.min.z-.05,zF1+.02);
     const sb=new THREE.Box3().setFromObject(scopeMesh); const sc=sb.getCenter(new THREE.Vector3());
-    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.11,-.19,-.55), aim:new THREE.Vector3(0,-yF2-.018,-.38), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
+    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.11,-.19,-.55), aim:new THREE.Vector3(0,-yF2+.002,-.38), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
       grips:{R:{pos:[.01,-.07,L*.5*.42],f:[0,.2,-1],n:[-1,0,0],curl:1.1}, L:{pos:[-.03,-.06,-L*.5*.3],f:[.35,.15,-.9],n:[.9,.6,0],curl:.9}}}; }
   // bolt: pivot on the bolt's own axis so it can lift and slide back
   { const V=VIEW.rifle, H=V.holder; let bm=null; H.traverse(o=>{ if(o.name==='bolt_action_rifle_7_62_bolt_a') bm=o; });
@@ -1876,8 +1883,9 @@ function setupRifleArms(){
   const src=MODELS.fps_pistol; const model=SkeletonUtils.clone(src.scene); model.rotation.y=Math.PI;
   const root=new THREE.Group(); root.add(model); root.scale.x=-1; view.add(root); RA.root=root; root.visible=false;
   model.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=false; o.receiveShadow=false; if(o.name!=='Object_9') o.visible=false; } });  // hands only
-  const mixer=new THREE.AnimationMixer(model); mixer.clipAction(src.animations.find(c=>c.name.includes('Idle'))).play(); mixer.update(0); mixer.stopAllAction();
   const B={}; model.traverse(o=>{ if(o.isBone) B[o.name.replace(/_\d+$/,'')]=o; });
+  const restF={}; for(const k in B) if(k.startsWith('Bone_')) restF[k]=B[k].quaternion.clone();   // fingers as modeled: open
+  const mixer=new THREE.AnimationMixer(model); mixer.clipAction(src.animations.find(c=>c.name.includes('Idle'))).play(); mixer.update(0); mixer.stopAllAction();
   root.updateMatrixWorld(true); const toRig=new THREE.Matrix4().copy(root.matrixWorld).invert();
   const relQ=o=>{ const m=toRig.clone().multiply(o.matrixWorld); const q=new THREE.Quaternion(); m.decompose(new THREE.Vector3(),q,new THREE.Vector3()); return q; };
   for(const s of ['R','L']){ const up=B['UpArm_'+s], fore=B['Forearm_'+s], ctrl=B['IK_Hand_Cntrl_'+s], hand=B['Hand_'+s];
@@ -1893,7 +1901,9 @@ function setupRifleArms(){
   // the arm whose shoulder ends up on the left holds the grip; turn the body so the other shoulder comes forward to reach the forend
   const pre=v=>new THREE.Vector3(-v.x,v.y,v.z);
   const sR=pre(RA.R.sh), sL=pre(RA.L.sh); const [g,o]= sR.x<sL.x ? ['R','L'] : ['L','R'];
-  RA.G=RA[g]; RA.S=RA[o]; const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
+  RA.G=RA[g]; RA.S=RA[o];
+  for(const k in restF) if(k.startsWith('Bone_'+o+'.')){ const n=+k.split('.')[1]; B[k].quaternion.slerp(restF[k], n>=20?.5:RTUNE.fl); }   // forend hand: fingers lie along the wood instead of curling over it const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
+  const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const a=Math.asin(Math.max(-.9,Math.min(.9,.3/dx))); root.rotation.y=a;
   const mid=pg.clone().add(ps).multiplyScalar(.5).applyAxisAngle(new THREE.Vector3(0,1,0),a);
   root.position.set(-.02,-.3,0).sub(mid); root.updateMatrix(); RA.baseM=root.matrix.clone();
@@ -1941,7 +1951,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={s:[.07,-.05,.15],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={fl:.75,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -2439,12 +2449,17 @@ function toggleFlash(){ const f=findFlashlight(); if(!f){ note('No flashlight');
   FL.on=true; tone(1400,1800,.03,.05); }
 function loadBattery(f){ const b=bag.items.find(i=>i.type==='battery'); if(!b) return false; bag.items.splice(bag.items.indexOf(b),1); f.charge=batteryLife(); note('Battery loaded into flashlight'); if(state==='inv') renderInv(); return true; }
 let darkK=0; const WORLD_LIGHTS=[];
+const EXITS=[{p:new THREE.Vector3(135.4,TY+1.5,20),base:0,r:16},{p:new THREE.Vector3(32,-1.6,-53.2),base:0,r:14},{p:new THREE.Vector3(-45.4,-4.5,20),base:.5,r:8}];
+function darkTarget(c){   // daylight reaches a few meters in from each opening and fades out deeper; the basement keeps a dim lamp
+  const u=underAt(c); if(!u) return 0; if(u.k==='BS'||u.k==='H2') return .5;
+  let t=1; for(const e of EXITS){ const k=Math.min(1,Math.max(0,(c.distanceTo(e.p)-2)/e.r)); t=Math.min(t,e.base+(1-e.base)*k*k*(3-2*k)); } return t; }
+function nearExit(c){ return EXITS[0].p.distanceTo(c)<30||EXITS[1].p.distanceTo(c)<26; }
 function updateLights(dt){
   const f=findFlashlight(); if(!f) FL.on=false;
   if(FL.on){ f.charge-=dt; if(f.charge<=0){ f.charge=0; if(!loadBattery(f)){ FL.on=false; note('Flashlight battery dead'); } } }
   const fade=f&&FL.on&&f.charge<20 ? .55+.45*Math.abs(Math.sin(performance.now()*.004)) : 1;
   flashSpot.intensity = FL.on ? 38*fade : 0;
-  const want=underAt(camera.position)?1:0; darkK+=(want-darkK)*Math.min(1,dt*3);
+  const want=darkTarget(camera.position); darkK+=(want-darkK)*Math.min(1,dt*3);
   HEMI.intensity=1.35*(1-darkK)+.035*darkK; sun.intensity=1.15*(1-darkK);
   for(const L of WORLD_LIGHTS) L.l.intensity=L.i*(1-darkK);
   $('flashHud').textContent = f&&(FL.on||state==='inv') ? `Flashlight ${Math.ceil((f.charge||0)/batteryLife()*100)}%` : '';
@@ -2568,7 +2583,7 @@ let hudT=0, lastGroundKey='';
 let areaT=0;
 function updateAreas(dt){   // only what's near you is drawn; shadows follow you around the map
   areaT-=dt; if(areaT>0) return; areaT=.3;
-  const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38;
+  const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38&&!nearExit(camera.position);   // near an exit the outside stays drawn
   if(deep) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
   for(const a of AREAS){ const v=a.cond?a.cond():(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r && !deep); if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
   const st=sun.target.position; if(Math.hypot(P.pos.x-st.x,P.pos.z-st.z)>22){ st.set(P.pos.x,0,P.pos.z); sun.position.set(P.pos.x+3,70,P.pos.z); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; }
