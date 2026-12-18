@@ -41,6 +41,7 @@
   .btn:disabled{background:#6b6450;cursor:default}
   .keys{margin-top:18px;font-size:14px;opacity:.7;line-height:1.8;max-width:780px}
   .credits{position:absolute;bottom:14px;left:0;right:0;font-size:11px;opacity:.45;text-align:center}
+  .perk{display:block;width:100%;margin:8px 0;padding:10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:6px;cursor:pointer;font:inherit;text-align:left}.perk:hover{background:#2a3546}
   #ver{position:fixed;right:10px;bottom:8px;font-size:11px;opacity:.5}
   #pause,#over{display:none}
   .slots{display:flex;gap:14px;margin-top:18px;pointer-events:auto}
@@ -94,6 +95,8 @@
     <div class="bar"><b>Health</b><span><i id="hpF" style="background:#4cd07d"></i></span></div>
     <div class="bar"><b>Stamina</b><span><i id="stF" style="background:#e9c94a"></i></span></div>
     <div class="bar"><b>Food</b><span><i id="fdF" style="background:#e58a3a"></i></span></div>
+    <div class="bar"><b id="xpL">Lv 0</b><span style="height:4px"><i id="xpF" style="background:#8ab4ff"></i></span></div>
+    <div id="flashHud" style="font-size:11px;opacity:.75;margin-top:2px"></div>
   </div>
   <div id="ammoBox" class="panel"><span id="mag">8</span> <small>/ <span id="res">24</span></small></div>
   <div id="msg"></div><div id="prompt"></div><div id="note"></div>
@@ -104,7 +107,7 @@
   <button class="btn" id="play" disabled>LOADING…</button>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Turret: PolygonDan (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
@@ -118,7 +121,8 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v13</div>
+<div id="ver">v14</div>
+<div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -155,7 +159,7 @@ function concreteTex(){
 }
 
 // ---------- assets ----------
-const MODEL_FILES = ['service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
+const MODEL_FILES = ['crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
   'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
 const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor'];
 const MODELS = {};
@@ -194,7 +198,7 @@ function fitTo(obj, size){ const b=new THREE.Box3().setFromObject(obj); const s=
 const sparkTex = texLoader.load(TEX.spark);
 
 // ---------- lights ----------
-scene.add(new THREE.HemisphereLight(0xa9bcd6, 0x3a3226, 1.35));
+const HEMI=new THREE.HemisphereLight(0xa9bcd6, 0x3a3226, 1.35); scene.add(HEMI);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
@@ -219,10 +223,12 @@ const ROOMS = {
   AT:{x0:22.5,x1:40.5,z0:-30,z1:20.25,y0:ATTIC_Y,h:7.7,fly:[4.9,5.5],dx0:26.5,dx1:36.5},
   HA1:{x0:-22.5,x1:-8.5,z0:78,z1:87,y0:0,h:3,fly:[1.9,2.1]}, HA2:{x0:-22.5,x1:-8.5,z0:87,z1:96,y0:0,h:3,fly:[1.9,2.1]}, HAG:{x0:-8.5,x1:1.5,z0:78,z1:96,y0:0,h:3,fly:[1.9,2.1]},   // house A (you start here)
   HB1:{x0:29.5,x1:43.5,z0:78,z1:87,y0:0,h:3,fly:[1.9,2.1]}, HB2:{x0:29.5,x1:43.5,z0:87,z1:96,y0:0,h:3,fly:[1.9,2.1]}, HBG:{x0:19.5,x1:29.5,z0:78,z1:96,y0:0,h:3,fly:[1.9,2.1]},     // house B
+  HN:{x0:-52,x1:-40,z0:12,z1:24,y0:0,h:3,fly:[1.9,2.1]},   // the north house (basement below)
   YD:{x0:-27.5,x1:45.5,z0:-40,z1:44,y0:0,h:12,fly:[2.6,4.2]},   // the yard around the building
   OUT:{x0:-58.5,x1:117.5,z0:-50,z1:110,y0:0,h:14,fly:[2.8,4.5]},   // everything else outdoors (must stay last)
 };
 function roomAt(x,z,y=1){
+  if(y<-1.5){ for(const k in TUN){ const r=TUN[k]; if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1) return k; } return null; }   // under the town
   const A=ROOMS.AT; if(y>=ATTIC_Y-.1 && x>=A.x0&&x<=A.x1&&z>=A.z0&&z<=A.z1) return 'AT';
   for(const k in ROOMS){ if(k==='AT') continue; const r=ROOMS[k]; if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1) return k; } return null;
 }
@@ -246,7 +252,7 @@ function solidBox(w,h,d,x,y,z,mat,uvScale=3,cast=true,hole=true){
 const T=.3;
 const PORTALS=[];
 // each room has its own wall and floor look (the warehouse keeps the brick)
-const ROOM_WALL={HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
+const ROOM_WALL={HN:'white_plaster_02',HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
 const ROOM_FLOOR={HA1:'wood_floor',HA2:'old_wood_floor',HAG:'garage_floor',HB1:'old_wood_floor',HB2:'wood_floor',HBG:'garage_floor',A:'old_wood_floor',C:'garage_floor',E:'large_grey_tiles'};
 const TEX_BRIGHT={worn_plaster_wall:1.6,peeling_painted_wall:1.35,old_wood_floor:1.5,rusty_corrugated_iron:1.25,raw_plank_wall:1.3,concrete_block_wall:1.5};
 const _wm={};
@@ -303,9 +309,14 @@ function buildYard(){
   prop('planter_box_01',null,-26.9,0,-5,Math.PI/2);
 }
 // ---------- the neighborhood: street, sidewalks, two houses, the park and its hill, the alley, the map wall ----------
-const MAPB={x0:-58.5,x1:117.5,z0:-50,z1:110};
+const MAPB={x0:-58.5,x1:117.5,z0:-50,z1:110};   // the original town block (the crater field and the ditch strip are added past its walls)
+const CRATER={x:151,z:20,R:26,D:10,wallX:135.4}, CFIELD={x0:117.5,x1:180,z0:-20,z1:60};
+const DITCH={x0:18,x1:80,z0:-59,z1:-53,rampX:28,depth:3}, DSTRIP={x0:5,x1:80,z0:-62,z1:-50};
 const HILL={x:71.5,z:2,rx:22.5,rz:20,h:7.5};
-function groundAt(x,z){   // the ground is flat except the park hill: an uneven, rounded mound, steeper on the road side
+function groundAt(x,z){   // flat except the park hill, the crater south of town, and the drainage ditch past the alley
+  if(x>CRATER.wallX && x<CFIELD.x1 && z>CFIELD.z0 && z<CFIELD.z1){ const r=Math.hypot(x-CRATER.x,z-CRATER.z)/CRATER.R; if(r>=1) return 0;
+    const s=Math.min(1,Math.max(0,(r-.3)/.7)), ss=s*s*(3-2*s); return -CRATER.D*(1-ss)*(1+.04*Math.sin(x*.9)*Math.cos(z*.7)); }
+  if(z>DITCH.z0 && z<DITCH.z1 && x>DITCH.x0 && x<DITCH.x1) return x<DITCH.rampX ? -DITCH.depth*(x-DITCH.x0)/(DITCH.rampX-DITCH.x0) : -DITCH.depth;
   const dx=(x-HILL.x)/HILL.rx, dz=(z-HILL.z)/HILL.rz; if(dx*dx+dz*dz>2.6) return 0;
   const a=Math.atan2(dz,dx), wob=1+.14*Math.sin(3*a+1.1)+.07*Math.sin(5*a+2.3)+.05*Math.sin(2*a-.4);
   const sx=dx>0?dx*1.25:dx, d=Math.sqrt(sx*sx+dz*dz)/wob; if(d>=1) return 0;
@@ -314,12 +325,16 @@ function groundAt(x,z){   // the ground is flat except the park hill: an uneven,
 }
 const HILLBOX=new THREE.Box3(new THREE.Vector3(HILL.x-HILL.rx*1.4,-.1,HILL.z-HILL.rz*1.4),new THREE.Vector3(HILL.x+HILL.rx*1.4,HILL.h*1.15,HILL.z+HILL.rz*1.4));
 const _tr=new THREE.Ray(), _tp=new THREE.Vector3();
-function terrainHit(o,dir,maxT){   // distance along a ray to the hill's surface (Infinity if it misses)
-  let t0=0; if(!HILLBOX.containsPoint(o)){ _tr.set(o,dir); if(!_tr.intersectBox(HILLBOX,_tp)) return Infinity; t0=_tp.distanceTo(o); if(t0>maxT) return Infinity; }
-  for(let t=t0;t<=maxT;t+=.3){ const x=o.x+dir.x*t, y=o.y+dir.y*t, z=o.z+dir.z*t;
-    if(t>t0+.5 && (x<HILLBOX.min.x||x>HILLBOX.max.x||z<HILLBOX.min.z||z>HILLBOX.max.z||y>HILLBOX.max.y)) break;
-    if(y<groundAt(x,z)) return t; }
-  return Infinity;
+const CRATERBOX=new THREE.Box3(new THREE.Vector3(CRATER.wallX,-CRATER.D*1.1,CRATER.z-CRATER.R),new THREE.Vector3(CRATER.x+CRATER.R,.05,CRATER.z+CRATER.R));
+const DITCHBOX=new THREE.Box3(new THREE.Vector3(DITCH.x0,-DITCH.depth-.1,DITCH.z0),new THREE.Vector3(DITCH.x1,.05,DITCH.z1));
+function terrainHit(o,dir,maxT){   // distance along a ray to shaped ground (hill, crater, ditch), Infinity if it misses
+  let best=Infinity;
+  for(const B of [HILLBOX,CRATERBOX,DITCHBOX]){
+    let t0=0; if(!B.containsPoint(o)){ _tr.set(o,dir); if(!_tr.intersectBox(B,_tp)) continue; t0=_tp.distanceTo(o); if(t0>maxT) continue; }
+    for(let t=t0;t<=Math.min(maxT,best);t+=.3){ const x=o.x+dir.x*t, y=o.y+dir.y*t, z=o.z+dir.z*t;
+      if(t>t0+.5 && (x<B.min.x||x>B.max.x||z<B.min.z||z>B.max.z||y>B.max.y)) break;
+      if(y<groundAt(x,z)){ best=t; break; } } }
+  return best;
 }
 let EXT_MAT=null;   // outside face of walls built while this is set (house siding / stucco)
 const HINGES=[], LADDERS=[], AREAS=[], BENCHES=[];
@@ -368,7 +383,7 @@ function toggleHinge(h){
 function updateHinges(dt){ for(const h of HINGES){ const want=h.open?h.sign*Math.PI/2:0; if(Math.abs(h.ang-want)>.001){ h.ang+=Math.sign(want-h.ang)*Math.min(Math.abs(want-h.ang),dt*3); h.piv.rotation.y=h.base+h.ang; renderer.shadowMap.needsUpdate=true; } } }
 function buildGround(){
   const G=MAPB;
-  flat('leafy_grass',G.x0,G.x1,G.z0,G.z1,-.05,3);
+  for(const [cx,cz,w,d] of rectPieces(G.x0,G.x1,G.z0,G.z1,[[HATCH2.x0,HATCH2.z0,HATCH2.x1,HATCH2.z1]])) flat('leafy_grass',cx-w/2,cx+w/2,cz-d/2,cz+d/2,-.05,3);   // open over the north house's hatch
   flat('asphalt_02',-58.5,105.5,58,66,-.012); flat('asphalt_02',97.5,105.5,G.z0,58,-.012);          // main road, turning south
   walk(-58.5,95.5,54,56); walk(93.5,95.5,-40,54);       // sidewalk, warehouse side, all the way along the park to the alley
   walk(-58.5,109.5,68,70); walk(107.5,109.5,G.z0,68);   // sidewalk, house side
@@ -387,8 +402,130 @@ function buildMapWall(){
       if(axis==='x') solidBox(len,H,t,mid,H/2,fixed,mat,3,false); else solidBox(t,H,len,fixed,H/2,mid,mat,3,false);
       // brick pillars between panels
       if(axis==='x') solidBox(.8,H+.3,t+.2,a,(H+.3)/2,fixed,brickMat,1.5,false); else solidBox(t+.2,H+.3,.8,fixed,(H+.3)/2,a,brickMat,1.5,false); } };
-  side('x',G.z0-t/2,G.x0,G.x1); side('x',G.z1+t/2,G.x0,G.x1); side('z',G.x0-t/2,G.z0,G.z1); side('z',G.x1+t/2,G.z0,G.z1);
+  side('x',G.z0-t/2,G.x0,10); side('x',G.z0-t/2,18,G.x1); side('x',G.z1+t/2,G.x0,G.x1); side('z',G.x0-t/2,G.z0,G.z1); side('z',G.x1+t/2,G.z0,12); side('z',G.x1+t/2,28,G.z1);   // gaps: east to the ditch, south to the crater
+  const F=CFIELD; side('x',F.z0-t/2,F.x0,F.x1); side('x',F.z1+t/2,F.x0,F.x1); side('z',F.x1+t/2,F.z0,F.z1); side('z',F.x0-t/2,F.z0,G.z0); side('z',F.x0-t/2,G.z1,F.z1);
+  const D=DSTRIP; side('x',D.z0-t/2,D.x0,D.x1); side('z',D.x0-t/2,D.z0,D.z1); side('z',D.x1+t/2,D.z0,D.z1);
 }
+// ---------- under the town: service tunnels, the crater south of town, the drainage ditch east of the alley, the north house ----------
+const TY=-6;
+const TUN={   // big rooms and the passages between them (floor, height); C4 ramps up to the ditch, C5 runs north under the lot
+  R1:{x0:96,x1:112,z0:12,z1:28,f:TY,h:5}, R2:{x0:60,x1:76,z0:12,z1:28,f:TY,h:5}, R3:{x0:24,x1:40,z0:12,z1:28,f:TY,h:5},
+  C1:{x0:112,x1:135.7,z0:18.5,z1:21.5,f:TY,h:3.2}, C2:{x0:76,x1:96,z0:18.5,z1:21.5,f:TY,h:3.2}, C3:{x0:40,x1:60,z0:18.5,z1:21.5,f:TY,h:3.2},
+  C4:{x0:30,x1:34,z0:-53.2,z1:12,f:TY,h:2.6,ramp:{z0:-45,z1:-30,f0:-3,f1:TY}}, C5:{x0:-46,x1:24,z0:18.5,z1:21.5,f:TY,h:2.7},
+  BS:{x0:-50,x1:-42,z0:14,z1:22,f:-3,h:2.7},   // basement of the north house
+};
+const HATCH1={x0:-46,x1:-44.8,z0:19.2,z1:20.8}, HATCH2={x0:-50,x1:-48.8,z0:14.6,z1:16.4};
+const NOOK={x0:-20,x1:-14,z0:21.5,z1:26.5,f:TY,h:2.7};   // a side room off the north passage
+TUN.NK=NOOK;
+const UNDER=[];
+function tFloor(v,z){ const r=v.ramp; if(!r) return v.f; if(z<=r.z0) return r.f0; if(z>=r.z1) return r.f1; return r.f0+(r.f1-r.f0)*(z-r.z0)/(r.z1-r.z0); }
+for(const k in TUN){ const v=TUN[k]; UNDER.push({k,x0:v.x0,x1:v.x1,z0:v.z0,z1:v.z1,v,top:z=>tFloor(v,z)+v.h,holes:k==='BS'?[HATCH1]:[]}); }
+UNDER.push({k:'H1',...HATCH1,v:{f:TY},top:()=>-.3,holes:[]}, {k:'H2',...HATCH2,v:{f:-3},top:()=>.3,holes:[]});
+const inR=(r,x,z)=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1;
+function groundY(x,z,y){   // ground under a point: the tunnel floor when it's below ground, otherwise the surface
+  if(y>.35 || (x>-51&&x<136&&z>-54&&z<29)===false) return groundAt(x,z);
+  let best=-1e9;
+  for(const u of UNDER){ if(!inR(u,x,z) || y>u.top(z)+.05) continue; if(u.holes.some(h=>inR(h,x,z))) continue;
+    const f=tFloor(u.v,z); if(f<=y+.6 && f>best) best=f; }
+  return best>-1e8 ? best : groundAt(x,z);
+}
+function underAt(p){ if(p.y>.3) return null; for(const u of UNDER) if(inR(u,p.x,p.z) && p.y<u.top(p.z)+.05 && p.y>tFloor(u.v,p.z)-1.2 && !u.holes.some(h=>inR(h,p.x,p.z))) return u; return null; }
+let UG=null;   // everything in the tunnels: drawn only when you're down there or looking in from the crater or the ditch
+function toUG(n0){ if(!UG){ UG=area(0,0,0); UG.cond=()=>camera.position.y<-1||camera.position.x>CRATER.wallX-8||camera.position.z<-49; }
+  for(const o of scene.children.slice(n0)){ if(o===UG.g||AREAS.some(a=>a.g===o)||(o.material&&o.material===pickMat)) continue; UG.g.add(o); } }
+function buildTunnels(){
+  const n0=scene.children.length;
+  const wm=wallMat('concrete_wall_004'), pm=wallMat('painted_concrete'), fm=wallMat('garage_floor'), cm=new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:1});
+  const t=.3;
+  // a wall along one side, split around openings [a0,a1]
+  const tw=(axis,fixed,a0,a1,y0,y1,holes,mat)=>{ let cur=a0; for(const [h0,h1,ht] of [...holes].sort((p,q)=>p[0]-q[0])){ seg(axis,fixed,cur,h0,y0,y1,mat); if(ht<y1) seg(axis,fixed,h0,h1,ht,y1,mat); cur=h1; } seg(axis,fixed,cur,a1,y0,y1,mat); };
+  const seg=(axis,fixed,a0,a1,y0,y1,mat)=>{ if(a1-a0<.01||y1-y0<.01) return; const L=a1-a0, m=(a0+a1)/2, ym=(y0+y1)/2;
+    if(axis==='x') solidBox(L,y1-y0,t,m,ym,fixed,mat,3,false); else solidBox(t,y1-y0,L,fixed,ym,m,mat,3,false); };
+  const flr=(x0,x1,z0,z1,y)=>{ const w=x1-x0, d=z1-z0, g=new THREE.PlaneGeometry(w,d), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3);
+    const m=new THREE.Mesh(g,fm); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y,(z0+z1)/2); m.receiveShadow=true; scene.add(m); SOLIDS.push(m); };
+  const ceil=(x0,x1,z0,z1,y)=>solidBox(x1-x0,.3,z1-z0,(x0+x1)/2,y+.15,(z0+z1)/2,cm,3,false,false);
+  const room=(r,openX0,openX1,openZ0)=>{ flr(r.x0,r.x1,r.z0,r.z1,r.f); ceil(r.x0-t,r.x1+t,r.z0-t,r.z1+t,r.f+r.h);
+    const H=r.f+r.h, door=[18.5,21.5,TY+3.2];
+    tw('z',r.x0-t/2,r.z0-t,r.z1+t,r.f,H,openX0?[door]:[],wm); tw('z',r.x1+t/2,r.z0-t,r.z1+t,r.f,H,openX1?[door]:[],wm);
+    tw('x',r.z0-t/2,r.x0,r.x1,r.f,H,openZ0||[],wm); tw('x',r.z1+t/2,r.x0,r.x1,r.f,H,[],wm);
+    for(const [x,z] of [[r.x0+3,r.z0+3],[r.x1-3,r.z0+3],[r.x0+3,r.z1-3],[r.x1-3,r.z1-3]]) solidBox(.6,r.h,.6,x,r.f+r.h/2,z,pm,2,false);   // pillars
+  };
+  const cor=(c,y0,h,sideHoles={})=>{ flr(c.x0,c.x1,c.z0,c.z1,y0); ceil(c.x0,c.x1,c.z0-t,c.z1+t,y0+h);
+    tw('x',c.z0-t/2,c.x0,c.x1,y0,y0+h,sideHoles.z0||[],pm); tw('x',c.z1+t/2,c.x0,c.x1,y0,y0+h,sideHoles.z1||[],pm); };
+  room(TUN.R1,true,true); room(TUN.R2,true,true); room(TUN.R3,true,true,[[30,34,TY+2.6]]);
+  cor(TUN.C1,TY,3.2); cor(TUN.C2,TY,3.2); cor(TUN.C3,TY,3.2);
+  // the north passage, with a side opening into the nook; it ends in a ladder up into the basement
+  { const c=TUN.C5; flr(c.x0,c.x1,c.z0,c.z1,TY); for(const [cx,cz,w,d] of rectPieces(c.x0,c.x1,c.z0-t,c.z1+t,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) ceil(cx-w/2,cx+w/2,cz-d/2,cz+d/2,TY+c.h);   // open over the ladder
+    tw('x',c.z0-t/2,c.x0,c.x1,TY,TY+c.h,[],pm); tw('x',c.z1+t/2,c.x0,c.x1,TY,TY+c.h,[[-19.2,-18,TY+2.1]],pm); seg('z',c.x0-t/2,c.z0-t,c.z1+t,TY,TY+c.h,wm);
+    const N=NOOK; flr(N.x0,N.x1,N.z0,N.z1,TY); ceil(N.x0-t,N.x1+t,N.z0,N.z1+t,TY+N.h);
+    seg('z',N.x0-t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('z',N.x1+t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('x',N.z1+t/2,N.x0,N.x1,TY,TY+N.h,wm); }
+  // the east branch: level under the warehouse, then a ramp up to the ditch outlet
+  { const c=TUN.C4, r=c.ramp, L=Math.hypot(r.z1-r.z0,r.f1-r.f0), ang=Math.atan2(r.f1-r.f0,r.z1-r.z0);
+    flr(c.x0,c.x1,r.z1,c.z1,TY); ceil(c.x0-t,c.x1+t,r.z1,c.z1,TY+c.h);
+    flr(c.x0,c.x1,c.z0,r.z0,r.f0); ceil(c.x0-t,c.x1+t,c.z0,r.z0,r.f0+c.h);
+    const rp=new THREE.Mesh(boxUV(c.x1-c.x0,.2,L,3),fm); rp.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2-.1,(r.z0+r.z1)/2); rp.rotation.x=ang; rp.receiveShadow=true; scene.add(rp); SOLIDS.push(rp);
+    const rc=new THREE.Mesh(boxUV(c.x1-c.x0+.6,.3,L+.4,3),cm); rc.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2+c.h+.15,(r.z0+r.z1)/2); rc.rotation.x=ang; scene.add(rc); SOLIDS.push(rc);
+    for(const x of [c.x0-t/2,c.x1+t/2]){ seg('z',x,c.z0,r.z0,r.f0,r.f0+c.h,pm); seg('z',x,r.z0,r.z1,TY,r.f0+c.h,pm); seg('z',x,r.z1,c.z1,TY,TY+c.h,pm); } }
+  toUG(n0);
+  // basement of the north house
+  { const b=TUN.BS; for(const [cx,cz,w,d] of rectPieces(b.x0,b.x1,b.z0,b.z1,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) flr(cx-w/2,cx+w/2,cz-d/2,cz+d/2,b.f);
+    for(const [cx,cz,w,d] of rectPieces(b.x0,b.x1,b.z0,b.z1,[[HATCH2.x0,HATCH2.z0,HATCH2.x1,HATCH2.z1]])) solidBox(w,.3,d,cx,-.15,cz,cm,3,false,false);   // its ceiling is the house floor
+    const bw=wallMat('concrete_block_wall'); seg('z',b.x0-t/2,b.z0-t,b.z1+t,b.f,0,bw); seg('z',b.x1+t/2,b.z0-t,b.z1+t,b.f,0,bw); seg('x',b.z0-t/2,b.x0,b.x1,b.f,0,bw); seg('x',b.z1+t/2,b.x0,b.x1,b.f,0,bw); }
+  // ladders: passage → basement, basement → house
+  const lad=(x,y0,y1,z,rotY)=>{ const o=part('ladder_sectioned_01',null,{}); const bb=new THREE.Box3().setFromObject(o), s=bb.getSize(new THREE.Vector3()); o.scale.multiplyScalar((y1-y0)/s.y); o.position.set(x,y0,z); o.rotation.y=rotY; scene.add(o); };
+  lad(-45.75,TY,-2.85,20,Math.PI/2); LADDERS.push({x0:-46,x1:-45.05,z0:19.5,z1:20.5,y0:TY-.05,y1:-2.9});
+  lad(-49.75,-3,.6,15.5,Math.PI/2); LADDERS.push({x0:-50,x1:-49.05,z0:15,z1:16,y0:-3.05,y1:.62});
+  // the crater headwall: a concrete retaining wall with the bunker door at the bottom
+  { const X=CRATER.wallX, cw=wallMat('concrete_wall_004');
+    for(let z=-2;z<42;z+=2){ const z1=z+2; const gy=Math.min(groundAt(X+.4,z),groundAt(X+.4,z1),groundAt(X+.4,(z+z1)/2))-.4;
+      if(z1<=18.5||z>=21.5) solidBox(.6,.9-gy,2,X,(gy+.9)/2,z+1,cw,3,true);
+      else { const a=Math.max(z,18.5), b=Math.min(z1,21.5); if(a>z) solidBox(.6,.9-gy,a-z,X,(gy+.9)/2,(z+a)/2,cw,3,true); if(b<z1) solidBox(.6,.9-gy,z1-b,X,(gy+.9)/2,(b+z1)/2,cw,3,true);
+        solidBox(.6,.9-(TY+3.2),b-a,X,(TY+3.2+.9)/2,(a+b)/2,cw,3,true); } }
+    const fr=wallMat('rusty_corrugated_iron'); solidBox(.8,.25,3.6,X+.1,TY+3.32,20,fr,2,true); for(const z of [18.35,21.65]) solidBox(.8,3.2,.3,X+.1,TY+1.6,z,fr,2,true); }
+}
+// the crater field (past the south wall) and the ditch strip (past the alley wall)
+function buildOuterLands(){
+  const gm=wallMat('leafy_grass');
+  flat('leafy_grass',CFIELD.x0,CRATER.wallX,CFIELD.z0,CFIELD.z1,-.05,3);
+  { const x0=CRATER.wallX, w=CFIELD.x1-x0, d=CFIELD.z1-CFIELD.z0, cx=x0+w/2, cz=(CFIELD.z0+CFIELD.z1)/2, g=new THREE.PlaneGeometry(w,d,Math.round(w/1.2),Math.round(d/1.2)); g.rotateX(-Math.PI/2);
+    const p=g.attributes.position, uv=g.attributes.uv, col=[];
+    for(let i=0;i<p.count;i++){ const x=p.getX(i)+cx, z=p.getZ(i)+cz, y=groundAt(x,z); p.setY(i,y); uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3);
+      const k=Math.min(1,-y/3); col.push(1-.25*k,1-.45*k,1-.55*k); }   // the bowl turns to bare, dry dirt
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
+    const mat=gm.clone(); mat.vertexColors=true; const m=new THREE.Mesh(g,mat); m.position.set(cx,-.02,cz); m.receiveShadow=true; scene.add(m); }
+  // ditch strip: grass around a concrete channel with a ramp down at the west end
+  for(const [cx,cz,w,d] of rectPieces(DSTRIP.x0,DSTRIP.x1,DSTRIP.z0,DSTRIP.z1,[[DITCH.x0,DITCH.z0,DITCH.x1,DITCH.z1]])) flat('leafy_grass',cx-w/2,cx+w/2,cz-d/2,cz+d/2,-.05,3);
+  const cw=wallMat('concrete_wall_004'), D=DITCH;
+  flat('stony_dirt_path',D.rampX,D.x1,D.z0,D.z1,-D.depth+.01,3);
+  { const L=Math.hypot(D.rampX-D.x0,D.depth), r=new THREE.Mesh(boxUV(L,.2,D.z1-D.z0,3),wallMat('stony_dirt_path')); r.position.set((D.x0+D.rampX)/2,-D.depth/2-.1,(D.z0+D.z1)/2); r.rotation.z=-Math.atan2(D.depth,D.rampX-D.x0); r.receiveShadow=true; scene.add(r); SOLIDS.push(r); }
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(D.x1-D.rampX-2,1.6),new THREE.MeshStandardMaterial({color:0x1d2a2c,roughness:.08,metalness:.4,transparent:true,opacity:.85}));
+  water.rotation.x=-Math.PI/2; water.position.set((D.rampX+2+D.x1)/2,-D.depth+.03,(D.z0+D.z1)/2); scene.add(water);
+  const ws=(x0,x1,z,holes)=>{ let cur=x0; for(const [a,b,top] of holes){ if(a>cur) solidBox(a-cur,D.depth,.3,(cur+a)/2,-D.depth/2,z,cw,3,false); solidBox(b-a,-top,.3,(a+b)/2,top/2,z,cw,3,false); cur=b; } if(x1>cur) solidBox(x1-cur,D.depth,.3,(cur+x1)/2,-D.depth/2,z,cw,3,false); };
+  ws(D.x0,D.x1,D.z1+.15,[[30,34,-.4]]); ws(D.x0,D.x1,D.z0-.15,[]); solidBox(.3,D.depth,D.z1-D.z0,D.x1+.15,-D.depth/2,(D.z0+D.z1)/2,cw,3,false);
+  // the outlet: a short concrete mouth with rusted bars bent open
+  const fr=wallMat('rusty_corrugated_iron'); solidBox(4.6,.35,.6,32,-.3,D.z1+.1,cw,2,false);
+  for(const x of [30.6,31.4,33.3]) { const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.6,6),fr); b.position.set(x,-1.7,D.z1-.05); if(x>33) { b.rotation.z=.5; b.position.y=-1.9; } scene.add(b); }
+}
+// the north house: one room over a basement, a ladder down through a floor hatch
+function buildNorthHouse(){
+  const r=ROOMS.HN; EXT_MAT=wallMat('weathered_plank_siding');
+  const win=(a0,a1)=>({a0,a1,y0:1.05,y1:2.15});
+  wall('x',r.z0,r.x0,r.x1,3.3,[win(-50.5,-48.5),win(-43.5,-41.5)]); wall('x',r.z1,r.x0,r.x1,3.3,[{a0:-46.6,a1:-45.4,y0:0,y1:2.5},win(-50.5,-48.5),win(-43.5,-41.5)]);
+  wall('z',r.x0,r.z0,r.z1,3.3,[win(17,19)]); wall('z',r.x1,r.z0,r.z1,3.3,[win(17,19)]);
+  EXT_MAT=null; ceiling(r);
+  const glass=new THREE.MeshStandardMaterial({color:0x9fc4d8,transparent:true,opacity:.18,roughness:.1,metalness:.2,depthWrite:false});
+  const pane=(x,z,w,rotY)=>{ const g=new THREE.Mesh(new THREE.PlaneGeometry(w,1.1),glass); g.position.set(x,1.6,z); g.rotation.y=rotY; scene.add(g); };
+  for(const z of [r.z0,r.z1]) for(const x of [-49.5,-42.5]) pane(x,z,2,0); for(const x of [r.x0,r.x1]) pane(x,18,2,Math.PI/2);
+  // floor with the hatch hole
+  const fm=wallMat('old_wood_floor'); for(const [cx,cz,w,d] of rectPieces(r.x0,r.x1,r.z0,r.z1,[[HATCH2.x0,HATCH2.z0,HATCH2.x1,HATCH2.z1]])){ const g=new THREE.PlaneGeometry(w,d), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w/2.5,uv.getY(i)*d/2.5);
+    const m=new THREE.Mesh(g,fm); m.rotation.x=-Math.PI/2; m.position.set(cx,.012,cz); m.receiveShadow=true; scene.add(m); }
+  // a low parapet and a few roof pipes so the flat roof isn't bare
+  const pw=wallMat('weathered_plank_siding'); for(const [w,d,x,z] of [[12.6,.25,-46,11.85],[12.6,.25,-46,24.15],[.25,12.3,-52.15,18],[.25,12.3,-39.85,18]]) solidBox(w,.5,d,x,3.55,z,pw,2,true);
+  hinge('x',r.z1,-46.6,-45.4,plankDoor(1.2,wallMat('distressed_painted_planks')),-1);   // swings outward
+  walk(-46.9,-45.1,24,54);   // front walk to the sidewalk
+}
+
+for(const k in TUN){ const v=TUN[k]; Object.defineProperty(ROOMS,k,{value:{x0:v.x0,x1:v.x1,z0:v.z0,z1:v.z1,y0:v.f,h:v.h,fly:[v.f+1.3,v.f+Math.max(1.6,v.h-1)]},enumerable:false}); }
 // a house: entry room on the road side, back room behind it, garage beside them (2 batteries on its panel open the garage door)
 function buildHouse(o){
   const {rx0,rx1,gx0,gx1,key,ext,roofTint}=o, z0=78, z1=96, zm=87, x0=Math.min(rx0,gx0), x1=Math.max(rx1,gx1), dc=(rx0+rx1)/2;
@@ -453,9 +590,39 @@ function mkShutter(x,z,w=2.3){
   return {o,col,open:false,lift:0};
 }
 function buildNeighborhood(){
-  buildGround(); buildMapWall();
+  buildGround(); buildMapWall(); buildTunnels(); buildOuterLands(); buildNorthHouse();
   buildHouse({key:'HA',rx0:-22.5,rx1:-8.5,gx0:-8.5,gx1:1.5,ext:'weathered_plank_siding',door:'distressed_painted_planks',roofTint:0x9a9a9a});
   buildHouse({key:'HB',rx0:29.5,rx1:43.5,gx0:19.5,gx1:29.5,ext:'white_stucco',door:'raw_plank_wall',roofTint:0xb0705a});
+}
+
+// furniture and loot for the north house, the tunnels and the nook; the flashlight waits in house B's garage
+function buildUnderProps(){
+  CW('toolbox','HBG','x1',84.5,['flashlight']);
+  { const H=area(-46,18,40), I=o=>into(H,o);
+    I(W('old_bed_frame','HN','x1',20.5)); I(W('wooden_bookshelf_worn','HN','z0',-44)); CW('cabinet','HN','z1',-49.5,['chili','sardines']);
+    I(W('WoodenTable_01','HN','x0',21)); I(prop('WoodenChair_01',null,-50.2,0,19,Math.PI/2,{scale:.55})); I(W('trashbag','HN','z0',-41,{},false));
+    // basement: storage, a work light, old boxes
+    CW('shelf','BS','z1',-47.6,['battery','scrap']); I(W('cardboard_box_01','BS','x1',16,{scale:2.2})); I(W('Barrel_01','BS','z0',-43.2)); I(W('Lantern_01','BS','x1',20.5,{},false)); }
+  const n0=scene.children.length;
+  // tunnels: a few supply boxes, work lights and junk
+  CW('crate','R1','z1',104,['ammo762','medkit']); W('Barrel_01','R1','z0',100); W('hand_truck','R1','x1',14.5); W('WetFloorSign_01','R1','z0',108,{},false);
+  CW('shelf','R2','z1',64,['battery','ammo9','scrap']); W('cement_bag','R2','z0',70); W('plastic_crate_01','R2','x0',25,{scale:1.4}); W('ladder_sectioned_01','R2','z1',72,{},false);
+  CW('toolbox','R3','z1',36,['bandage','battery']); W('Barrel_01','R3','x0',15); W('korean_fire_extinguisher_01','R3','z1',26,{},false); W('trashbag','R3','x1',25,{},false);
+  W('Barrel_01','C1','z0',125); W('plastic_crate_01','C2','z1',85,{scale:1.2}); W('cement_bag','C3','z0',52); W('metal_trash_can','C5','z0',0); W('cardboard_box_01','C5','z1',-30,{scale:2});
+  W('WetFloorSign_01','C4','x0',-10,{},false); W('Barrel_01','C4','x1',-20);
+  // red emergency lamps (glow only, no extra lights)
+  const lampM=new THREE.MeshBasicMaterial({color:0xff3b2a});
+  for(const [x,y,z] of [[104,-1.3,12.2],[68,-1.3,12.2],[32,-1.3,27.8],[124,-3.2,18.6],[86,-3.2,21.4],[50,-3.2,18.6],[32,-3.7,-10],[33.8,-3.3,-40],[0,-3.6,18.6],[-30,-3.6,21.4]]){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.22),lampM); m.position.set(x,y,z); scene.add(m);
+    const g=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xff3020,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.55})); g.scale.setScalar(1.2); g.position.set(x,y,z); scene.add(g); }
+  // the nook: somebody waited things out down here
+  { const N=NOOK; W('old_bed_frame','NK','x0',24.5); const tbl=W('small_wooden_table_01','NK','z1',-15.2); tbl.updateMatrixWorld(true);
+    const tb=new THREE.Box3().setFromObject(tbl); const r=prop('vintage_radio_transceiver',null,(tb.min.x+tb.max.x)/2,tb.max.y,(tb.min.z+tb.max.z)/2,Math.PI,{scale:.55},false); r.userData.noMerge=true;
+    RADIO.set((tb.min.x+tb.max.x)/2,tb.max.y+.15,(tb.min.z+tb.max.z)/2);
+    W('Lantern_01','NK','z1',tb.min.x+.15,{y:tb.max.y},false);
+    const pc=part('postcard_set_01',null,{}); pc.rotation.y=Math.PI; pc.position.set(-17.5,TY+1.3,N.z1-.17); pc.scale.setScalar(1); scene.add(pc);
+    CW('crate','NK','x1',23,['medkit','ammo762','ammo9','battery']); W('vintage_suitcase','NK','z1',-17.2,{},false); W('wall_clock','NK','x1',24.5,{y:TY+1.9},false); }
+  toUG(n0);
 }
 // furniture, park and street props (after the walls exist, so wall placement works)
 function buildNeighborhoodProps(){
@@ -490,7 +657,7 @@ function buildNeighborhoodProps(){
     for(const t of [.08,.2,.36,.47,.58,.74,.86,.96]){ const a=loopPt(t), b=loopPt(t+.004), tx=b[0]-a[0], tz=b[1]-a[1], tl=Math.hypot(tx,tz); let nx=tz/tl, nz=-tx/tl;
       if((a[0]+nx-HILL.x)*nx+(a[1]+nz-HILL.z)*nz<0){ nx=-nx; nz=-nz; }   // outer side of the loop
       const x=a[0]+nx*2.3, z=a[1]+nz*2.3; if(x<50.5||x>91||z<-39||z>43) continue;
-      I(prop('modular_street_seating',['seat','back_support_r','back_support_l','legs_single','legs_double','arm_rest_01','arm_rest_02','crossbar'],x,groundAt(x,z),z,Math.atan2(-nx,-nz))); take(x,z,1.6); }
+      I(prop('modular_street_seating',['seat','seat_back','back_support_r','back_support_l','legs_single','legs_double'],x,groundAt(x,z),z,Math.atan2(-nx,-nz))); take(x,z,1.6); }
     // picnic tables on the grass between the loop and the park edge
     for(const [x,z] of [[55,-36],[88,-36],[55,40],[88,40],[52.5,0],[90,-14]]){ if(near(x,z,3.2)) continue; I(prop('wooden_picnic_table',null,x,groundAt(x,z),z,(x+z)%1.2-.6)); take(x,z,2.2); }
     // trees, kept off the paths and away from benches and tables
@@ -669,12 +836,12 @@ const crateGeo = boxUV(1.6,1.6,1.6,1.6); const halfGeo=new THREE.BoxGeometry(1.6
 const TO_MERGE=[];
 // fewer draw calls: join simple boxes that share a material into one mesh
 function mergeStatic(list){
-  const by=new Map(); const add=(k,g)=>{ if(!by.has(k)) by.set(k,[]); by.get(k).push(g); };
-  for(const m of list){ m.updateMatrixWorld(true);
+  const by=new Map(); let par=scene; const add=(mat,g)=>{ const k=mat.uuid+'/'+par.uuid; if(!by.has(k)) by.set(k,{mat,par,gs:[]}); by.get(k).gs.push(g); };   // kept per parent: the tunnels stay in their own group
+  for(const m of list){ m.updateMatrixWorld(true); par=m.parent;
     if(Array.isArray(m.material)){ for(const gr of m.geometry.groups){ const gg=m.geometry.clone(); gg.setIndex(Array.from(m.geometry.index.array.slice(gr.start,gr.start+gr.count))); gg.clearGroups(); gg.applyMatrix4(m.matrixWorld); add(m.material[gr.materialIndex],gg); } }
     else { const gg=m.geometry.clone().applyMatrix4(m.matrixWorld); gg.clearGroups(); add(m.material,gg); }
     m.parent.remove(m); }
-  for(const [mat,gs] of by){ const mm=new THREE.Mesh(mergeGeometries(gs),mat); mm.castShadow=mm.receiveShadow=true; scene.add(mm); }
+  for(const {mat,par:pp,gs} of by.values()){ const mm=new THREE.Mesh(mergeGeometries(gs),mat); mm.castShadow=mm.receiveShadow=true; pp.add(mm); }
 }
 function crate(x,y,z,half=false){ const h=half?.8:1.6; const m=new THREE.Mesh(half?halfGeo:crateGeo,crateMat); m.position.set(x,y+h/2,z); m.castShadow=m.receiveShadow=true; scene.add(m); TO_MERGE.push(m);
   const b=new THREE.Box3(new THREE.Vector3(x-.8,y,z-.8), new THREE.Vector3(x+.8,y+h,z+.8)); b.hole=true; colliders.push(b); }
@@ -981,6 +1148,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyR') startReload();
   if(e.code==='Tab'||e.code==='KeyI') openInv({mode:'ground'});
   if(e.code==='KeyE') interact();
+  if(e.code==='KeyF') toggleFlash();
   if(e.code==='KeyT') openInv({mode:'ground'},'rec');
   if(e.code==='Digit1'||e.code==='Digit2') swapGuns();
 });
@@ -1038,15 +1206,15 @@ function movePlayer(dt, canInput){
   // ladders: W climbs, S goes down, no gravity while on one
   const lad=LADDERS.find(L=>P.pos.x>L.x0&&P.pos.x<L.x1&&P.pos.z>L.z0&&P.pos.z<L.z1&&P.pos.y>L.y0-.05&&P.pos.y<L.y1);
   if(lad && !(canInput&&keys.Space)){ const up=canInput&&keys.KeyW, dn=canInput&&keys.KeyS; P.vel.y = up?2.6:dn?-2.6:0;
-    if(P.pos.y<lad.y1-.9){ P.vel.x*=.2; P.vel.z*=.2; } P.onGround=false; }
+    if(P.pos.y<lad.y1-.9 || dn){ P.vel.x*=.2; P.vel.z*=.2; } P.onGround=false; }   // holding S on a ladder climbs down instead of backing off it
   else P.vel.y -= 18*dt;
   const np = P.pos.clone();
   np.x += P.vel.x*dt; slide(np,P.pos,'x');
   np.z += P.vel.z*dt; slide(np,P.pos,'z');
   const wasAir=!P.onGround;
   np.y += P.vel.y*dt; P.onGround=false;
-  const gy=groundAt(np.x,np.z);
-  if(np.y<=gy || (!wasAir && !lad && P.vel.y<=0 && np.y-gy<.35 && gy>0)){ np.y=gy; P.vel.y=0; P.onGround=true; }   // the hill: walk up and down it without bouncing
+  const gy=groundY(np.x,np.z,np.y);
+  if(np.y<=gy || (!wasAir && !lad && P.vel.y<=0 && np.y-gy<.35 && Math.abs(gy)>.001)){ np.y=gy; P.vel.y=0; P.onGround=true; }   // the hill: walk up and down it without bouncing
   const c=collides(np);
   if(c){ if(P.vel.y<=0){ np.y=c.max.y+.001; P.onGround=true; } else np.y=c.min.y-P.h-.001; P.vel.y=0; }
   if(wasAir && P.onGround) sfx.step(.9);
@@ -1070,8 +1238,8 @@ function updateVitals(dt){
   // sprint lasts 12 s with an empty pack, 6 s with a full one
   if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())*dt); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }
   else if(P.stamDelay>0) P.stamDelay-=dt;
-  else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(100,P.stam+(moving?16.7:25)*dt); }
-  if(P.exhausted && P.stam>=100) P.exhausted=false;
+  else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(maxStam(),P.stam+(moving?16.7:25)*maxStam()/100*dt); }
+  if(P.exhausted && P.stam>=maxStam()) P.exhausted=false;
   P.food=Math.max(0,P.food-(100/900)*(P.sprinting?3:1)*dt);
   if(P.food<=0){ starveT+=dt; if(starveT>=1){ starveT=0; hurtPlayer(.5,true); } }
 }
@@ -1104,12 +1272,13 @@ function updateAmbient(dt){
   if(L.positionX){ L.positionX.value=camera.position.x; L.positionY.value=camera.position.y; L.positionZ.value=camera.position.z;
     L.forwardX.value=fwd.x; L.forwardY.value=fwd.y; L.forwardZ.value=fwd.z; L.upX.value=upv.x; L.upY.value=upv.y; L.upZ.value=upv.z; }
   else { L.setPosition(camera.position.x,camera.position.y,camera.position.z); L.setOrientation(fwd.x,fwd.y,fwd.z,upv.x,upv.y,upv.z); }
+  const camUnder=camera.position.y<-1.2 && !!underAt(camera.position);
   for(const d of drones){
-    if(d.turret) continue;
+    if(d.turret||d.crawler) continue;
     if(!d.snd){ if(d.g.position.distanceToSquared(camera.position)>32*32) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:2.5,rolloffFactor:1,maxDistance:30});   // silent past 30 m
-      const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:1.45); src.connect(g).connect(pn).connect(a.destination); d.snd={src,g,pn}; }
+      const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:d.swarm?2.4:1.45); src.connect(g).connect(pn).connect(a.destination); d.snd={src,g,pn}; }
     const p=d.g.position, pn=d.snd.pn; if(pn.positionX){ pn.positionX.value=p.x; pn.positionY.value=p.y; pn.positionZ.value=p.z; } else pn.setPosition(p.x,p.y,p.z);
-    d.snd.g.gain.value = (state==='play'||state==='inv') && d.g.visible ? .55 : 0;
+    d.snd.g.gain.value = (state==='play'||state==='inv') && d.g.visible && (!!d.under)===camUnder ? (d.swarm?.3:.55) : 0;
   }
 }
 function stopDroneSound(d){ if(d.snd){ try{ d.snd.src.stop(); }catch(e){} d.snd=null; } }
@@ -1166,6 +1335,7 @@ const ITEMS = {
   screwdriver:{name:'Screwdriver', w:1,h:1, tool:true, desc:'Tool.'},
   pliers: {name:'Pliers', w:1,h:1, tool:true, desc:'Tool.'},
   scope:  {name:'Rifle scope', w:1,h:1, mod:'rifle', desc:'Zoom when aiming the rifle.'},
+  flashlight:{name:'Flashlight', w:1,h:1, desc:'F: on/off (from the backpack). Runs on a drone battery, about 5 minutes each.'},
   extmag: {name:'Extended mag', w:1,h:1, mod:'pistol', desc:'Pistol holds 25 rounds.'},
 };
 const WEAPONS = {
@@ -1186,6 +1356,7 @@ function itemModel(type){
     case 'medkit': return part('medical_box');
     case 'scrap': return fitTo(part('rusted_wheel_rim_01',null,{rot:[Math.PI/2,0,0]}),.42);
     case 'battery': return fitTo(part('battery'),.16);
+    case 'flashlight': return fitTo(part('small_plastic_torch'),.2);
     case 'leather': return fitTo(part('leather'),.18);
     case 'key': return fitTo(part('key',null,{rot:[Math.PI/2,0,0],tint:0x8c8f96}),.13);
     case 'screwdriver': return part('screwdriver',null,{rot:[0,0,Math.PI/2]});
@@ -1231,7 +1402,7 @@ function spawnWorld(type, x, y, z, extra={}){
   if(ITEMS[type].weapon && wi.mag==null) wi.mag=0;
   worldItems.push(wi); return wi;
 }
-function floorAt(x,z,maxY){ let y=groundAt(x,z); for(const c of colliders) if(!c.rack&&x>c.min.x&&x<c.max.x&&z>c.min.z&&z<c.max.z&&c.max.y<=maxY) y=Math.max(y,c.max.y); return y; }
+function floorAt(x,z,maxY){ let y=groundY(x,z,maxY); for(const c of colliders) if(!c.rack&&x>c.min.x&&x<c.max.x&&z>c.min.z&&z<c.max.z&&c.max.y<=maxY) y=Math.max(y,c.max.y); return y; }
 function blocked(x,z,base){ for(const c of colliders) if(!c.rack&&x>c.min.x-.2&&x<c.max.x+.2&&z>c.min.z-.2&&z<c.max.z+.2&&c.max.y>base+.25&&c.min.y<base+1.5) return true; return false; }
 function dropWorld(type, pos, extra){
   const base=floorAt(pos.x,pos.z,pos.y+.4);
@@ -1275,7 +1446,7 @@ function iconHTML(type,w,h,q,mod){
   const d=ITEMS[type]; const rot=d.w!==w; const pw=(rot?h:w)*CELL*.9, ph=(rot?w:h)*CELL*.9;
   return `<img src="${ICONS[type]}" style="width:${pw}px;height:${ph}px;${rot?'transform:rotate(90deg)':''}">` + (q!=null?`<span class="q">${q}</span>`:'') + (mod?`<span class="m">${ITEMS[mod].name}</span>`:'');
 }
-function qty(o){ return o.rounds!=null ? o.rounds : (ITEMS[o.type].weapon ? o.mag+'/'+magSize(o) : null); }
+function qty(o){ if(o.type==='flashlight') return Math.ceil((o.charge||0)/batteryLife()*100)+'%'; return o.rounds!=null ? o.rounds : (ITEMS[o.type].weapon ? o.mag+'/'+magSize(o) : null); }
 // side panel: ground list, a container grid (crate, toolbox, shelf, bench, power panel), or the recipe book
 let side={mode:'ground'}, tab='ctx', lookTarget=null;
 function sideGrid(){ return side.mode==='grid' ? side.ref.grid : null; }
@@ -1327,7 +1498,7 @@ function giveOrDrop(o){ if(!autoPlace(o)) toWorld(o); }
 // --- recipes: each needs a tool (in your bag or on the bench) plus ingredients on the bench
 const RECIPES=[
   {name:'Belt', tool:'pliers', need:{leather:2,scrap:1}, desc:'Holds a second gun.', done:()=>inv.hasBelt, make:()=>{ inv.hasBelt=true; }},
-  {name:'Bigger backpack', tool:'screwdriver', need:{leather:4,scrap:2}, desc:'Backpack 8×5.', done:()=>inv.bigPack, make:()=>{ inv.bigPack=true; bag.cols=8; bag.rows=5; }},
+  {name:'Bigger backpack', tool:'screwdriver', need:{leather:4,scrap:2}, desc:'Backpack 8×5.', done:()=>inv.bigPack, make:()=>{ inv.bigPack=true; bag.cols=8; bag.rows=packRows(); }},
   {name:'Rifle scope', tool:'screwdriver', need:{scrap:2,leather:1}, desc:'Zoom when aiming the rifle.', make:()=>{ const s=newItem('scope'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
   {name:'Extended mag', tool:'pliers', need:{scrap:2,leather:1}, desc:'Pistol holds 25 rounds.', make:()=>{ const s=newItem('extmag'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
 ];
@@ -1451,8 +1622,8 @@ function findGunFor(type){ for(const g of [inv.hand,inv.belt,...bag.items]) if(g
 function openCtx(ev,it,src){
   const d=ITEMS[it.type]; const acts=[];
   if(src==='bag'||src==='side'||src==='ground'){   // straight from the backpack, a container or the ground
-    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(100,P.food+d.food); P.hp=Math.min(100,P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
-    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=100){ note('Already at full health'); return; } P.hp=Math.min(100,P.hp+d.heal); sfx.pick(); takeFrom(src,it); }]);
+    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(maxFood(),P.food+d.food*(PERK.has('hearty')?1.25:1)); P.hp=Math.min(maxHp(),P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
+    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=maxHp()){ note('Already at full health'); return; } P.hp=Math.min(maxHp(),P.hp+d.heal*(it.type==='bandage'&&PERK.has('medic')?1.25:1)); sfx.pick(); takeFrom(src,it); }]);
     if(d.weapon) acts.push(['Equip',()=>{ const g=asItem(src,it); takeFrom(src,it); const old=inv.hand; inv.hand=g; if(old) giveOrDrop(old); onWeaponChange(); }]);
   }
   if(d.mod) acts.push(['Attach',()=>{ const g=findGunFor(d.mod); if(!g){ note(`No ${ITEMS[d.mod].name.toLowerCase()} without a mod`); return; } attachMod(it,src,g); }]);
@@ -1475,10 +1646,12 @@ function interact(){
   const t=lookTarget;
   if(!t){ openInv({mode:'ground'}); return; }
   if(t.item){ openInv({mode:'ground'}); return; }
-  if(t.kind==='cont'){ if(t.lid && !t.opened) t.lid.quaternion.copy(t.lid.userData.open); playSnd(OPEN_SND[t.type]||'open_metal',.85); t.opened=true; openInv({mode:'grid',ref:t}); return; }
+  if(t.kind==='cont'){ if(!t.opened && t.loot.length && PERK.has('scav') && Math.random()<.35) autoPlaceIn(t.grid,newItem(['bandage','sardines','scrap','ammo9','leather'][Math.floor(Math.random()*5)]));
+    if(t.lid && !t.opened) t.lid.quaternion.copy(t.lid.userData.open); playSnd(OPEN_SND[t.type]||'open_metal',.85); t.opened=true; openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='bench'){ benchGrid=t.grid; openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='panel'){ openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='hinge'){ toggleHinge(t.h); return; }
+  if(t.kind==='bed'){ restAtBed(); return; }
   if(t.kind==='doorC'){ if(doors.C.open) return; if(countIn(bag,'key')){ openDoor(doors.C); removeTypeFrom(bag,'key',1); note('Unlocked'); } else { sfx.locked(); note('Locked. Needs a key.'); } return; }
 }
 const lookRay=new THREE.Raycaster(); const _lh=new THREE.Vector3();
@@ -1542,7 +1715,7 @@ function buildViews(){
     const fr2=stats(box.min.z-.05,zF1+.02); holder.position.x-=fr2.top.x;
     const yF2=ys(box.min.z-.05,zF1+.02);
     const sb=new THREE.Box3().setFromObject(scopeMesh); const sc=sb.getCenter(new THREE.Vector3());
-    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.11,-.19,-.55), aim:new THREE.Vector3(0,-yF2-.004,-.3), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
+    VIEW.rifle={pivot, holder, L, scopeMesh, hip:new THREE.Vector3(-.11,-.19,-.55), aim:new THREE.Vector3(0,-yF2-.018,-.38), aimScope:new THREE.Vector3(0,-sc.y,-.06-sb.max.z), muzzle:new THREE.Vector3(0,box.max.y*.4,box.min.z-.01),
       grips:{R:{pos:[.01,-.07,L*.5*.42],f:[0,.2,-1],n:[-1,0,0],curl:1.1}, L:{pos:[-.03,-.06,-L*.5*.3],f:[.35,.15,-.9],n:[.9,.6,0],curl:.9}}}; }
   // bolt: pivot on the bolt's own axis so it can lift and slide back
   { const V=VIEW.rifle, H=V.holder; let bm=null; H.traverse(o=>{ if(o.name==='bolt_action_rifle_7_62_bolt_a') bm=o; });
@@ -1616,15 +1789,15 @@ function updateView(dt){
   view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; RA.root.visible=!!w && w.type==='rifle'; if(!w) return;
   if(pack){ updatePack(dt); return; }
   const V=VIEW[w.type], S=WEAPONS[w.type];
-  const sway = Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
+  const sway = (PERK.has('steady')?.75:1)*Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
   if(V.scopeMesh) V.scopeMesh.visible = w.mod==='scope';
   const pos=V.hip.clone().lerp(w.mod==='scope'&&V.aimScope?V.aimScope:V.aim,adsT); pos.x+=sway; pos.z+=kick*.05*S.kick; pos.y+=kick*.012;
   // reload / swap motion: dip and tilt
   let dip=0, tilt=0, roll=0, yaw=0;
   if(w.type==='rifle'){ V.bodyM=(V.bodyM||new THREE.Matrix4()).compose(pos.clone(),new THREE.Quaternion().setFromEuler(new THREE.Euler(kick*.12*S.kick,0,0)),new THREE.Vector3(1,1,1)); } // the body ignores the bolt-work cant
   if(w.type==='rifle'){ // working the bolt: rifle drops a little, slides right and rolls so the bolt faces the hand coming over from the left
-    const ph=boltPhase(V,S), k=ph.reach; const e=k*k*(3-2*k); dip=e*.02; roll=e*.7; tilt=e*.12; yaw=-e*.3; pos.x+=e*.04; pos.z-=e*.04; }
-  else if(G.reloading>0){ const p=1-G.reloading/S.reload; const k=Math.sin(Math.min(1,p)*Math.PI); dip=k*.07; tilt=k*.5; roll=k*.35; }
+    const ph=boltPhase(V,S), k=ph.reach; const e=k*k*(3-2*k), T=RTUNE.rp; dip=e*T[0]; roll=e*T[1]; tilt=e*T[2]; yaw=e*T[3]; pos.x+=e*T[4]; pos.y+=e*T[5]; pos.z+=e*T[6]; }
+  else if(G.reloading>0){ const p=1-G.reloading/(G.rDur||S.reload); const k=Math.sin(Math.min(1,p)*Math.PI); dip=k*.07; tilt=k*.5; roll=k*.35; }
   if(swapT>0){ const k=Math.sin((swapT/.8)*Math.PI); dip+=k*.25; }
   pos.y-=dip; V.pivot.position.copy(pos); V.pivot.rotation.set(kick*(w.type==='rifle'?.12:.3)*S.kick+tilt,yaw,roll,'YXZ');
   V.pivot.updateMatrixWorld(true);
@@ -1676,7 +1849,7 @@ function packPlay(a,fade=.15){ if(PV.cur===a) return; if(PV.cur) PV.cur.fadeOut(
 function updatePack(dt){
   const A=PV.act, S=WEAPONS.pistol, hs=Math.hypot(P.vel.x,P.vel.z);
   const base = hs>.6 && P.onGround && adsT<.5 ? A.walk : A.idle;
-  if(G.reloading>0){ if(PV.cur!==A.easy && PV.cur!==A.full){ const a=PV.reloadFull?A.full:A.easy; packPlay(a,.1); a.timeScale=a.getClip().duration/S.reload; } }
+  if(G.reloading>0){ if(PV.cur!==A.easy && PV.cur!==A.full){ const a=PV.reloadFull?A.full:A.easy; packPlay(a,.1); a.timeScale=a.getClip().duration/(G.rDur||S.reload); } }
   else if(!(PV.cur===A.fire && A.fire.time<A.fire.getClip().duration-.01)) packPlay(base);
   A.idle.timeScale=1-.85*adsT; A.walk.timeScale=Math.max(.6,hs/WALK);
   PV.mixer.update(dt);
@@ -1758,13 +1931,16 @@ const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const seg=(t,a,b)=>sm((t-a)/(b-a));
 // the bolt: lift, back, forward, lock. Returns {reach 0..1, lift 0..1, slide 0..1, load (0..1 round-press cycles)}
 function boltPhase(V,S){
-  if(G.reloading>0){ const t=(1-G.reloading/S.reload)*2.4;
-    return {reach:seg(t,0,.2)*(1-seg(t,2.12,2.4)), lift:seg(t,.2,.32)*(1-seg(t,2.0,2.1)), slide:seg(t,.32,.47)*(1-seg(t,1.85,2.0)), load:t>.5&&t<1.8?(t-.5)/1.3:-1}; }
+  if(G.reloading>0){ const t=(1-G.reloading/(G.rDur||S.reload))*2.4;
+    return {reach:seg(t,0,.2)*(1-seg(t,2.12,2.4)), lift:seg(t,.2,.32)*(1-seg(t,2.0,2.1)), slide:seg(t,.32,.47)*(1-seg(t,1.85,2.0)), load:t>.5&&t<1.8?(t-.5)/1.3:-1, ret:t>2.05}; }
   if(G.boltT>0){ const t=1.15-G.boltT;
-    return {reach:seg(t,.12,.3)*(1-seg(t,.85,1.12)), lift:seg(t,.3,.4)*(1-seg(t,.68,.78)), slide:seg(t,.4,.53)*(1-seg(t,.55,.68)), load:-1}; }
+    return {reach:seg(t,.12,.3)*(1-seg(t,.85,1.12)), lift:seg(t,.3,.4)*(1-seg(t,.68,.78)), slide:seg(t,.4,.53)*(1-seg(t,.55,.68)), load:-1, ret:t>.8}; }
   return {reach:0,lift:0,slide:0,load:-1};
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
+// hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
+const RTUNE={s:[.07,-.05,.15],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
   // move the bolt part itself
@@ -1777,20 +1953,22 @@ function poseRifleArms(V,S,dt){
   const fwV=toView(new THREE.Vector3(0,0,-1)).sub(toView(new THREE.Vector3())).normalize(), upV=toView(new THREE.Vector3(0,1,0)).sub(toView(new THREE.Vector3())).normalize();
   const gH=holdOn(RA.G, toView(new THREE.Vector3(...V.grips.R.pos)).addScaledVector(upV,HOLD_UP), fwV, upV);
   const sH=holdOn(RA.S, toView(new THREE.Vector3(...V.grips.L.pos)).addScaledVector(upV,HOLD_UP_FORE), fwV, upV);
+  { const sdV=new THREE.Vector3().crossVectors(upV,fwV).normalize(), T=RTUNE;
+    sH.pos.addScaledVector(sdV,T.s[0]).addScaledVector(upV,T.s[1]).addScaledVector(fwV,T.s[2]); sH.q.multiply(_tq.setFromEuler(_te.set(...T.sr)));
+    gH.pos.addScaledVector(sdV,T.g[0]).addScaledVector(upV,T.g[1]).addScaledVector(fwV,T.g[2]); gH.q.multiply(_tq.setFromEuler(_te.set(...T.gr))); }
   let hand=gH.pos, q=gH.q;
   if(ph.reach>0 && V.bolt){
     const h=view.worldToLocal(V.bolt.knob.clone().applyMatrix4(V.bolt.mesh.matrixWorld)).addScaledVector(upV,.045).addScaledVector(fwV,-.03);
     let tgt=h;
     if(ph.load>=0){ // between bolt strokes: down to the belt for rounds, then press them in from above, twice
-      const c=(ph.load*2)%1, belt=new THREE.Vector3(-.24,-.33,-.42), act=view.worldToLocal(V.bolt.port.clone().applyMatrix4(V.holder.matrixWorld)).addScaledVector(upV,.06);
+      const c=(ph.load*2)%1, belt=new THREE.Vector3(...RTUNE.belt), act=view.worldToLocal(V.bolt.port.clone().applyMatrix4(V.holder.matrixWorld)).addScaledVector(upV,.06);
       const k=Math.sin(c*Math.PI); tgt=act.clone().lerp(belt,k); if(ph.load<.03||ph.load>.97) tgt=h.clone().lerp(tgt,Math.min(ph.load,1-ph.load)/.03); }
-    const arc=Math.sin(ph.reach*Math.PI)*.05;   // cross over the top of the rifle
-    hand=hand.clone().lerp(tgt,ph.reach).addScaledVector(upV,arc);
+    const arc=Math.sin(ph.reach*Math.PI), sdV=new THREE.Vector3().crossVectors(upV,fwV).normalize();   // lift up and out to the side, over the top of the rifle, not through it
+    hand=hand.clone().lerp(tgt,ph.reach).addScaledVector(upV,arc*RTUNE.arc[0]).addScaledVector(sdV,arc*(ph.ret?RTUNE.arc[2]:RTUNE.arc[1]));   // going back to the grip: short and direct
   }
   poseRigArm(RA.G,hand,q);
   // while the rifle is canted for bolt work, keep the support hand cupped under the forend instead of beside it
-  const sPos=ph.reach>0 ? sH.pos.clone().lerp(toView(new THREE.Vector3(...V.grips.L.pos)).addScaledVector(upV,-.035).addScaledVector(fwV,.06).add(new THREE.Vector3(-.065,.02,0)),ph.reach) : sH.pos;
-  poseRigArm(RA.S,sPos,sH.q);
+  poseRigArm(RA.S,sH.pos,sH.q);   // the support hand stays on the forend the whole time
 }
 const HOLD_UP=.08, HOLD_UP_FORE=.08;
 // the vise belongs on the workbench in E only: remove any stray copy anywhere else
@@ -1816,7 +1994,7 @@ function startReload(){
   const w=inv.hand; if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=S.reload; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=G.rDur=S.reload/(PERK.has('quick')?1.25:1); G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
   const w=inv.hand; if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
@@ -1831,7 +2009,7 @@ function spreadDeg(){
   if(P.crouch) s*=.6;
   const sc = w.type==='rifle'&&w.mod==='scope'; const am = sc ? .05 : WEAPONS[w.type].adsMul;
   s *= 1 - (1-am)*adsT;
-  return s + bloom*(sc?1-.7*adsT:1);
+  return (s + bloom*(sc?1-.7*adsT:1))*(PERK.has('steady')?.75:1);
 }
 const tmpDir=new THREE.Vector3(), camR=new THREE.Vector3(), camU=new THREE.Vector3(), _bh=new THREE.Vector3();
 function boxNormal(b,p){ // which face of the box was hit
@@ -1856,7 +2034,7 @@ function shoot(){
   // nearest solid box (cheap) vs drones
   let best=1e9, bestBox=null, bestP=null;
   for(const b of shotBoxes()){ if(ray.ray.intersectBox(b,_bh)){ const d=_bh.distanceTo(origin); if(d<best){ best=d; bestBox=b; bestP=_bh.clone(); } } }
-  if(tmpDir.y<0){ const t=-origin.y/tmpDir.y; if(t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
+  if(tmpDir.y<0){ const fy=origin.y<.2&&underAt(origin)?groundY(origin.x,origin.z,origin.y):0, t=(fy-origin.y)/tmpDir.y; if(t>0&&t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   { const t=terrainHit(origin,tmpDir,Math.min(best,200)); if(t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   const dh=ray.intersectObjects(drones.map(d=>d.hitbox),false);
   if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg;
@@ -1989,7 +2167,7 @@ function portalPath(d, targetPos){
   return [p.pos.clone().addScaledVector(p.n,side*1.6), p.pos.clone().addScaledVector(p.n,-side*1.8)];
 }
 function setAlert(d,on){ if(d.alert===on) return; d.alert=on; d.lostT=0; d.returning=false;
-  if(on){ d.fireT=.8+Math.random(); d.crumbs=[d.g.position.clone()]; d.trailIdx=trail.length-1; sfx.alert(); } }
+  if(on){ d.fireT=.8+Math.random(); d.crumbs=[d.g.position.clone()]; d.trailIdx=trail.length-1; sfx.alert(); if(d.group) for(const o of drones) if(o.group===d.group) setAlert(o,true); } }   // a swarm wakes together
 function alertNear(r){ for(const d of drones) if(!d.entry && d.g.position.distanceTo(camera.position)<r && hasLOS(d.g.position, camera.position)) setAlert(d,true); }
 function damageDrone(d, dmg){
   d.hp-=dmg; d.flash=.12; sfx.hit(); spawnSparks(d.g.position, 5, 0xfff0a0, .7, .35, .2); if(!d.entry) setAlert(d,true);
@@ -1998,7 +2176,11 @@ function damageDrone(d, dmg){
 let kills=0;
 function killDrone(d){
   sfx.boom(); spawnSparks(d.g.position, 30, 0xff9a3a, 1.3, .9, .5); spawnSparks(d.g.position, 15, 0xffffff, .8, .4, .3);
-  stopDroneSound(d); scene.remove(d.g); drones.splice(drones.indexOf(d),1); kills++;
+  stopDroneSound(d); scene.remove(d.g); drones.splice(drones.indexOf(d),1); kills++; gainXP(XP_FOR[xpKind(d)]);
+  const near=()=>d.g.position.clone().setY(groundY(d.g.position.x,d.g.position.z,d.g.position.y)+.3).add(new THREE.Vector3((Math.random()-.5),0,(Math.random()-.5)));
+  if(PERK.has('salvager') && Math.random()<.5) dropWorld('scrap',near());
+  if(d.crawler){ dropWorld('scrap',near()); if(Math.random()<.4) dropWorld('battery',near()); if(Math.random()<.25) dropWorld('ammo9',near()); return; }
+  if(d.swarm){ if(Math.random()<.35) dropWorld('scrap',d.g.position); if(Math.random()<.15) dropWorld('battery',d.g.position); return; }
   if(d.turret){ const p=d.g.position.clone().setY(groundAt(d.g.position.x,d.g.position.z)+.3); for(const t of ['scrap','scrap','battery','battery','ammo762']) dropWorld(t,p.clone().add(new THREE.Vector3((Math.random()-.5)*1.6,0,(Math.random()-.5)*1.6))); return; }
   dropWorld('scrap', d.g.position);
   if(Math.random()<.4 || d.hunter) dropWorld('battery', d.g.position);
@@ -2013,7 +2195,7 @@ function canSee(d){
   return hasLOS(dp, eye);
 }
 const DR=.6; const dBox=new THREE.Box3();
-function droneBlocked(p){ if(p.y-.45<groundAt(p.x,p.z)) return true; dBox.min.set(p.x-DR+.02,p.y-.33,p.z-DR+.02); dBox.max.set(p.x+DR-.02,p.y+.33,p.z+DR-.02); for(const c of colliders) if(dBox.intersectsBox(c)) return true; return false; }
+function droneBlocked(p){ if(p.y-.45<groundY(p.x,p.z,p.y)) return true; dBox.min.set(p.x-DR+.02,p.y-.33,p.z-DR+.02); dBox.max.set(p.x+DR-.02,p.y+.33,p.z+DR-.02); for(const c of colliders) if(dBox.intersectsBox(c)) return true; return false; }
 function moveDrone(d, target, speed, dt){ // slide along obstacles; climb over them if stuck
   const p=d.g.position; const before=p.clone();
   tmpV.copy(target).sub(p); const L=tmpV.length(); if(L<.05) return true;
@@ -2034,7 +2216,9 @@ function moveDrone(d, target, speed, dt){ // slide along obstacles; climb over t
 function updateDrones(dt){
   const eye = camera.position;
   for(const d of drones){
+    if(d.under && !tunnelAwake()){ d.g.visible=false; continue; }   // tunnel bots sleep until you're down there
     if(d.turret){ updateTurret(d,dt); continue; }
+    if(d.crawler){ d.g.visible=true; updateCrawler(d,dt); continue; }
     const far=!d.alert && !d.entry && d.g.position.distanceToSquared(eye)>65*65; d.g.visible=!far; if(far) continue;   // far away: asleep (and not drawn)
     d.t+=dt; for(const r of d.rotors) r.rotation.z += dt*40;
     if(d.entry){ // flying in through a window or vent
@@ -2045,7 +2229,7 @@ function updateDrones(dt){
     } else if(!d.alert){
       if(d.returning && d.crumbs.length){ const c=d.crumbs[d.crumbs.length-1]; if(moveDrone(d,c,d.speed*1.2,dt)) d.crumbs.pop(); if(!d.crumbs.length){ d.returning=false; d.wp=nearestWp(d); } faceTo(d,c); }
       else { const tgt=d.pts[d.wp]; if(moveDrone(d,tgt,d.speed,dt)) d.wp=(d.wp+1)%d.pts.length; faceTo(d,d.pts[d.wp]); }
-      const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1;   // drones hear footsteps: walking 5 m, sprinting 10 m, crouch-walking never
+      const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1 && !PERK.has('light');   // drones hear footsteps: walking 5 m, sprinting 10 m, crouch-walking never
       if(canSee(d) || ((P.sprinting||walking) && d.g.position.distanceTo(eye)<(P.sprinting?10:5) && hasLOS(d.g.position,eye))) setAlert(d,true);
     } else {
       const see = hasLOS(d.g.position, eye);
@@ -2072,7 +2256,7 @@ function updateDrones(dt){
         if(d.lostT>12){ setAlert(d,false); d.returning=true; }
       }
       d.fireT-=dt;
-      if(d.fireT<=0){ d.fireT=(d.hunter?1.6:2.4)+Math.random()*1.5; if(see && d.g.position.distanceTo(eye)<30) fireBolt(d); }
+      if(d.fireT<=0){ d.fireT=(d.hunter?1.6:d.swarm?1.4:2.4)+Math.random()*1.5; if(see && d.g.position.distanceTo(eye)<30) fireBolt(d); }
     }
     d.g.position.y += Math.sin(d.t*2.3)*.003; turnDrone(d,dt);
     const c = d.flash>0 ? 0xffffff : d.hunter ? EYE_HUNTER : d.alert ? EYE_ALERT : EYE_PATROL;
@@ -2089,7 +2273,8 @@ function wideLOS(a,b){ // a path wide enough for the drone's body
   if(!hasLOS(a,b)) return false; _off.set(b.z-a.z,0,a.x-b.x); const l=_off.length(); if(l<.01) return true; _off.multiplyScalar(.6/l);
   return hasLOS(a.clone().add(_off),b.clone().add(_off)) && hasLOS(a.clone().sub(_off),b.clone().sub(_off)); }
 const _sa=new THREE.Box3();
-function hasLOS(a,b){ const dir=b.clone().sub(a); const dist=dir.length(); dir.normalize(); losRay.ray.set(a, dir);
+function hasLOS(a,b){ if((a.y<-1.2&&b.y>.3&&underAt(a))||(b.y<-1.2&&a.y>.3&&underAt(b))) return false;   // no seeing through the ground
+  const dir=b.clone().sub(a); const dist=dir.length(); dir.normalize(); losRay.ray.set(a, dir);
   _sa.makeEmpty(); _sa.expandByPoint(a); _sa.expandByPoint(b);   // only boxes near the line matter (cheap with a big map)
   for(const c of shotBoxes()){ if(!c.intersectsBox(_sa)) continue; if(losRay.ray.intersectBox(c,_hit) && _hit.distanceTo(a)<dist-.05) return false; }
   return terrainHit(a,dir,dist)>=dist-.05; }
@@ -2103,7 +2288,7 @@ function randomRoute(roomKey){
   return pts.map(p=>p.toArray());
 }
 function spawnReinforcement(){
-  if(drones.length>=MAX_DRONES) return false;
+  if(drones.filter(d=>!d.under).length>=MAX_DRONES) return false;
   const opts=[...WINDOWS.map(w=>({w})), ...VENTS.map(v=>({v}))];
   for(let tries=0;tries<10;tries++){
     const o=opts[Math.floor(Math.random()*opts.length)]; let entry, room;
@@ -2120,16 +2305,16 @@ function spawnReinforcement(){
 const bolts=[];
 const boltMat = new THREE.SpriteMaterial({map:sparkTex, color:0xff4040, blending:THREE.AdditiveBlending, depthWrite:false});
 function fireBolt(d){
-  const s=new THREE.Sprite(boltMat.clone()); if(d.hunter) s.material.color.setHex(0xff50f0); s.scale.setScalar(.6);
+  const s=new THREE.Sprite(boltMat.clone()); if(d.hunter) s.material.color.setHex(0xff50f0); if(d.swarm) s.material.color.setHex(0x60e0ff); s.scale.setScalar(d.swarm?.4:.6);
   const start=d.g.position.clone(); s.position.copy(start); scene.add(s);
   const aim=camera.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.2,(Math.random()-.5)*.8,(Math.random()-.5)*1.2));
   const v=aim.sub(start).normalize().multiplyScalar(d.hunter?20:15);
-  bolts.push({s,v,life:4,dmg:d.hunter?12:9}); sfx.zap();
+  bolts.push({s,v,life:4,dmg:d.hunter?12:d.swarm?4:9}); sfx.zap();
 }
 const boltBox=new THREE.Box3();
 function updateBolts(dt){
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i]; b.life-=dt; b.s.position.addScaledVector(b.v,dt);
-    const p=b.s.position; let dead=b.life<=0||p.y<groundAt(p.x,p.z)||p.y>30;
+    const p=b.s.position; let dead=b.life<=0||p.y<groundY(p.x,p.z,p.y)||p.y>30;
     playerBox(P.pos,P.h,boltBox); boltBox.expandByScalar(.15);
     if(!dead && boltBox.containsPoint(p)){ hurtPlayer(b.dmg); dead=true; }
     if(!dead){ for(const c of shotBoxes()) if(c.containsPoint(p)){ dead=true; spawnSparks(p,4,0xff6060,.5,.3,.2); break; } }
@@ -2139,13 +2324,148 @@ function updateBolts(dt){
 
 
 
+// ---------- underground enemies: swarm drones in the big rooms, crawler bots in the passages ----------
+const XP_FOR={swarm:5,drone:10,hunter:15,crawler:15,turret:50};
+function tunnelAwake(){ return camera.position.y<-1 || camera.position.x>CRATER.wallX; }
+function makeSwarm(roomKey,n){
+  const r=TUN[roomKey], y=r.f+2.6, out=[];
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, cx=(r.x0+r.x1)/2, cz=(r.z0+r.z1)/2;
+    const pts=[0,1,2,3].map(k=>{ const b=a+k*Math.PI/2; return [cx+Math.cos(b)*4.5,y+(k%2)*.6,cz+Math.sin(b)*4.5]; });
+    const d=makeDrone(pts,false); d.g.scale.setScalar(.55); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
+  return out;
+}
+function makeCrawler(id,a,b){
+  const g=new THREE.Group(); const m=SkeletonUtils.clone(MODELS.crawler_bot.scene); const s=1.15/217; m.scale.setScalar(s); m.position.set(0,-27*s,27*s);
+  m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; if(!o.material.userData.tinted){ o.material.color.setRGB(.55,.58,.62); o.material.userData.tinted=true; } } }); g.add(m);
+  const hitbox=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,1.3),hitboxMat); hitbox.position.y=.45; g.add(hitbox);
+  const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL}); const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));
+  glow.scale.setScalar(.35); glow.position.set(0,.55,.55); g.add(glow);
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b); g.position.copy(A); scene.add(g);
+  const mixer=new THREE.AnimationMixer(m); const act=mixer.clipAction(MODELS.crawler_bot.animations[0]); act.play();
+  const d={g,eyeMat,glow,hitbox,rotors:[],crawler:true,under:true,hp:6,pts:[A,B],wp:1,alert:false,lostT:0,fireT:0,flash:0,t:0,speed:2.2,attack:new THREE.Vector3(),atkT:0,entry:null,crumbs:[],mixer,act,yaw:0,rid:id};
+  drones.push(d); return d;
+}
+const _cv=new THREE.Vector3();
+function crawlerStep(d,tx,tz,speed,dt){   // walk along the floor, sliding along walls
+  const p=d.g.position, dx=tx-p.x, dz=tz-p.z, L=Math.hypot(dx,dz); if(L<.05) return true;
+  const st=Math.min(L,speed*dt), nx=p.x+dx/L*st, nz=p.z+dz/L*st, base=p.y+.3;
+  const free=(x,z)=>{ for(const c of colliders){ if(c.rack||c.max.y<base||c.min.y>p.y+.8) continue; if(x>c.min.x-.45&&x<c.max.x+.45&&z>c.min.z-.45&&z<c.max.z+.45) return false; } return true; };
+  if(free(nx,nz)){ p.x=nx; p.z=nz; } else if(free(nx,p.z)) p.x=nx; else if(free(p.x,nz)) p.z=nz;
+  p.y=groundY(p.x,p.z,p.y+.5); d.yaw=Math.atan2(dx,dz); return L<.4;
+}
+function updateCrawler(d,dt){
+  const eye=camera.position, p=d.g.position, dist=p.distanceTo(P.pos);
+  d.mixer.update(dt*(d.alert?2.2:1.2)); d.g.rotation.y += Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*8);
+  const head=p.clone().setY(p.y+.6);
+  if(!d.alert){
+    if(crawlerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed*.6,dt)) d.wp=1-d.wp;
+    const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1 && !PERK.has('light');
+    const front=Math.cos(d.g.rotation.y)*(P.pos.z-p.z)+Math.sin(d.g.rotation.y)*(P.pos.x-p.x)>0;
+    if(((front && dist<14) || ((P.sprinting||walking) && dist<(P.sprinting?10:5))) && hasLOS(head,eye)) setAlert(d,true);
+  } else {
+    const see=dist<30 && hasLOS(head,eye);
+    if(see){ d.lostT=0; d.last=P.pos.clone(); } else d.lostT+=dt;
+    const tgt=d.last||P.pos; if(dist>1.3) crawlerStep(d,tgt.x,tgt.z,d.speed*1.45,dt); else d.yaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
+    d.atkT-=dt; if(dist<1.6 && Math.abs(P.pos.y-p.y)<1.2 && d.atkT<=0){ d.atkT=1.1; hurtPlayer(10); sfx.hit(); }
+    if(d.lostT>8){ setAlert(d,false); d.last=null; }
+  }
+  const c = d.flash>0 ? 0xffffff : d.alert ? EYE_ALERT : EYE_PATROL; if(d.flash>0) d.flash-=dt; d.eyeMat.color.setHex(c); d.glow.material.color.setHex(c);
+}
+function spawnUnderground(){
+  for(const k of ['R1','R2','R3']) makeSwarm(k,k==='R3'?3:4);
+  makeCrawler('K1',[116,TY,20],[132,TY,20]); makeCrawler('K2',[78,TY,20],[94,TY,20]); makeCrawler('K3',[42,TY,20],[58,TY,20]);
+  makeCrawler('K4',[32,TY,8],[32,TY,-26]); makeCrawler('K5',[32,-3,-46],[32,TY,-28]);
+  makeCrawler('K6',[20,TY,20],[-5,TY,20]); makeCrawler('K7',[-12,TY,20],[-40,TY,20]);
+}
+const UNDER_IDS=['SR10','SR11','SR12','SR13','SR20','SR21','SR22','SR23','SR30','SR31','SR32','K1','K2','K3','K4','K5','K6','K7'];
+
+// ---------- experience, levels and perks ----------
+const PERKS={
+  light:{name:'Light Step',desc:'Walking makes no noise to bots.'},
+  steady:{name:'Steady Hands',desc:'25% less spread and sway.'},
+  quick:{name:'Quick Hands',desc:'Reload 25% faster.'},
+  pockets:{name:'Deep Pockets',desc:'+1 backpack row.'},
+  tough:{name:'Tough',desc:'+25% max health.'},
+  wind:{name:'Long Wind',desc:'+25% stamina.'},
+  scav:{name:'Scavenger',desc:'Containers sometimes hold 1 more item.'},
+  saver:{name:'Battery Saver',desc:'Flashlight batteries last 25% longer.'},
+  medic:{name:'Field Medic',desc:'Bandages heal 25% more.'},
+  salvager:{name:'Salvager',desc:'Bots drop extra scrap more often.'},
+  hearty:{name:'Hearty Eater',desc:'Food restores 25% more.'},
+  stomach:{name:'Big Stomach',desc:'+25% max food.'},
+};
+const PERK=new Set(); const XP={xp:0,lvl:0,pts:0};
+const xpNeed=()=>50*(XP.lvl+1);
+const maxHp=()=>PERK.has('tough')?125:100, maxFood=()=>PERK.has('stomach')?125:100, maxStam=()=>PERK.has('wind')?125:100;
+const packRows=()=>(inv.bigPack?5:4)+(PERK.has('pockets')?1:0);
+function gainXP(n){ XP.xp+=n; let up=false; while(XP.xp>=xpNeed()){ XP.xp-=xpNeed(); XP.lvl++; XP.pts++; up=true; }
+  if(up){ showMsg(`Level ${XP.lvl}<br><small>Rest at a bed to choose a perk</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
+function xpKind(d){ return d.turret?'turret':d.crawler?'crawler':d.swarm?'swarm':d.hunter?'hunter':'drone'; }
+let lastSlot=+(localStorage.getItem('poe_last')||1);
+function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.file==='old_bed_frame') bs.push(o); });
+  for(const o of bs){ const b=new THREE.Box3().setFromObject(o), c=b.getCenter(new THREE.Vector3()); addInteract(new THREE.Vector3(c.x,b.max.y-.1,c.z),{kind:'bed',label:'Bed: rest and save'},1.4,.7); } }
+function tagSurface(){   // town meshes go on layer 2, so the tunnels can skip drawing them
+  const walk=o=>{ if(o===camera||(UG&&o===UG.g)) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
+  for(const c of [...scene.children]) walk(c); camera.layers.enable(2); sun.shadow.camera.layers.enable(2); }
+function restAtBed(){
+  if(XP.pts>0){ showPerkPick(); return; }
+  saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`);
+}
+function showPerkPick(){
+  const left=Object.keys(PERKS).filter(k=>!PERK.has(k)); if(!left.length){ XP.pts=0; restAtBed(); return; }
+  const pick=[]; while(pick.length<Math.min(3,left.length)){ const k=left[Math.floor(Math.random()*left.length)]; if(!pick.includes(k)) pick.push(k); }
+  state='perk'; mouseDown=false; ads=false; for(const k in keys) keys[k]=false; try{ document.exitPointerLock(); }catch(e){}
+  const box=$('perkBox'); box.innerHTML=`<h2>Level ${XP.lvl}: choose a perk</h2>`+(XP.pts>1?`<p>${XP.pts} perks to choose</p>`:'');
+  for(const k of pick){ const b=document.createElement('button'); b.className='perk'; b.innerHTML=`<b>${PERKS[k].name}</b><br><small>${PERKS[k].desc}</small>`;
+    b.onclick=()=>{ applyPerk(k); XP.pts--; if(XP.pts>0) showPerkPick(); else { $('perkWrap').style.display='none'; state='play'; lockPointer(); saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`); } }; box.appendChild(b); }
+  $('perkWrap').style.display='flex';
+}
+function applyPerk(k){ PERK.add(k);
+  if(k==='tough') P.hp=Math.min(maxHp(),P.hp+25); if(k==='stomach') P.food=Math.min(maxFood(),P.food+25); if(k==='wind') P.stam=maxStam();
+  if(k==='pockets') bag.rows=packRows(); updateHUD(); }
+
+// ---------- flashlight: F toggles it; it runs on drone batteries ----------
+const FL={on:false, item:null};
+const flashSpot=new THREE.SpotLight(0xfff1d6,0,32,.5,.45,1.2); flashSpot.position.set(.12,-.1,0); camera.add(flashSpot); camera.add(flashSpot.target); flashSpot.target.position.set(.05,-.2,-5);
+const batteryLife=()=>PERK.has('saver')?375:300;
+function findFlashlight(){ return bag.items.find(i=>i.type==='flashlight') || null; }
+function toggleFlash(){ const f=findFlashlight(); if(!f){ note('No flashlight'); return; }
+  if(FL.on){ FL.on=false; tone(1800,1400,.03,.05); return; }
+  if(!(f.charge>0) && !loadBattery(f)){ note('Flashlight needs a drone battery'); return; }
+  FL.on=true; tone(1400,1800,.03,.05); }
+function loadBattery(f){ const b=bag.items.find(i=>i.type==='battery'); if(!b) return false; bag.items.splice(bag.items.indexOf(b),1); f.charge=batteryLife(); note('Battery loaded into flashlight'); if(state==='inv') renderInv(); return true; }
+let darkK=0; const WORLD_LIGHTS=[];
+function updateLights(dt){
+  const f=findFlashlight(); if(!f) FL.on=false;
+  if(FL.on){ f.charge-=dt; if(f.charge<=0){ f.charge=0; if(!loadBattery(f)){ FL.on=false; note('Flashlight battery dead'); } } }
+  const fade=f&&FL.on&&f.charge<20 ? .55+.45*Math.abs(Math.sin(performance.now()*.004)) : 1;
+  flashSpot.intensity = FL.on ? 38*fade : 0;
+  const want=underAt(camera.position)?1:0; darkK+=(want-darkK)*Math.min(1,dt*3);
+  HEMI.intensity=1.35*(1-darkK)+.035*darkK; sun.intensity=1.15*(1-darkK);
+  for(const L of WORLD_LIGHTS) L.l.intensity=L.i*(1-darkK);
+  $('flashHud').textContent = f&&(FL.on||state==='inv') ? `Flashlight ${Math.ceil((f.charge||0)/batteryLife()*100)}%` : '';
+}
+
+// ---------- the nook off the north passage ----------
+let radioT=0, radioIdx=0; const RADIO=new THREE.Vector3(-15.2,TY+.95,25.6);
+const TUNE=[[392,.5],[440,.5],[494,1],[440,.5],[392,.5],[330,1],[294,1],[330,.5],[392,.5],[440,1.5],[0,.5],[494,.5],[523,.5],[587,1],[523,.5],[494,.5],[440,1],[392,1.5],[0,1]];
+function updateRadio(dt){
+  const a=actx; if(!a||!(state==='play'||state==='inv')) return; const dist=camera.position.distanceTo(RADIO); if(dist>14 || camera.position.y>-1) return;
+  radioT-=dt; if(radioT>0) return; const [f,len]=TUNE[radioIdx]; radioIdx=(radioIdx+1)%TUNE.length; radioT=len*.42;
+  if(!f) return; const vol=.07*Math.max(0,1-dist/14);
+  const o=a.createOscillator(), g=a.createGain(), lp=a.createBiquadFilter(); o.type='triangle'; o.frequency.value=f; lp.type='bandpass'; lp.frequency.value=900; lp.Q.value=.7;
+  const t=a.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0005,t+len*.42*.95);
+  o.connect(lp).connect(g).connect(a.destination); o.start(t); o.stop(t+len*.42);
+  if(Math.random()<.3) noiseBurst(.15,2500,vol*.4,'highpass');
+}
+
 // ---------- saving: three slots in this browser; things are matched by where they stand, so saves keep working in later versions ----------
 const SAVE_KEY=n=>'poe_save_'+n;
 function slotInfo(n){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY(n))); }catch(e){ return null; } }
 const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
-  const ids=[...ROUTES.map((r,i)=>i),'T'], alive=new Set(drones.map(d=>d.rid));
-  const S={v:12,time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
+  const ids=[...ROUTES.map((r,i)=>i),'T',...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
+  const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
     inv:{hand:inv.hand,belt:inv.belt,hasBelt:inv.hasBelt,bigPack:inv.bigPack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
   for(const c of containers){ const k='c'+keyOf(c.hb.position); S.grids[k]=c.grid.items; S.opened[k]=!!c.opened; }
@@ -2154,6 +2474,7 @@ function saveGame(n){
   for(const k in doors) S.doors[k]=doors[k].open;
   for(const h of HINGES) S.hinges[keyOf(h.piv.position)]=h.open;
   for(const w of worldItems){ const r=cleanCopy(w); delete r.type; S.world.push([w.type,w.g.position.toArray(),r]); }
+  lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
   try{ localStorage.setItem(SAVE_KEY(n),JSON.stringify(S)); note('Saved to slot '+n); }catch(e){ note('Could not save'); }
   renderSlots();
 }
@@ -2163,6 +2484,7 @@ function loadGame(n){
   resetGame(); removeStrays();
   const dead=new Set(S.dead||[]); for(const d of [...drones]) if(dead.has(d.rid)){ stopDroneSound(d); scene.remove(d.g); drones.splice(drones.indexOf(d),1); }
   const ok=i=>i&&ITEMS[i.type];
+  if(S.xp) Object.assign(XP,S.xp); for(const k of S.perks||[]) if(PERKS[k]) PERK.add(k); lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
   Object.assign(P,{hp:S.P.hp,stam:S.P.stam,food:S.P.food,yaw:S.P.yaw,pitch:S.P.pitch}); P.pos.fromArray(S.P.pos); starveT=S.starveT||0; kills=S.kills||0; uid=Math.max(uid,S.uid||0);
   inv.hand=ok(S.inv.hand)?S.inv.hand:null; inv.belt=ok(S.inv.belt)?S.inv.belt:null; inv.hasBelt=!!S.inv.hasBelt; inv.bigPack=!!S.inv.bigPack;
   bag.cols=S.bag.cols; bag.rows=S.bag.rows; bag.items.length=0; bag.items.push(...S.bag.items.filter(ok));
@@ -2191,13 +2513,14 @@ function resetGame(){
   for(const wi of [...worldItems]) removeWorld(wi);
   for(const h of holes) scene.remove(h); holes.length=0;
   trail.length=0; kills=0; spawnT=120+Math.random()*60;
-  Object.assign(P,{hp:100,stam:100,food:100,exhausted:false,stamDelay:0,yaw:0,pitch:0,crouch:false,h:STAND_H,eye:1.62,onGround:true});
+  PERK.clear(); Object.assign(P,{hp:100,stam:100,food:100,exhausted:false,stamDelay:0,yaw:0,pitch:0,crouch:false,h:STAND_H,eye:1.62,onGround:true});
   P.pos.set(-15.5,0,84); P.vel.set(0,0,0); starveT=0;   // house A, facing the front door
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.hasBelt=false; inv.bigPack=false; inv.belt=null;
   inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
-  makeTurret(HILL.x,HILL.z).rid='T';
+  makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground();
+  XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
   for(const [t,x,z,y] of LOOSE) dropWorld(t,new THREE.Vector3(x,(y||0)+.3,z));
   for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } } renderer.shadowMap.needsUpdate=true;
   for(const p of PANELS){ p.grid.items.length=0; p.grid.only='battery'; }
@@ -2225,9 +2548,9 @@ const el={hud:$('hud'),title:$('title'),pause:$('pause'),over:$('over'),final:$(
 const crossParts=[...el.cross.children];
 let dmgFlash=0, hitT=0, msgT=0, noteT=0;
 function updateHUD(){
-  $('hpF').style.width=P.hp+'%'; $('hpF').style.background=P.hp>50?'#4cd07d':P.hp>25?'#e0b020':'#e03030';
-  $('stF').style.width=P.stam+'%'; $('stF').style.opacity=P.exhausted?.45:1;
-  $('fdF').style.width=P.food+'%';
+  $('hpF').style.width=(P.hp/maxHp()*100)+'%'; $('hpF').style.background=P.hp>50?'#4cd07d':P.hp>25?'#e0b020':'#e03030';
+  $('stF').style.width=(P.stam/maxStam()*100)+'%'; $('stF').style.opacity=P.exhausted?.45:1;
+  $('fdF').style.width=(P.food/maxFood()*100)+'%'; $('xpF').style.width=(XP.xp/xpNeed()*100)+'%'; $('xpL').textContent='Lv '+XP.lvl+(XP.pts?' +':'');
   $('mag').textContent=inv.hand?inv.hand.mag:'–'; $('res').textContent=inv.hand?reserve():'–';
 }
 function showMsg(h){ el.msg.innerHTML=h; el.msg.style.opacity=1; msgT=3; }
@@ -2240,7 +2563,9 @@ let hudT=0, lastGroundKey='';
 let areaT=0;
 function updateAreas(dt){   // only what's near you is drawn; shadows follow you around the map
   areaT-=dt; if(areaT>0) return; areaT=.3;
-  for(const a of AREAS){ const v=Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r; if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
+  const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38;
+  if(deep) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
+  for(const a of AREAS){ const v=a.cond?a.cond():(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r && !deep); if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
   const st=sun.target.position; if(Math.hypot(P.pos.x-st.x,P.pos.z-st.z)>22){ st.set(P.pos.x,0,P.pos.z); sun.position.set(P.pos.x+3,70,P.pos.z); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; }
 }
 function step(dt){
@@ -2250,7 +2575,7 @@ function step(dt){
     G.cd=Math.max(0,G.cd-dt);
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt);
-    updateDrones(dt); updateBolts(dt); updateDoors(dt);
+    updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
     spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 120+Math.random()*60 : 10; }
     if(state==='play') updateLook();
     hudT-=dt; if(hudT<=0){ hudT=.1; updateHUD(); if(state==='inv' && !drag && side.mode==='ground' && tab==='ctx'){ const k=nearbyGround().map(w=>worldItems.indexOf(w)).join(','); if(k!==lastGroundKey){ lastGroundKey=k; renderInv(); } } }
@@ -2299,7 +2624,7 @@ function precompile(){ // prepare every material now so the first drop or spark 
 loadAll().then(()=>{
   scene.background=MODELS.sky;
   setupPistolPack();
-  buildMap(); buildProps(); buildDoors(); buildContainers(); buildNeighborhoodProps(); if(!location.search.includes('nomerge')) mergeProps(); setupPortals();
+  buildMap(); buildProps(); buildDoors(); buildContainers(); buildNeighborhoodProps(); buildUnderProps(); addBeds(); if(!location.search.includes('nomerge')) mergeProps(); tagSurface(); setupPortals(); scene.traverse(o=>{ if(o.isPointLight && o!==flashLight) WORLD_LIGHTS.push({l:o,i:o.intensity}); });
   for(const i of interacts) if(i.kind==='bench') i.grid={cols:4,rows:2,items:[]}; benchGrid=interacts.find(i=>i.kind==='bench').grid;
   buildViews(); makeIcons(); precompile(); renderer.shadowMap.needsUpdate=true;
   state='title'; $('play').disabled=false; $('play').textContent='NEW GAME'; renderSlots();
