@@ -108,7 +108,7 @@
   <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with rifle (for testing)</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "AK-74M Animations (BLENDER)" by LokitoBlu (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v17</div>
+<div id="ver">v18</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -160,7 +160,7 @@ function concreteTex(){
 }
 
 // ---------- assets ----------
-const MODEL_FILES = ['crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
+const MODEL_FILES = ['fps_ak','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
   'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
 const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor'];
 const MODELS = {};
@@ -464,8 +464,8 @@ function buildTunnels(){
   { const c=TUN.C4, r=c.ramp, L=Math.hypot(r.z1-r.z0,r.f1-r.f0), ang=Math.atan2(r.f1-r.f0,r.z1-r.z0);
     flr(c.x0,c.x1,r.z1,c.z1,TY); ceil(c.x0-t,c.x1+t,r.z1,c.z1,TY+c.h);
     flr(c.x0,c.x1,c.z0,r.z0,r.f0); ceil(c.x0-t,c.x1+t,c.z0,r.z0,r.f0+c.h);
-    const rp=new THREE.Mesh(boxUV(c.x1-c.x0,.2,L,3),fm); rp.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2-.1,(r.z0+r.z1)/2); rp.rotation.x=ang; rp.receiveShadow=true; scene.add(rp); SOLIDS.push(rp);
-    const rc=new THREE.Mesh(boxUV(c.x1-c.x0+.6,.3,L+.4,3),cm); rc.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2+c.h+.15,(r.z0+r.z1)/2); rc.rotation.x=ang; scene.add(rc); SOLIDS.push(rc);
+    const rp=new THREE.Mesh(boxUV(c.x1-c.x0,.2,L,3),fm); rp.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2-.1,(r.z0+r.z1)/2); rp.rotation.x=-ang; rp.receiveShadow=true; scene.add(rp); SOLIDS.push(rp);
+    const rc=new THREE.Mesh(boxUV(c.x1-c.x0+.6,.3,L+.4,3),cm); rc.position.set((c.x0+c.x1)/2,(r.f0+r.f1)/2+c.h+.15,(r.z0+r.z1)/2); rc.rotation.x=-ang; scene.add(rc); SOLIDS.push(rc);
     for(const x of [c.x0-t/2,c.x1+t/2]){ seg('z',x,c.z0,r.z0,r.f0,r.f0+c.h,pm); seg('z',x,r.z0,r.z1,TY,r.f0+c.h,pm); seg('z',x,r.z1,c.z1,TY,TY+c.h,pm); } }
   toUG(n0);
   // basement of the north house
@@ -503,9 +503,19 @@ function buildOuterLands(){
   water.rotation.x=-Math.PI/2; water.position.set((D.rampX+2+D.x1)/2,-D.depth+.03,(D.z0+D.z1)/2); scene.add(water);
   const ws=(x0,x1,z,holes)=>{ let cur=x0; for(const [a,b,top] of holes){ if(a>cur) solidBox(a-cur,D.depth,.3,(cur+a)/2,-D.depth/2,z,cw,3,false); solidBox(b-a,-top,.3,(a+b)/2,top/2,z,cw,3,false); cur=b; } if(x1>cur) solidBox(x1-cur,D.depth,.3,(cur+x1)/2,-D.depth/2,z,cw,3,false); };
   ws(D.x0,D.x1,D.z1+.15,[[30,34,-.4]]); ws(D.x0,D.x1,D.z0-.15,[]); solidBox(.3,D.depth,D.z1-D.z0,D.x1+.15,-D.depth/2,(D.z0+D.z1)/2,cw,3,false);
-  // the outlet: a short concrete mouth with rusted bars bent open
-  const fr=wallMat('rusty_corrugated_iron'); solidBox(4.6,.35,.6,32,-.3,D.z1+.1,cw,2,false);
-  for(const x of [30.6,31.4,33.3]) { const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.6,6),fr); b.position.set(x,-1.7,D.z1-.05); if(x>33) { b.rotation.z=.5; b.position.y=-1.9; } scene.add(b); }
+  // the outlet: a thick culvert frame with a lip and an apron, a rusted grate with two bars bent apart, a wet trickle into the channel
+  const Z=D.z1; solidBox(.55,3.3,.7,29.72,-1.35,Z-.2,cw,2,false); solidBox(.55,3.3,.7,34.28,-1.35,Z-.2,cw,2,false);   // side piers
+  solidBox(5.1,.5,.8,32,-.15,Z-.25,cw,2,false); solidBox(5.4,.14,.95,32,.14,Z-.3,cw,2,false);   // lintel and its lip
+  solidBox(5.1,.12,1.4,32,-2.94,Z-.65,cw,2,false);   // apron
+  const steel=new THREE.MeshStandardMaterial({color:0x3b2c24,metalness:.55,roughness:.75});
+  for(let i=0;i<6;i++){ const x=30.35+i*.66, b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,6),steel); b.position.set(x,-1.7,Z-.12); b.castShadow=true;
+    if(i===2){ b.rotation.z=.38; b.position.x-=.22; } if(i===3){ b.rotation.z=-.38; b.position.x+=.22; } scene.add(b); }   // two bent apart: the way through
+  for(const y of [-2.75,-.75]){ const r=new THREE.Mesh(new THREE.BoxGeometry(3.6,.08,.08),steel); r.position.set(32,y,Z-.12); if(y<-1) r.scale.x=1; scene.add(r); }
+  const wet=new THREE.MeshStandardMaterial({color:0x1a1f1e,roughness:.12,metalness:.3,transparent:true,opacity:.75,depthWrite:false});
+  const tr=new THREE.Mesh(new THREE.PlaneGeometry(1.1,Z-D.z0-1.4),wet); tr.rotation.x=-Math.PI/2; tr.position.set(32,-D.depth+.02,(Z+D.z0)/2+.2); scene.add(tr);
+  // junk washed down the channel (props only, nothing to open)
+  prop('old_tyre',null,36.5,-D.depth,-56.6,.7,{},true); prop('dead_tree_trunk',null,44,-D.depth,-55.6,1.3,{},false); prop('Barrel_01',null,27.6,-D.depth,-57.8,.4,{},true);
+  prop('old_tyre',null,58,-D.depth,-57.4,2.1,{},true);
 }
 // the north house: one room over a basement, a ladder down through a floor hatch
 function buildNorthHouse(){
@@ -1240,9 +1250,9 @@ let starveT=0;
 function packFill(){ let u=0; for(const it of bag.items) u+=it.w*it.h; return u/(bag.cols*bag.rows); }
 function updateVitals(dt){
   // sprint lasts 12 s with an empty pack, 6 s with a full one
-  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())*dt); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }
+  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())/1.5*dt); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }   // sprinting lasts 50% longer
   else if(P.stamDelay>0) P.stamDelay-=dt;
-  else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(maxStam(),P.stam+(moving?16.7:25)*maxStam()/100*dt); }
+  else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(maxStam(),P.stam+(moving?16.7:25)*.75*maxStam()/100*dt); }   // recovers 25% slower
   if(P.exhausted && P.stam>=maxStam()) P.exhausted=false;
   P.food=Math.max(0,P.food-(100/900)*(P.sprinting?3:1)*dt);
   if(P.food<=0){ starveT+=dt; if(starveT>=1){ starveT=0; hurtPlayer(.5,true); } }
@@ -1298,7 +1308,7 @@ const sfx = {
   rifle(){ noiseBurst(.55,1100,.95); tone(110,35,.35,.45,'triangle'); },
   bolt(){ setTimeout(()=>tone(400,300,.06,.1),350); setTimeout(()=>tone(300,420,.06,.1),650); },
   empty(){ tone(900,700,.04,.08); },
-  reload(){ playSnd(inv.hand&&inv.hand.type==='rifle'?'rifle_reload':'pistol_reload',.9); },
+  reload(){ playSnd('pistol_reload',.9); },
   hit(){ tone(1400,900,.05,.08); },
   boom(){ noiseBurst(.6,700,.7); tone(120,40,.5,.3,'sawtooth'); },
   pick(){ tone(500,800,.08,.08,'sine'); },
@@ -1326,7 +1336,7 @@ sfx.click=()=>{ tone(800,600,.04,.08); };
 const RIFLE_PARTS=['bolt_action_rifle_7_62','bolt_action_rifle_7_62_bolt_a','bolt_action_rifle_7_62_trigger'];
 const ITEMS = {
   pistol: {name:'Pistol', w:2,h:2, weapon:true},
-  rifle:  {name:'Hunting rifle', w:6,h:1, weapon:true},
+  rifle:  {name:'Assault rifle', w:6,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
   ammo9:  {name:'9mm rounds', w:1,h:1, ammo:50, desc:'Box of 9mm pistol rounds.'},
   ammo762:{name:'7.62 rounds', w:1,h:1, ammo:10, desc:'Box of 7.62 rifle rounds.'},
   chili:  {name:'Canned chili', w:1,h:1, food:35, heal:5, desc:'Restores 35 food and 5 health.'},
@@ -1345,7 +1355,7 @@ const ITEMS = {
 };
 const WEAPONS = {
   pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:1.5,walk:3,sprint:5,air:6}, adsMul:.53, sound:'shot'},
-  rifle: {ammo:'ammo762', mag:5, dmg:5, falloff:null, delay:1.3, reload:2.4, recoil:.14, kick:1.6, spread:{stand:.4,walk:2.5,sprint:5,air:6}, adsMul:.25, sound:'rifle'},
+  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:1.77, reloadEmpty:2.83, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:.9,walk:2.5,sprint:5,air:6}, adsMul:.35, sound:'rifle'},
 };
 const magSize=w=>w.type==='pistol'&&w.mod==='extmag'?25:WEAPONS[w.type].mag;
 const scoped=()=>inv.hand&&inv.hand.type==='rifle'&&inv.hand.mod==='scope'&&ads&&adsT>.85;
@@ -1793,13 +1803,15 @@ function poseArm(s, posView, fView, nView, curl){
 }
 let swapT=0, swapStage=0;
 function updateView(dt){
-  const w=inv.hand; const pack=!!w && w.type==='pistol';
-  for(const k in VIEW) VIEW[k].pivot.visible = !!w && k===w.type && !pack;
-  view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; RA.root.visible=!!w && w.type==='rifle'; if(!w) return;
+  const w=inv.hand; const pack=!!w && w.type==='pistol', ak=!!w && w.type==='rifle';
+  for(const k in VIEW) VIEW[k].pivot.visible = !!w && k===w.type && !pack && !ak;
+  view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; AV.root.visible=ak; RA.root.visible=false; if(!w) return;
   if(pack){ updatePack(dt); return; }
+  if(ak){ updateAK(dt); return; }
   const V=VIEW[w.type], S=WEAPONS[w.type];
   const sway = (PERK.has('steady')?.75:1)*Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
   if(V.scopeMesh) V.scopeMesh.visible = w.mod==='scope';
+  if(w.type==='rifle') V.hip.set(...RTUNE.hp);
   const pos=V.hip.clone().lerp(w.mod==='scope'&&V.aimScope?V.aimScope:V.aim,adsT); pos.x+=sway; pos.z+=kick*.05*S.kick; pos.y+=kick*.012;
   // reload / swap motion: dip and tilt
   let dip=0, tilt=0, roll=0, yaw=0;
@@ -1808,7 +1820,8 @@ function updateView(dt){
     const ph=boltPhase(V,S), k=ph.reach; const e=k*k*(3-2*k), T=RTUNE.rp; dip=e*T[0]; roll=e*T[1]; tilt=e*T[2]; yaw=e*T[3]; pos.x+=e*T[4]; pos.y+=e*T[5]; pos.z+=e*T[6]; }
   else if(G.reloading>0){ const p=1-G.reloading/(G.rDur||S.reload); const k=Math.sin(Math.min(1,p)*Math.PI); dip=k*.07; tilt=k*.5; roll=k*.35; }
   if(swapT>0){ const k=Math.sin((swapT/.8)*Math.PI); dip+=k*.25; }
-  pos.y-=dip; V.pivot.position.copy(pos); V.pivot.rotation.set(kick*(w.type==='rifle'?.12:.3)*S.kick+tilt,yaw,roll,'YXZ');
+  pos.y-=dip; V.pivot.position.copy(pos); const hr=w.type==='rifle'?RTUNE.hr:[0,0,0], hk=1-adsT;   // hip carry angle, gone when aiming
+  V.pivot.rotation.set(kick*(w.type==='rifle'?.12:.3)*S.kick+tilt+hr[0]*hk,yaw+hr[1]*hk,roll+hr[2]*hk,'YXZ');
   V.pivot.updateMatrixWorld(true);
   if(w.type==='rifle') poseRifleArms(V,S,dt);
   flash.position.copy(V.pivot.localToWorld(V.muzzle.clone())); view.worldToLocal(flash.position); flashLight.position.copy(flash.position);
@@ -1877,6 +1890,58 @@ function updatePack(dt){
   R.updateMatrixWorld(true);
   flash.position.copy(PV.root.localToWorld(PV.muzzle.clone())); view.worldToLocal(flash.position); flashLight.position.copy(flash.position);
 }
+
+// ---------- rifle: the AK-74M pack (LokitoBlu, CC BY 4.0), mirrored to left-handed; its own camera is cancelled so the gun moves, not the view ----------
+let AV=null; const _akM=new THREE.Matrix4(), _akFix=new THREE.Matrix4().makeScale(-1,1,1).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2)).multiply(new THREE.Matrix4().makeScale(.025,.025,.025));
+function setupAKPack(){
+  const g=MODELS.fps_ak, model=g.scene; const root=new THREE.Group(), inner=new THREE.Group(); inner.matrixAutoUpdate=false; inner.add(model); root.add(inner); view.add(root);
+  model.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=false; o.receiveShadow=false; } });
+  const mixer=new THREE.AnimationMixer(model), act={};
+  for(const [k,n] of [['idle','Idle'],['walk','Walk'],['fire','Shot'],['fast','Reload_Fast'],['full','Reload_Complete'],['draw','Draw']]){
+    const a=mixer.clipAction(g.animations.find(c=>c.name===n)); act[k]=a; if(!['idle','walk'].includes(k)){ a.setLoop(THREE.LoopOnce); a.clampWhenFinished=true; } }
+  const camNode=model.getObjectByName('Camera_49'), gun=model.getObjectByName('Gun_56');
+  const A={root,inner,model,mixer,act,cur:act.idle,camNode,gun,reloadFull:false};
+  act.idle.play(); mixer.update(0); akPlace(A); root.updateMatrixWorld(true);
+  // sights: measured once on the gun mesh, kept in the gun node's space so aiming follows the animation
+  const mesh=model.getObjectByName('Object_71'); const toView=new THREE.Matrix4().copy(view.matrixWorld).invert(); const v=new THREE.Vector3(), pv=[];
+  for(let i=0;i<mesh.geometry.attributes.position.count;i+=1){ mesh.getVertexPosition(i,v); pv.push(v.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(toView)); }
+  let z0=1e9,z1=-1e9; for(const p of pv){ z0=Math.min(z0,p.z); z1=Math.max(z1,p.z); } const L=z1-z0;
+  const band=(a,b)=>pv.filter(p=>p.z>=z0+a*L&&p.z<=z0+b*L);
+  const top=list=>list.reduce((m,p)=>p.y>m.y?p:m,list[0]);
+  const front=top(band(0,.1)), rear=top(band(.42,.6)), muzzleV=band(0,.01).reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/Math.max(1,band(0,.01).length));
+  const toGun=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld);
+  A.R0=rear.clone().applyMatrix4(toGun); A.F0=front.clone().applyMatrix4(toGun); A.up=new THREE.Vector3(0,1,0).transformDirection(toGun);
+  A.muzzleG=muzzleV.clone().applyMatrix4(toGun);
+  A.hip=new THREE.Vector3(...RTUNE.akHip); A.aimAt=new THREE.Vector3(0,-.004,-.24);
+  root.visible=false; AV=A;
+}
+function akPlace(A){   // put the pack's camera on our camera
+  A.inner.matrix.identity(); A.inner.matrixWorldNeedsUpdate=true; A.root.updateMatrixWorld(true);
+  _akM.copy(A.root.matrixWorld).invert().multiply(A.camNode.matrixWorld).invert();
+  A.inner.matrix.copy(_akFix).multiply(_akM); A.inner.matrixWorldNeedsUpdate=true;
+}
+function akPlay(a,fade=.15){ if(AV.cur===a) return; if(AV.cur) AV.cur.fadeOut(fade); a.reset(); a.fadeIn(fade).play(); AV.cur=a; }
+function updateAK(dt){
+  const A=AV.act, S=WEAPONS.rifle, hs=Math.hypot(P.vel.x,P.vel.z);
+  const base = hs>.6 && P.onGround && adsT<.5 ? A.walk : A.idle;
+  if(G.reloading>0){ if(AV.cur!==A.fast && AV.cur!==A.full){ const a=AV.reloadFull?A.full:A.fast; akPlay(a,.1); a.timeScale=a.getClip().duration/(G.rDur||S.reload); } }
+  else if(!(AV.cur===A.fire && A.fire.time<A.fire.getClip().duration-.01)) akPlay(base);
+  A.idle.timeScale=1-.85*adsT; A.walk.timeScale=Math.max(.6,hs/WALK);
+  AV.mixer.update(dt);
+  const R=AV.root; R.position.set(0,0,0); R.quaternion.identity(); R.updateMatrixWorld(true); akPlace(AV);
+  R.position.copy(AV.hip); R.position.z+=kick*.015;
+  if(swapT>0) R.position.y-=Math.sin((swapT/.8)*Math.PI)*.25;
+  if(adsT>0){ R.updateWorldMatrix(true,true); _m4.copy(view.matrixWorld).invert().multiply(AV.gun.matrixWorld);
+    const r=_v1.copy(AV.R0).applyMatrix4(_m4), f=_v2.copy(AV.F0).applyMatrix4(_m4).sub(r).normalize(), u=_v3.copy(AV.up).transformDirection(_m4);
+    const sd=_v4.crossVectors(f,u).normalize(); u.crossVectors(sd,f); _m4.makeBasis(sd,u,f.negate());
+    const qc=_q1.setFromRotationMatrix(_m4).invert();
+    const t=_v5.copy(AV.aimAt).sub(r.applyQuaternion(qc));
+    const np=_v6.copy(R.position).applyQuaternion(qc).add(t), nq=_q2.copy(qc).multiply(R.quaternion);
+    R.position.lerp(np,adsT); R.quaternion.slerp(nq,adsT); }
+  if(kick) R.quaternion.premultiply(_kq.setFromAxisAngle(_xAx,kick*.02));
+  R.updateMatrixWorld(true);
+  flash.position.copy(AV.gun.localToWorld(AV.muzzleG.clone())); view.worldToLocal(flash.position); flashLight.position.copy(flash.position);
+}
 // ---------- rifle: the pack's hands (mirrored, left-handed) posed on the rifle; the left hand crosses over to work the bolt ----------
 const RA={};
 function setupRifleArms(){
@@ -1905,7 +1970,7 @@ function setupRifleArms(){
     A.r0=A.fore.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(A.hand.getWorldQuaternion(new THREE.Quaternion()));
     A.fing=Object.keys(B).filter(k=>/^Bone_[LR]\d+$/.test(k)&&k[5]===sd).map(k=>({b:B[k],anim:B[k].quaternion.clone(),open:restF[k].clone(),thumb:+k.slice(6)>=20})); }
   RA.G=RA[g]; RA.S=RA[o];
-  for(const k in restF) if(/^Bone_[LR]\d+$/.test(k)&&k[5]===o){ const n=+k.slice(6); B[k].quaternion.slerp(restF[k], n>=20?.5:RTUNE.fl); }   // forend hand: fingers lie along the wood instead of curling over it const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
+  for(const k in restF) if(/^Bone_[LR]\d+$/.test(k)&&k[5]===o){ const n=+k.slice(6); B[k].quaternion.slerp(restF[k], n>=20?RTUNE.th:RTUNE.fl); }   // forend hand: fingers lie along the wood instead of curling over it const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const a=Math.asin(Math.max(-.9,Math.min(.9,.3/dx))); root.rotation.y=a;
   const mid=pg.clone().add(ps).multiplyScalar(.5).applyAxisAngle(new THREE.Vector3(0,1,0),a);
@@ -1960,7 +2025,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={bq:[0,0,-.8],fl:.75,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={akHip:[0,0,0],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -2017,7 +2082,7 @@ function startReload(){
   const w=inv.hand; if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=G.rDur=S.reload/(PERK.has('quick')?1.25:1); G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=G.rDur=(w.type==='rifle'&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(w.type==='rifle') AV.reloadFull=w.mag===0; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
   const w=inv.hand; if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
@@ -2045,8 +2110,9 @@ function shoot(){
   w.mag--; G.cd=S.delay; G.idleT=0;
   const spread = THREE.MathUtils.degToRad(spreadDeg());
   recoilPitch += S.recoil; kick=1; bloom=Math.min(S.bloomMax||3,bloom+(S.bloomAdd||1.5));   // quick shots stack spread
-  sfx[S.sound](); if(w.type==='rifle'){ sfx.bolt(); G.boltT=1.15; } alertNear(25);
+  sfx[S.sound](); alertNear(25);
   if(w.type==='pistol'){ const A=PV.act; if(PV.cur===A.fire) A.fire.reset().play(); else packPlay(A.fire,.04); }
+  if(w.type==='rifle'){ const A=AV.act; if(AV.cur===A.fire) A.fire.reset().play(); else akPlay(A.fire,.03); }
   flash.visible=true; flash.material.rotation=Math.random()*6; flashLight.intensity=6; setTimeout(()=>{flash.visible=false; flashLight.intensity=0;},45);
   camera.updateMatrixWorld();
   camera.getWorldDirection(tmpDir); camR.setFromMatrixColumn(camera.matrixWorld,0); camU.setFromMatrixColumn(camera.matrixWorld,1);
@@ -2603,7 +2669,7 @@ function step(dt){
   if(state==='play'||state==='inv'){
     movePlayer(dt, state==='play'); updateAreas(dt);
     updateVitals(dt);
-    G.cd=Math.max(0,G.cd-dt);
+    G.cd=Math.max(0,G.cd-dt); if(mouseDown && inv.hand && WEAPONS[inv.hand.type].auto && G.cd<=0) shoot();   // full auto while the button is held
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt);
     updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
@@ -2649,12 +2715,12 @@ function precompile(){ // prepare every material now so the first drop or spark 
   const s2=new THREE.Sprite(partMat.clone()); s2.position.set(0,-50,0); scene.add(s2); tmp.push(s2);
   const h=new THREE.Mesh(holeGeo,holeMat); h.position.set(0,-50,0); scene.add(h); tmp.push(h);
   // hidden things (gun views, muzzle flash) too
-  const hidden=[view,flash,ARM.root,PV.root,RA.root,...Object.values(VIEW).map(v=>v.pivot)]; const was=hidden.map(o=>o.visible); hidden.forEach(o=>o.visible=true);
+  const hidden=[view,flash,ARM.root,PV.root,RA.root,AV.root,...Object.values(VIEW).map(v=>v.pivot)]; const was=hidden.map(o=>o.visible); hidden.forEach(o=>o.visible=true);
   renderer.compile(scene,camera); for(const m of tmp) scene.remove(m); hidden.forEach((o,i)=>o.visible=was[i]);
 }
 loadAll().then(()=>{
   scene.background=MODELS.sky;
-  setupPistolPack();
+  setupPistolPack(); setupAKPack();
   buildMap(); buildProps(); buildDoors(); buildContainers(); buildNeighborhoodProps(); buildUnderProps(); addBeds(); if(!location.search.includes('nomerge')) mergeProps(); tagSurface(); setupPortals(); scene.traverse(o=>{ if(o.isPointLight && o!==flashLight) WORLD_LIGHTS.push({l:o,i:o.intensity}); });
   for(const i of interacts) if(i.kind==='bench') i.grid={cols:4,rows:2,items:[]}; benchGrid=interacts.find(i=>i.kind==='bench').grid;
   buildViews(); makeIcons(); precompile(); renderer.shadowMap.needsUpdate=true;
