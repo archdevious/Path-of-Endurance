@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v16</div>
+<div id="ver">v17</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -1901,8 +1901,11 @@ function setupRifleArms(){
   // the arm whose shoulder ends up on the left holds the grip; turn the body so the other shoulder comes forward to reach the forend
   const pre=v=>new THREE.Vector3(-v.x,v.y,v.z);
   const sR=pre(RA.R.sh), sL=pre(RA.L.sh); const [g,o]= sR.x<sL.x ? ['R','L'] : ['L','R'];
+  for(const sd of ['R','L']){ const A=RA[sd]; A.tw=['03','02','01'].map(n=>B['BoneTwist_'+n+sd]); A.twQ=A.tw.map(b=>b.quaternion.clone());
+    A.r0=A.fore.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(A.hand.getWorldQuaternion(new THREE.Quaternion()));
+    A.fing=Object.keys(B).filter(k=>/^Bone_[LR]\d+$/.test(k)&&k[5]===sd).map(k=>({b:B[k],anim:B[k].quaternion.clone(),open:restF[k].clone(),thumb:+k.slice(6)>=20})); }
   RA.G=RA[g]; RA.S=RA[o];
-  for(const k in restF) if(k.startsWith('Bone_'+o+'.')){ const n=+k.split('.')[1]; B[k].quaternion.slerp(restF[k], n>=20?.5:RTUNE.fl); }   // forend hand: fingers lie along the wood instead of curling over it const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
+  for(const k in restF) if(/^Bone_[LR]\d+$/.test(k)&&k[5]===o){ const n=+k.slice(6); B[k].quaternion.slerp(restF[k], n>=20?.5:RTUNE.fl); }   // forend hand: fingers lie along the wood instead of curling over it const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const pg=pre(RA.G.sh), ps=pre(RA.S.sh), dx=ps.x-pg.x;
   const a=Math.asin(Math.max(-.9,Math.min(.9,.3/dx))); root.rotation.y=a;
   const mid=pg.clone().add(ps).multiplyScalar(.5).applyAxisAngle(new THREE.Vector3(0,1,0),a);
@@ -1938,7 +1941,13 @@ function poseRigArm(A,targetView,qRig){
     lm.decompose(_p2,lq,_sc); pm.decompose(_p2,pq,_sc);
     link.quaternion.copy(pq.invert().multiply(q.multiply(lq)));
   }
+  // spread the wrist's roll along the forearm, so the skin doesn't pinch thin at the wrist
+  if(A.tw){ A.tw.forEach((b,i)=>b.quaternion.copy(A.twQ[i])); root.updateMatrixWorld(true);
+    const r=A.fore.getWorldQuaternion(_rq).invert().multiply(A.hand.getWorldQuaternion(_rq2)); const d=r.multiply(A.r0.clone().invert());
+    let ang=2*Math.atan2(d.y,d.w); if(ang>Math.PI) ang-=2*Math.PI; if(ang<-Math.PI) ang+=2*Math.PI;
+    A.tw.forEach((b,i)=>b.quaternion.copy(A.twQ[i]).multiply(_tq.setFromAxisAngle(_yAx,ang/3))); }
 }
+const _yAx=new THREE.Vector3(0,1,0);
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const seg=(t,a,b)=>sm((t-a)/(b-a));
 // the bolt: lift, back, forward, lock. Returns {reach 0..1, lift 0..1, slide 0..1, load (0..1 round-press cycles)}
@@ -1951,7 +1960,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={fl:.75,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={bq:[0,0,-.8],fl:.75,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -1978,6 +1987,8 @@ function poseRifleArms(V,S,dt){
     const arc=Math.sin(ph.reach*Math.PI), sdV=new THREE.Vector3().crossVectors(upV,fwV).normalize();   // lift up and out to the side, over the top of the rifle, not through it
     hand=hand.clone().lerp(tgt,ph.reach).addScaledVector(upV,arc*RTUNE.arc[0]).addScaledVector(sdV,arc*(ph.ret?RTUNE.arc[2]:RTUNE.arc[1]));   // going back to the grip: short and direct
   }
+  if(ph.reach>0){ const k=ph.reach, b=RTUNE.bq; q=q.clone().multiply(_tq.setFromEuler(_te.set(b[0]*k,b[1]*k,b[2]*k))); }   // turn the bolt hand so its fingers show while it works
+  for(const f of RA.G.fing) f.b.quaternion.copy(f.anim).slerp(f.open,(f.thumb?.35:.6)*ph.reach);   // bolt hand: fingers open up to grab the knob and press rounds, not a closed fist
   poseRigArm(RA.G,hand,q);
   // while the rifle is canted for bolt work, keep the support hand cupped under the forend instead of beside it
   poseRigArm(RA.S,sH.pos,sH.q);   // the support hand stays on the forend the whole time
