@@ -105,10 +105,10 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
-  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with rifle (for testing)</label>
+  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): Q swaps guns</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "AK-74M Animations (BLENDER)" by LokitoBlu (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v18</div>
+<div id="ver">v19</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -160,7 +160,7 @@ function concreteTex(){
 }
 
 // ---------- assets ----------
-const MODEL_FILES = ['fps_ak','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
+const MODEL_FILES = ['fps_ak','sniper_rifle','fps_rifle2','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
   'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
 const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor'];
 const MODELS = {};
@@ -1165,6 +1165,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyF') toggleFlash();
   if(e.code==='KeyT') openInv({mode:'ground'},'rec');
   if(e.code==='Digit1'||e.code==='Digit2') swapGuns();
+  if(e.code==='KeyQ') cycleGun();
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; if(e.code==='KeyR'){ G.rHold=0; G.rUsed=false; } });
 // closing or reloading the tab mid-run asks first
@@ -1337,8 +1338,10 @@ const RIFLE_PARTS=['bolt_action_rifle_7_62','bolt_action_rifle_7_62_bolt_a','bol
 const ITEMS = {
   pistol: {name:'Pistol', w:2,h:2, weapon:true},
   rifle:  {name:'Assault rifle', w:6,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
+  carbine:{name:'Carbine', w:5,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
+  sniper: {name:'Sniper rifle', w:6,h:1, weapon:true, desc:'5 rounds, scoped. Uses 7.62 rounds.'},
   ammo9:  {name:'9mm rounds', w:1,h:1, ammo:50, desc:'Box of 9mm pistol rounds.'},
-  ammo762:{name:'7.62 rounds', w:1,h:1, ammo:10, desc:'Box of 7.62 rifle rounds.'},
+  ammo762:{name:'7.62 rounds', w:1,h:1, ammo:30, desc:'Box of 7.62 rifle rounds.'},
   chili:  {name:'Canned chili', w:1,h:1, food:35, heal:5, desc:'Restores 35 food and 5 health.'},
   sardines:{name:'Sardines', w:1,h:1, food:20, heal:3, desc:'Restores 20 food and 3 health.'},
   bandage:{name:'Bandage', w:1,h:1, heal:15, desc:'Restores 15 health.'},
@@ -1349,20 +1352,23 @@ const ITEMS = {
   key:    {name:'Garage key', w:1,h:1, desc:''},
   screwdriver:{name:'Screwdriver', w:1,h:1, tool:true, desc:'Tool.'},
   pliers: {name:'Pliers', w:1,h:1, tool:true, desc:'Tool.'},
-  scope:  {name:'Rifle scope', w:1,h:1, mod:'rifle', desc:'Zoom when aiming the rifle.'},
+  scope:  {name:'Rifle scope', w:1,h:1, mod:'none', desc:'Zoom when aiming the rifle.'},
   flashlight:{name:'Flashlight', w:1,h:1, desc:'F: on/off (from the backpack). Runs on a drone battery, about 5 minutes each.'},
   extmag: {name:'Extended mag', w:1,h:1, mod:'pistol', desc:'Pistol holds 25 rounds.'},
 };
 const WEAPONS = {
   pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:1.5,walk:3,sprint:5,air:6}, adsMul:.53, sound:'shot'},
-  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:1.77, reloadEmpty:2.83, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:.9,walk:2.5,sprint:5,air:6}, adsMul:.35, sound:'rifle'},
+  carbine:{ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:.7,walk:2.2,sprint:5,air:6}, adsMul:.3, sound:'rifle'},
+  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:2.6, recoil:.15, kick:1.6, spread:{stand:.3,walk:2.5,sprint:5,air:6}, adsMul:.05, sound:'rifle'},
+  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:.9,walk:2.5,sprint:5,air:6}, adsMul:.35, sound:'rifle'},
 };
 const magSize=w=>w.type==='pistol'&&w.mod==='extmag'?25:WEAPONS[w.type].mag;
-const scoped=()=>inv.hand&&inv.hand.type==='rifle'&&inv.hand.mod==='scope'&&ads&&adsT>.85;
+const scoped=()=>inv.hand&&inv.hand.type==='sniper'&&ads&&adsT>.85;   // only the sniper rifle has a scope
 function itemModel(type){
   switch(type){
     case 'pistol': return part('pistolStatic');
-    case 'rifle': return part('bolt_action_rifle_7_62',RIFLE_PARTS);
+    case 'rifle': case 'carbine': return part('bolt_action_rifle_7_62',RIFLE_PARTS);
+    case 'sniper': return part('sniper_rifle',null);
     case 'ammo9': return fitTo(part('cardboard_box_01'),.14);
     case 'ammo762': return part('ammo_box');
     case 'chili': return part('long_life_food',['long_life_food_beans']);
@@ -1388,7 +1394,7 @@ function makeIcons(){
     const d=ITEMS[t]; const W=d.w*96, Hh=d.h*96; ir.setSize(W,Hh); const m=itemModel(t);
     const holder=new THREE.Group(); holder.add(m); sc.add(holder);
     if(t==='pistol') holder.rotation.set(0,-Math.PI/2,0);
-    else if(t==='rifle'||t==='scope'||t==='screwdriver'||t==='pliers'){ holder.rotation.set(0,0,0); if(t==='scope') holder.rotation.y=Math.PI/2; }
+    else if(t==='rifle'||t==='carbine'||t==='sniper'||t==='scope'||t==='screwdriver'||t==='pliers'){ holder.rotation.set(0,0,0); if(t==='scope') holder.rotation.y=Math.PI/2; }
     else if(t==='medkit'){ holder.rotation.set(.9,0,0); }
     else holder.rotation.set(.45,-.6,0);
     holder.updateMatrixWorld(true);
@@ -1514,7 +1520,6 @@ function giveOrDrop(o){ if(!autoPlace(o)) toWorld(o); }
 const RECIPES=[
   {name:'Belt', tool:'pliers', need:{leather:2,scrap:1}, desc:'Holds a second gun.', done:()=>inv.hasBelt, make:()=>{ inv.hasBelt=true; }},
   {name:'Bigger backpack', tool:'screwdriver', need:{leather:4,scrap:2}, desc:'Backpack 8×5.', done:()=>inv.bigPack, make:()=>{ inv.bigPack=true; bag.cols=8; bag.rows=packRows(); }},
-  {name:'Rifle scope', tool:'screwdriver', need:{scrap:2,leather:1}, desc:'Zoom when aiming the rifle.', make:()=>{ const s=newItem('scope'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
   {name:'Extended mag', tool:'pliers', need:{scrap:2,leather:1}, desc:'Pistol holds 25 rounds.', make:()=>{ const s=newItem('extmag'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
 ];
 let benchGrid=null;
@@ -1803,9 +1808,9 @@ function poseArm(s, posView, fView, nView, curl){
 }
 let swapT=0, swapStage=0;
 function updateView(dt){
-  const w=inv.hand; const pack=!!w && w.type==='pistol', ak=!!w && w.type==='rifle';
+  const w=inv.hand; const pack=!!w && w.type==='pistol', ak=!!w && !!PACKS[w.type]; AV=ak?PACKS[w.type]:AV;
   for(const k in VIEW) VIEW[k].pivot.visible = !!w && k===w.type && !pack && !ak;
-  view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; AV.root.visible=ak; RA.root.visible=false; if(!w) return;
+  view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; for(const k in PACKS) PACKS[k].root.visible = ak && PACKS[k]===AV; RA.root.visible=false; if(!w) return;
   if(pack){ updatePack(dt); return; }
   if(ak){ updateAK(dt); return; }
   const V=VIEW[w.type], S=WEAPONS[w.type];
@@ -1892,44 +1897,68 @@ function updatePack(dt){
 }
 
 // ---------- rifle: the AK-74M pack (LokitoBlu, CC BY 4.0), mirrored to left-handed; its own camera is cancelled so the gun moves, not the view ----------
-let AV=null; const _akM=new THREE.Matrix4(), _akFix=new THREE.Matrix4().makeScale(-1,1,1).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2)).multiply(new THREE.Matrix4().makeScale(.025,.025,.025));
-function setupAKPack(){
-  const g=MODELS.fps_ak, model=g.scene; const root=new THREE.Group(), inner=new THREE.Group(); inner.matrixAutoUpdate=false; inner.add(model); root.add(inner); view.add(root);
+let AV=null; const PACKS={}; const _akM=new THREE.Matrix4();
+const PACK_CFG={   // first-person long guns: an animated arms pack each (mirrored to left-handed); the sniper borrows the carbine's arms
+  rifle:  {file:'fps_ak', cam:'Camera_49', fix:[Math.PI/2,0,.025], clips:{idle:'Idle',walk:'Walk',fire:'Shot',fast:'Reload_Fast',full:'Reload_Complete'}, loop:true, mesh:'Object_71', gunNode:'Gun_56', bands:[[0,.1],[.42,.6]]},
+  carbine:{file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose/},
+  sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle'},
+};
+function setupAKPack(){ for(const k in PACK_CFG) PACKS[k]=makePack(k,PACK_CFG[k]); }
+function makePack(type,C){
+  const g=MODELS[C.file], model=C.attach?SkeletonUtils.clone(g.scene):g.scene; const root=new THREE.Group(), inner=new THREE.Group(); inner.matrixAutoUpdate=false; inner.add(model); root.add(inner); view.add(root);
   model.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=false; o.receiveShadow=false; } });
   const mixer=new THREE.AnimationMixer(model), act={};
-  for(const [k,n] of [['idle','Idle'],['walk','Walk'],['fire','Shot'],['fast','Reload_Fast'],['full','Reload_Complete'],['draw','Draw']]){
-    const a=mixer.clipAction(g.animations.find(c=>c.name===n)); act[k]=a; if(!['idle','walk'].includes(k)){ a.setLoop(THREE.LoopOnce); a.clampWhenFinished=true; } }
-  const camNode=model.getObjectByName('Camera_49'), gun=model.getObjectByName('Gun_56');
-  const A={root,inner,model,mixer,act,cur:act.idle,camNode,gun,reloadFull:false};
-  act.idle.play(); mixer.update(0); akPlace(A); root.updateMatrixWorld(true);
+  for(const k in C.clips){ const a=mixer.clipAction(g.animations.find(c=>c.name===C.clips[k]||c.name.endsWith('|'+C.clips[k]))); act[k]=a;
+    if(!(C.loop&&(k==='idle'||k==='walk'))){ a.setLoop(THREE.LoopOnce); a.clampWhenFinished=true; } }
+  const fix=new THREE.Matrix4().makeScale(-1,1,1).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(C.fix[0],C.fix[1],0))).multiply(new THREE.Matrix4().makeScale(C.fix[2],C.fix[2],C.fix[2]));
+  const mesh=model.getObjectByName(C.mesh); const camNode=model.getObjectByName(C.cam);
+  let gun=C.gunNode?model.getObjectByName(C.gunNode):mesh;
+  if(!C.gunNode && mesh.skeleton){ const si=mesh.geometry.attributes.skinIndex, sw=mesh.geometry.attributes.skinWeight, cnt={};   // the bone most of the gun hangs on
+    for(let i=0;i<si.count;i++) for(let k=0;k<4;k++){ const b=si.getComponent(i,k), w=sw.getComponent(i,k); if(w>.5) cnt[b]=(cnt[b]||0)+1; }
+    gun=mesh.skeleton.bones[+Object.entries(cnt).sort((p,q)=>q[1]-p[1])[0][0]]; }
+  const A={type,root,inner,model,mixer,act,cur:act.idle,camNode,gun,fix,loop:C.loop,reloadFull:false};
+  act.idle.play(); if(!C.loop) act.idle.time=act.idle.getClip().duration; mixer.update(0); akPlace(A); root.updateMatrixWorld(true);
   // sights: measured once on the gun mesh, kept in the gun node's space so aiming follows the animation
-  const mesh=model.getObjectByName('Object_71'); const toView=new THREE.Matrix4().copy(view.matrixWorld).invert(); const v=new THREE.Vector3(), pv=[];
-  for(let i=0;i<mesh.geometry.attributes.position.count;i+=1){ mesh.getVertexPosition(i,v); pv.push(v.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(toView)); }
+  const toView=new THREE.Matrix4().copy(view.matrixWorld).invert(); const v=new THREE.Vector3(), pv=[];
+  for(let i=0;i<mesh.geometry.attributes.position.count;i++){ mesh.getVertexPosition(i,v); pv.push(v.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(toView)); }
   let z0=1e9,z1=-1e9; for(const p of pv){ z0=Math.min(z0,p.z); z1=Math.max(z1,p.z); } const L=z1-z0;
-  const band=(a,b)=>pv.filter(p=>p.z>=z0+a*L&&p.z<=z0+b*L);
-  const top=list=>list.reduce((m,p)=>p.y>m.y?p:m,list[0]);
-  const front=top(band(0,.1)), rear=top(band(.42,.6)), muzzleV=band(0,.01).reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/Math.max(1,band(0,.01).length));
+  const band=(a,b)=>pv.filter(p=>p.z>=z0+a*L&&p.z<=z0+b*L), top=list=>list.reduce((m,p)=>p.y>m.y?p:m,list[0]);
+  const front=top(band(...C.bands[0])), rear=top(band(...C.bands[1])), mz=band(0,.01), muzzleV=mz.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/Math.max(1,mz.length));
   const toGun=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld);
-  A.R0=rear.clone().applyMatrix4(toGun); A.F0=front.clone().applyMatrix4(toGun); A.up=new THREE.Vector3(0,1,0).transformDirection(toGun);
-  A.muzzleG=muzzleV.clone().applyMatrix4(toGun);
+  A.R0=rear.clone().applyMatrix4(toGun); A.F0=front.clone().applyMatrix4(toGun); A.up=new THREE.Vector3(0,1,0).transformDirection(toGun); A.muzzleG=muzzleV.clone().applyMatrix4(toGun);
+  if(C.attach){   // put the sniper rifle where the carbine was: same butt, same line, a longer barrel
+    const sm=MODELS[C.attach].scene.clone(true); const sb=new THREE.Box3().setFromObject(sm), ss=sb.getSize(new THREE.Vector3());
+    const rearV=new THREE.Vector3(0,0,0), n=pv.filter(p=>p.z>z1-.05*L); n.forEach(p=>rearV.add(p)); rearV.multiplyScalar(1/n.length);
+    const dir=new THREE.Vector3().subVectors(muzzleV,rearV).normalize(), up=new THREE.Vector3(0,1,0).addScaledVector(dir,-dir.y).normalize(), sd=new THREE.Vector3().crossVectors(dir,up);
+    const k=L*RTUNE.snLen/ss.z, mz2=RTUNE.snFlip?1:-1;   // model's barrel runs along its z axis
+    const basis=new THREE.Matrix4().makeBasis(sd.clone().multiplyScalar(-mz2),up,dir.clone().multiplyScalar(mz2));
+    const c=sb.getCenter(new THREE.Vector3());
+    const M=new THREE.Matrix4().compose(new THREE.Vector3(),new THREE.Quaternion().setFromRotationMatrix(basis),new THREE.Vector3(k,k,k));
+    const endZ=mz2>0?sb.min.z:sb.max.z;   // the butt end of the model
+    const off=new THREE.Vector3(c.x,c.y+RTUNE.snUp/k,endZ).applyMatrix4(M); const pos=rearV.clone().sub(off);
+    M.setPosition(pos); const local=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld).multiply(M);
+    sm.matrixAutoUpdate=false; sm.matrix.copy(local); sm.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } }); gun.add(sm);
+    const fv=muzzleV.clone().addScaledVector(dir,L*(RTUNE.snLen-1)); A.muzzleG=fv.applyMatrix4(toGun); }
+  if(C.hide) model.traverse(o=>{ if(o.isMesh && C.hide.test(o.name+' '+(o.material&&o.material.name))) o.visible=false; });
   A.hip=new THREE.Vector3(...RTUNE.akHip); A.aimAt=new THREE.Vector3(0,-.004,-.24);
-  root.visible=false; AV=A;
+  root.visible=false; return A;
 }
 function akPlace(A){   // put the pack's camera on our camera
   A.inner.matrix.identity(); A.inner.matrixWorldNeedsUpdate=true; A.root.updateMatrixWorld(true);
   _akM.copy(A.root.matrixWorld).invert().multiply(A.camNode.matrixWorld).invert();
-  A.inner.matrix.copy(_akFix).multiply(_akM); A.inner.matrixWorldNeedsUpdate=true;
+  A.inner.matrix.copy(A.fix).multiply(_akM); A.inner.matrixWorldNeedsUpdate=true;
 }
 function akPlay(a,fade=.15){ if(AV.cur===a) return; if(AV.cur) AV.cur.fadeOut(fade); a.reset(); a.fadeIn(fade).play(); AV.cur=a; }
 function updateAK(dt){
-  const A=AV.act, S=WEAPONS.rifle, hs=Math.hypot(P.vel.x,P.vel.z);
+  const A=AV.act, S=WEAPONS[AV.type], hs=Math.hypot(P.vel.x,P.vel.z);
   const base = hs>.6 && P.onGround && adsT<.5 ? A.walk : A.idle;
   if(G.reloading>0){ if(AV.cur!==A.fast && AV.cur!==A.full){ const a=AV.reloadFull?A.full:A.fast; akPlay(a,.1); a.timeScale=a.getClip().duration/(G.rDur||S.reload); } }
-  else if(!(AV.cur===A.fire && A.fire.time<A.fire.getClip().duration-.01)) akPlay(base);
-  A.idle.timeScale=1-.85*adsT; A.walk.timeScale=Math.max(.6,hs/WALK);
+  else if(!(AV.cur===A.fire && A.fire.time<A.fire.getClip().duration-.01)) { if(AV.loop) akPlay(base); else if(AV.cur!==A.idle){ akPlay(A.idle,.15); A.idle.time=A.idle.getClip().duration; } }   // rests on the last frame of the draw
+  if(AV.loop){ A.idle.timeScale=1-.85*adsT; A.walk.timeScale=Math.max(.6,hs/WALK); }
   AV.mixer.update(dt);
   const R=AV.root; R.position.set(0,0,0); R.quaternion.identity(); R.updateMatrixWorld(true); akPlace(AV);
-  R.position.copy(AV.hip); R.position.z+=kick*.015;
+  R.position.copy(AV.hip).multiplyScalar(1-adsT); R.position.z+=kick*.015;
+  { const b=Math.min(1,hs/4)*(1-adsT); R.position.x+=Math.sin(bobT)*.008*b; R.position.y+=-Math.abs(Math.cos(bobT))*.01*b; }   // walk bob
   if(swapT>0) R.position.y-=Math.sin((swapT/.8)*Math.PI)*.25;
   if(adsT>0){ R.updateWorldMatrix(true,true); _m4.copy(view.matrixWorld).invert().multiply(AV.gun.matrixWorld);
     const r=_v1.copy(AV.R0).applyMatrix4(_m4), f=_v2.copy(AV.F0).applyMatrix4(_m4).sub(r).normalize(), u=_v3.copy(AV.up).transformDirection(_m4);
@@ -2025,7 +2054,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={akHip:[0,0,0],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={snLen:1.25,snFlip:0,snUp:0,akHip:[-.03,-.06,.02],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -2082,7 +2111,7 @@ function startReload(){
   const w=inv.hand; if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=G.rDur=(w.type==='rifle'&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(w.type==='rifle') AV.reloadFull=w.mag===0; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=G.rDur=(S.reloadEmpty&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(PACKS[w.type]) PACKS[w.type].reloadFull=w.mag===0; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
   const w=inv.hand; if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
@@ -2095,7 +2124,7 @@ function spreadDeg(){
   const hs=Math.hypot(P.vel.x,P.vel.z);
   let s = !P.onGround ? S.air : P.sprinting ? S.sprint : hs>.6 ? S.walk : S.stand;
   if(P.crouch) s*=.6;
-  const sc = w.type==='rifle'&&w.mod==='scope'; const am = sc ? .05 : WEAPONS[w.type].adsMul;
+  const sc = w.type==='sniper'; const am = sc ? .05 : WEAPONS[w.type].adsMul;
   s *= 1 - (1-am)*adsT;
   return (s + bloom*(sc?1-.7*adsT:1))*(PERK.has('steady')?.75:1);
 }
@@ -2112,7 +2141,7 @@ function shoot(){
   recoilPitch += S.recoil; kick=1; bloom=Math.min(S.bloomMax||3,bloom+(S.bloomAdd||1.5));   // quick shots stack spread
   sfx[S.sound](); alertNear(25);
   if(w.type==='pistol'){ const A=PV.act; if(PV.cur===A.fire) A.fire.reset().play(); else packPlay(A.fire,.04); }
-  if(w.type==='rifle'){ const A=AV.act; if(AV.cur===A.fire) A.fire.reset().play(); else akPlay(A.fire,.03); }
+  if(PACKS[w.type]){ AV=PACKS[w.type]; const A=AV.act; if(AV.cur===A.fire) A.fire.reset().play(); else akPlay(A.fire,.03); }
   flash.visible=true; flash.material.rotation=Math.random()*6; flashLight.intensity=6; setTimeout(()=>{flash.visible=false; flashLight.intensity=0;},45);
   camera.updateMatrixWorld();
   camera.getWorldDirection(tmpDir); camR.setFromMatrixColumn(camera.matrixWorld,0); camU.setFromMatrixColumn(camera.matrixWorld,1);
@@ -2498,6 +2527,12 @@ function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.f
 function tagSurface(){   // town meshes go on layer 2, so the tunnels can skip drawing them
   const walk=o=>{ if(o===camera||(UG&&o===UG.g)) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
   for(const c of [...scene.children]) walk(c); camera.layers.enable(2); sun.shadow.camera.layers.enable(2); }
+function cycleGun(){   // Q: the next gun in the backpack goes to your hands, the one in your hands goes back in the pack
+  const guns=bag.items.filter(i=>ITEMS[i.type].weapon); if(!guns.length||G.reloading>0) return; const nx=guns[0], cur=inv.hand;
+  bag.items.splice(bag.items.indexOf(nx),1);
+  if(cur && !autoPlaceIn(bag,cur)){ autoPlaceIn(bag,nx); note('No room in the backpack'); return; }
+  inv.hand=nx; if(cur){ bag.items.splice(bag.items.indexOf(cur),1); bag.items.push(cur); }   // the old gun goes to the back of the line
+  onWeaponChange(); sfx.swap(); note(ITEMS[nx.type].name); }
 function restAtBed(){
   if(XP.pts>0){ showPerkPick(); return; }
   saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`);
@@ -2614,7 +2649,7 @@ function resetGame(){
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.hasBelt=false; inv.bigPack=false; inv.belt=null;
   inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
-  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.hand=newItem('rifle',{mag:5,mod:'scope'}); autoPlace(p); for(let i=0;i<3;i++) autoPlace(newItem('ammo762')); }   // test start
+  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.bigPack=true; bag.cols=8; bag.rows=packRows(); inv.hand=newItem('rifle',{mag:30}); for(const t of ['carbine','sniper']) autoPlace(newItem(t,{mag:WEAPONS[t].mag})); autoPlace(p); for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
   makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
@@ -2689,10 +2724,10 @@ function step(dt){
   if(state==='play' && keys.KeyR && w && !G.rUsed && G.reloading<=0 && (G.holster || w.mag>=magSize(w) || reserve()<=0)){ G.rHold+=dt; if(G.rHold>.9){ G.holster=!G.holster; G.rUsed=true; G.idleT=0; playSnd('holster',.8); } }
   if(ads || swapT>0) G.idleT=0; else G.idleT+=dt;
   G.hol += ((G.holster?1:0)-G.hol)*Math.min(1,dt*7); G.low += ((G.idleT>12&&!G.holster?1:0)-G.low)*Math.min(1,dt*2.5);
-  view.position.set(G.low*.02, -(G.hol*.75+G.low*.05), 0); view.rotation.set(-(G.hol*.6+G.low*.22), 0, G.low*.08);
+  view.position.set(G.low*.02, -(G.hol*.75+G.low*.1), 0); view.rotation.set(-(G.hol*.6+G.low*.36), 0, G.low*.1);   // idle: the gun drops well down
   if(state==='play'||state==='inv'){
     camera.rotation.set(P.pitch+recoilPitch, P.yaw, 0, 'YXZ');
-    const sc=w&&w.type==='rifle'&&w.mod==='scope';
+    const sc=w&&w.type==='sniper';
     const fov=BASE_FOV+((sc?30:w&&w.type==='rifle'?50:55)-BASE_FOV)*adsT; if(Math.abs(camera.fov-fov)>.01){ camera.fov=fov; camera.updateProjectionMatrix(); }
     if(ARM.root) updateView(dt);
     updateAmbient(dt);
@@ -2715,7 +2750,7 @@ function precompile(){ // prepare every material now so the first drop or spark 
   const s2=new THREE.Sprite(partMat.clone()); s2.position.set(0,-50,0); scene.add(s2); tmp.push(s2);
   const h=new THREE.Mesh(holeGeo,holeMat); h.position.set(0,-50,0); scene.add(h); tmp.push(h);
   // hidden things (gun views, muzzle flash) too
-  const hidden=[view,flash,ARM.root,PV.root,RA.root,AV.root,...Object.values(VIEW).map(v=>v.pivot)]; const was=hidden.map(o=>o.visible); hidden.forEach(o=>o.visible=true);
+  const hidden=[view,flash,ARM.root,PV.root,RA.root,...Object.values(PACKS).map(p=>p.root),...Object.values(VIEW).map(v=>v.pivot)]; const was=hidden.map(o=>o.visible); hidden.forEach(o=>o.visible=true);
   renderer.compile(scene,camera); for(const m of tmp) scene.remove(m); hidden.forEach((o,i)=>o.visible=was[i]);
 }
 loadAll().then(()=>{
