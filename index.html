@@ -122,7 +122,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v21</div>
+<div id="ver">v22</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -288,8 +288,8 @@ function buildYard(){
   // front: see-through iron fence, with a gate (lined up with the front door) and an open driveway
   const gb=dims('large_iron_gate',{},0), gw=gb.max.x-gb.min.x;
   for(const [a,b] of [[Y.x0,-9.5],[-7.5,26.5],[30.5,Y.x1]]){ const L=b-a, n=Math.max(1,Math.round(L/gw)), sc=L/(n*gw);
-    for(let i=0;i<n;i++){ const o=prop('large_iron_gate',null,a+(i+.5)*gw*sc,0,Y.z1,0,{},false); o.scale.set(sc,1,1); }
-    const c=new THREE.Box3(new THREE.Vector3(a,0,Y.z1-.15),new THREE.Vector3(b,3,Y.z1+.15)); c.hole=true; colliders.push(c); }
+    const gl=[]; for(let i=0;i<n;i++){ const o=prop('large_iron_gate',null,a+(i+.5)*gw*sc,0,Y.z1,0,{},false); o.scale.set(sc,1,1); gl.push(o); }
+    const c=new THREE.Box3(new THREE.Vector3(a,0,Y.z1-.15),new THREE.Vector3(b,3,Y.z1+.15)); c.hole=true; c.grate=gl; colliders.push(c); }
   // front yard
   prop('wooden_picnic_table',null,8,0,34,0);
   for(const x of [31.6,34.5,37.4,40.3,43.2]) prop('covered_car',null,x,0,23.6,0);   // parked in a row facing the building
@@ -516,21 +516,25 @@ function buildTower(){
   for(const f of [1,2]){ const y=f*H; solidBox(3.6,.18,1.6,-76.8,y-.09,T.z1+.8,fl,2,true);
     solidBox(3.6,.9,.06,-76.8,y+.45,T.z1+1.57,rail,1,true); solidBox(.06,.9,1.6,-78.6,y+.45,T.z1+.8,rail,1,true);
     solidBox(.06,.9,.4,-75,y+.45,T.z1+.2,rail,1,true); }   // short side rail: the ladder runs past here
-  const lo=part('ladder_sectioned_01',null,{}); const lb=new THREE.Box3().setFromObject(lo), ls=lb.getSize(new THREE.Vector3()); lo.scale.multiplyScalar((2*H+1)/ls.y); lo.position.set(-74.22,0,T.z1+.95); lo.rotation.y=Math.PI/2; scene.add(lo);
+  for(let k=0;k<4;k++){ const lo=part('ladder_sectioned_01',['ladder_section_01'],{}); const sy=(2*H+1)/4/2.13; lo.scale.set(1,sy,1); lo.position.set(-74.22,k*2.13*sy,T.z1+.95); lo.rotation.y=Math.PI/2; scene.add(lo); }   // one ladder: the outer rail only, stacked to full height
   LADDERS.push({x0:-74.75,x1:-74.15,z0:T.z1+.65,z1:T.z1+1.25,y0:-.05,y1:2*H+.02,exit:new THREE.Vector3(-1,0,0)});
   walk(-74,-58.5,20.3,21.5);   // a path from the gap in the town wall to the front door
 }
 function buildTowerProps(){
   const H=TW.fh, A=area(-77,18,45), I=o=>into(A,o);
   I(prop('WoodenTable_01',null,-76.2,0,15.6,0,{})); I(prop('WoodenChair_01',null,-75.3,0,15.4,-1.2,{scale:.55})); I(prop('Barrel_01',null,-74.8,0,14.8,0,{}));
-  I(prop('cardboard_box_01',null,-76.5,H,21.2,.3,{scale:2})); I(prop('sofa_02',null,-75.1,H,17.6,-Math.PI/2,{})); 
+  I(prop('cardboard_box_01',null,-74.7,H,21.3,.3,{scale:2})); I(prop('sofa_02',null,-75.1,H,17.6,-Math.PI/2,{})); 
   addContainer('crate',-76.2,2*H,15.1,0,['sniper','ammo762','ammo762','ammo762','ammo762']);   // the good stuff, up top
   addContainer('cabinet',-74.55,2*H,18.4,-Math.PI/2,['medkit','medkit','medkit','battery','battery']);
 }
+function spawnTowerSwarm(){   // a pack circling the tall house's lot: small, quick, fragile, they come at you together
+  let i=0; for(const [cx,cz] of [[-88,9],[-88,31]]) for(let k=0;k<4;k++,i++){ const a=k/4*Math.PI*2;
+    const pts=[0,1,2,3].map(j=>{ const b=a+j*Math.PI/2; return [cx+Math.cos(b)*4.5,3.4+(j%2)*.7,cz+Math.sin(b)*4.5]; });
+    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.4); d.hp=1; d.speed=4.2; d.swarm=true; d.group='TW'; d.tower=true; d.rid='STW'+i; }
+}
 function spawnTowerTurrets(){
   const o={s:.62,range:15,dmg:9,hp:12};
-  makeTurret(-75.4,20.6,{...o,y:0}).rid='T1'; makeTurret(-75.4,15.4,{...o,y:TW.fh}).rid='T2'; makeTurret(-75.6,20.4,{...o,y:2*TW.fh}).rid='T3';
-}
+  for(const [x,z,y,id] of [[-75.4,20.6,0,'T1'],[-75.4,15.4,TW.fh,'T2'],[-75.6,20.4,2*TW.fh,'T3']]){ const t=makeTurret(x,z,{...o,y}); t.rid=id; t.tower=true; } spawnTowerSwarm(); }
 // the crater field (past the south wall) and the ditch strip (past the alley wall)
 function buildOuterLands(){
   const gm=wallMat('leafy_grass');
@@ -555,8 +559,10 @@ function buildOuterLands(){
   solidBox(5.1,.5,.8,32,-.15,Z-.25,cw,2,false); solidBox(5.4,.14,.95,32,.14,Z-.3,cw,2,false);   // lintel and its lip
   solidBox(5.1,.12,1.4,32,-2.94,Z-.65,cw,2,false);   // apron
   const steel=new THREE.MeshStandardMaterial({color:0x3b2c24,metalness:.55,roughness:.75});
+  const gbars=[];
   for(let i=0;i<6;i++){ const x=30.35+i*.66, b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,6),steel); b.position.set(x,-1.7,Z-.12); b.castShadow=true;
-    if(i===2){ b.rotation.z=.38; b.position.x-=.22; } if(i===3){ b.rotation.z=-.38; b.position.x+=.22; } scene.add(b); }   // two bent apart: the way through
+    if(i===2){ b.rotation.z=.38; b.position.x-=.22; } if(i===3){ b.rotation.z=-.38; b.position.x+=.22; } scene.add(b); gbars.push(b); }   // two bent apart: the way through
+  for(const [x0,x1] of [[29.9,31.45],[32.55,34.1]]){ const c=new THREE.Box3(new THREE.Vector3(x0,-3.1,Z-.22),new THREE.Vector3(x1,0,Z-.02)); c.hole=true; c.grate=gbars; colliders.push(c); }   // solid bars, a gap you can squeeze through
   for(const y of [-2.75,-.75]){ const r=new THREE.Mesh(new THREE.BoxGeometry(3.6,.08,.08),steel); r.position.set(32,y,Z-.12); if(y<-1) r.scale.x=1; scene.add(r); }
   const wet=new THREE.MeshStandardMaterial({color:0x1a1f1e,roughness:.12,metalness:.3,transparent:true,opacity:.75,depthWrite:false});
   const tr=new THREE.Mesh(new THREE.PlaneGeometry(1.1,Z-D.z0-1.4),wet); tr.rotation.x=-Math.PI/2; tr.position.set(32,-D.depth+.02,(Z+D.z0)/2+.2); scene.add(tr);
@@ -744,8 +750,8 @@ function buildNeighborhoodProps(){
   // the warehouse roof: hatch in the attic roof with a ladder under it, and a ladder up the warehouse wall
   buildRoofAccess();
   // gates
-  { const g=gateLeaf(2.0); hinge('x',YARD.z1,-9.5,-7.5,g,-1); }                                     // front gate to the sidewalk
-  { const a=gateLeaf(2.0), b=gateLeaf(2.0); hinge('x',YARD.z0,-.5,1.5,a,-1); hinge('x',YARD.z0,3.5,1.5,b,1); }   // double gate to the alley
+  { const g=gateLeaf(2.0); hinge('x',YARD.z1,-9.5,-7.5,g,-1); HINGES[HINGES.length-1].col.grate=[g]; }                                     // front gate to the sidewalk
+  { const a=gateLeaf(2.0), b=gateLeaf(2.0); hinge('x',YARD.z0,-.5,1.5,a,-1); HINGES[HINGES.length-1].col.grate=[a]; hinge('x',YARD.z0,3.5,1.5,b,1); HINGES[HINGES.length-1].col.grate=[b]; }   // double gate to the alley
 }
 // ladders: walk into one and hold W to climb, S to go down
 const HATCH={x0:24.375,x1:26.625,z0:-1.1,z1:.6};   // lines up with the roof steps (24 per side)
@@ -1939,8 +1945,8 @@ function updatePack(dt){
     R.updateWorldMatrix(true,true); _m4.copy(view.matrixWorld).invert().multiply(PV.bone.matrixWorld);
     const r=_v1.copy(PV.R0).applyMatrix4(_m4), f=_v2.copy(PV.F0).applyMatrix4(_m4).sub(r).normalize(), u=_v3.copy(PV.up).transformDirection(_m4);
     const sd=_v4.crossVectors(f,u).normalize(); u.crossVectors(sd,f); _m4.makeBasis(sd,u,f.negate());
-    const qc=_q1.setFromRotationMatrix(_m4).invert();
-    const t=_v5.copy(PV.aimAt).sub(r.applyQuaternion(qc));
+    let qc=_q1.setFromRotationMatrix(_m4).invert(), t=_v5.copy(PV.aimAt).sub(r.applyQuaternion(qc));
+    if(PV.cur===A.fire && PV.cq){ qc=_q1.copy(PV.cq); t=_v5.copy(PV.ct); } else { (PV.cq||(PV.cq=new THREE.Quaternion())).copy(qc); (PV.ct||(PV.ct=new THREE.Vector3())).copy(t); }   // while the slide cycles, hold the aim it had: chasing the slide pulled the arms into view
     const np=_v6.copy(R.position).applyQuaternion(qc).add(t), nq=_q2.copy(qc).multiply(R.quaternion);
     R.position.lerp(np,adsT); R.quaternion.slerp(nq,adsT);
   }
@@ -1952,9 +1958,9 @@ function updatePack(dt){
 // ---------- rifle: the AK-74M pack (LokitoBlu, CC BY 4.0), mirrored to left-handed; its own camera is cancelled so the gun moves, not the view ----------
 let AV=null; const PACKS={}; const _akM=new THREE.Matrix4();
 const PACK_CFG={   // first-person long guns: an animated arms pack each (mirrored to left-handed); the sniper borrows the carbine's arms
-  rifle:  {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'akStatic', len:'akLen', flip:'akFlip', sights:[[0,.1],[.42,.6]]},
+  rifle:  {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'akStatic', len:'akLen', flip:'akFlip', side:'akSide', sights:[[0,.1],[.42,.6]]},
   carbine:{file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose/},
-  sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle', len:'snLen', flip:'snFlip'},
+  sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle', len:'snLen', flip:'snFlip', side:'snSide'},
 };
 function bakeAK(){   // a still AK from the AK pack's idle pose, its barrel turned onto the z axis
   const g=MODELS.fps_ak, m=g.scene; const mx=new THREE.AnimationMixer(m); mx.clipAction(g.animations.find(c=>c.name==='Idle')).play(); mx.update(0); m.updateMatrixWorld(true);
@@ -1984,7 +1990,7 @@ function makePack(type,C){
   const toView=new THREE.Matrix4().copy(view.matrixWorld).invert(); const v=new THREE.Vector3(), pv=[];
   for(let i=0;i<mesh.geometry.attributes.position.count;i++){ mesh.getVertexPosition(i,v); pv.push(v.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(toView)); }
   let z0=1e9,z1=-1e9; for(const p of pv){ z0=Math.min(z0,p.z); z1=Math.max(z1,p.z); } const L=z1-z0;
-  const band=(a,b)=>pv.filter(p=>p.z>=z0+a*L&&p.z<=z0+b*L), top=list=>list.reduce((m,p)=>p.y>m.y?p:m,list[0]);
+  const band=(a,b)=>pv.filter(p=>p.z>=z0+a*L&&p.z<=z0+b*L), top=list=>{ const t=list.reduce((m,p)=>p.y>m.y?p:m,list[0]).clone(); let a=1e9,b=-1e9; for(const p of list) if(p.y>t.y-.012){ a=Math.min(a,p.x); b=Math.max(b,p.x); } t.x=(a+b)/2; return t; };   // the middle of the sight, not one ear of it
   const front=top(band(...C.bands[0])), rear=top(band(...C.bands[1])), mz=band(0,.01), muzzleV=mz.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/Math.max(1,mz.length));
   const toGun=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld);
   A.R0=rear.clone().applyMatrix4(toGun); A.F0=front.clone().applyMatrix4(toGun); A.up=new THREE.Vector3(0,1,0).transformDirection(toGun); A.muzzleG=muzzleV.clone().applyMatrix4(toGun);
@@ -1998,8 +2004,9 @@ function makePack(type,C){
     const M=new THREE.Matrix4().compose(new THREE.Vector3(),new THREE.Quaternion().setFromRotationMatrix(basis),new THREE.Vector3(k,k,k));
     const endZ=mz2>0?sb.min.z:sb.max.z;   // the butt end of the model
     const off=new THREE.Vector3(c.x,c.y+RTUNE.snUp/k,endZ).applyMatrix4(M); const pos=rearV.clone().sub(off);
+    pos.x+=RTUNE[C.side][0]; pos.y+=RTUNE[C.side][1];   // over into the palm
     M.setPosition(pos); const local=new THREE.Matrix4().copy(gun.matrixWorld).invert().multiply(view.matrixWorld).multiply(M);
-    sm.matrixAutoUpdate=false; sm.matrix.copy(local); sm.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } }); gun.add(sm);
+    sm.matrixAutoUpdate=false; sm.matrix.copy(local); sm.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; if(/ammo/i.test(o.material&&o.material.name)) o.visible=false; } }); gun.add(sm);   // the model's loose round and magazine stay out
     const fv=muzzleV.clone().addScaledVector(dir,L*(RTUNE[C.len]-1)); A.muzzleG=fv.applyMatrix4(toGun);
     if(C.sights){   // aim along the attached gun's own sights
       gun.updateMatrixWorld(true); const q=[]; sm.traverse(o=>{ if(o.isMesh){ const pa=o.geometry.attributes.position; for(let i=0;i<pa.count;i++) q.push(new THREE.Vector3().fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld).applyMatrix4(toView)); } });
@@ -2120,7 +2127,7 @@ function boltPhase(V,S){
 }
 const GRIP_ADJ=new THREE.Quaternion(), FORE_ADJ=new THREE.Quaternion(), BOLT_ADJ=new THREE.Quaternion();
 // hand fine-tuning on the rifle: offsets in the rifle's frame (side, up, forward) and extra turns (x,y,z)
-const RTUNE={akLen:1.0,akFlip:1,akRoll:0,snLen:1.25,snFlip:1,snUp:0,akHip:[-.03,-.06,.02],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
+const RTUNE={akSide:[.045,-.012],snSide:[.025,-.008],akLen:1.0,akFlip:1,akRoll:0,snLen:1.25,snFlip:1,snUp:0,akHip:[-.03,-.06,.02],th:0,hp:[-.15,-.21,-.3],hr:[.02,-.05,-.14],bq:[0,0,-.8],fl:1,s:[.1,-.08,.28],sr:[0,.8,-.4],g:[0,0,0],gr:[0,0,0],rp:[.04,.55,.1,-.1,.07,-.03,-.14],belt:[-.14,-.3,-.55],arc:[.12,.06,.1]};   // tuned from rendered frames
 const _tq=new THREE.Quaternion(), _te=new THREE.Euler();
 function poseRifleArms(V,S,dt){
   const ph=boltPhase(V,S);
@@ -2217,14 +2224,16 @@ function shoot(){
   ray.set(origin, tmpDir); ray.far=200;
   // nearest solid box (cheap) vs drones
   let best=1e9, bestBox=null, bestP=null;
-  for(const b of shotBoxes()){ if(ray.ray.intersectBox(b,_bh)){ const d=_bh.distanceTo(origin); if(d<best){ best=d; bestBox=b; bestP=_bh.clone(); } } }
+  for(const b of shotBoxes()){ if(ray.ray.intersectBox(b,_bh)){ let d=_bh.distanceTo(origin), hp=_bh;
+    if(b.grate){ if(d>=best) continue; const h=ray.intersectObjects(b.grate,true); if(!h.length||h[0].distance>=best) continue; d=h[0].distance; hp=h[0].point; }   // iron bars: shots go through the gaps
+    if(d<best){ best=d; bestBox=b; bestP=hp.clone(); } } }
   if(tmpDir.y<0){ const fy=origin.y<.2&&underAt(origin)?groundY(origin.x,origin.z,origin.y):0, t=(fy-origin.y)/tmpDir.y; if(t>0&&t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   { const t=terrainHit(origin,tmpDir,Math.min(best,200)); if(t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   const dh=ray.intersectObjects(drones.map(d=>d.hitbox),false);
   if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg;
     if(S.falloff){ const [n,f,m]=S.falloff; const t=THREE.MathUtils.clamp((dh[0].distance-n)/(f-n),0,1); dmg*=1-(1-m)*t; } damageDrone(d,dmg); hitT=.15; }
   else if(bestP){ spawnSparks(bestP, 5, 0xffe0a0, .5, .4, .18);
-    if(bestBox==='floor') bulletHole(bestP,new THREE.Vector3(0,1,0)); else if(bestBox.hole) bulletHole(bestP,boxNormal(bestBox,bestP)); }
+    if(bestBox==='floor') bulletHole(bestP,new THREE.Vector3(0,1,0)); else if(bestBox.hole && !bestBox.grate) bulletHole(bestP,boxNormal(bestBox,bestP)); }
   updateHUD();
 }
 const holeGeo=new THREE.CircleGeometry(.045,10);
@@ -2279,14 +2288,15 @@ const ROUTES = [
 const MAX_DRONES=26;
 const drones=[];
 const EYE_PATROL=0xffc23a, EYE_ALERT=0xff3030, EYE_HUNTER=0xff3df0;
-function makeDrone(pts, hunter=false, entry=null){
+const swarmMat=new THREE.MeshStandardMaterial({color:0xb5531f,metalness:.6,roughness:.45});   // swarm drones: rust-orange, three rotors, a pointed shell
+function makeDrone(pts, hunter=false, entry=null, swarm=false){
   const g=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.SphereGeometry(.45,20,14),carbonMat); body.scale.set(1,.6,1); g.add(body);
+  const body=new THREE.Mesh(swarm?new THREE.OctahedronGeometry(.45,1):new THREE.SphereGeometry(.45,20,14),swarm?swarmMat:carbonMat); body.scale.set(1,swarm?.75:.6,1); g.add(body);
   const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL});
   const eye=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),eyeMat); eye.position.set(0,-.05,-.38); g.add(eye);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.7})); glow.scale.setScalar(.7); glow.position.copy(eye.position); g.add(glow);
   const rotors=[];
-  for(const [x,z] of [[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){
+  for(const [x,z] of swarm?[[0,.85],[.74,-.42],[-.74,-.42]]:[[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){
     const arm=new THREE.Mesh(new THREE.BoxGeometry(.08,.06,.85),armMat); arm.position.set(x/2,.05,z/2); arm.rotation.y=Math.atan2(x,z); g.add(arm);
     const r=new THREE.Mesh(new THREE.CircleGeometry(.32,18),rotorMat); r.rotation.x=-Math.PI/2; r.position.set(x,.14,z); g.add(r); rotors.push(r);
   }
@@ -2460,7 +2470,7 @@ const _sa=new THREE.Box3();
 function hasLOS(a,b){ if((a.y<-1.2&&b.y>.3&&underAt(a))||(b.y<-1.2&&a.y>.3&&underAt(b))) return false;   // no seeing through the ground
   const dir=b.clone().sub(a); const dist=dir.length(); dir.normalize(); losRay.ray.set(a, dir);
   _sa.makeEmpty(); _sa.expandByPoint(a); _sa.expandByPoint(b);   // only boxes near the line matter (cheap with a big map)
-  for(const c of shotBoxes()){ if(!c.intersectsBox(_sa)) continue; if(losRay.ray.intersectBox(c,_hit) && _hit.distanceTo(a)<dist-.05) return false; }
+  for(const c of shotBoxes()){ if(c.grate||!c.intersectsBox(_sa)) continue; if(losRay.ray.intersectBox(c,_hit) && _hit.distanceTo(a)<dist-.05) return false; }
   return terrainHit(a,dir,dist)>=dist-.05; }
 // reinforcements through windows and roof vents
 let spawnT=0;
@@ -2472,7 +2482,7 @@ function randomRoute(roomKey){
   return pts.map(p=>p.toArray());
 }
 function spawnReinforcement(){
-  if(drones.filter(d=>!d.under).length>=MAX_DRONES) return false;
+  if(drones.filter(d=>!d.under&&!d.tower).length>=MAX_DRONES) return false;
   const opts=[...WINDOWS.map(w=>({w})), ...VENTS.map(v=>({v}))];
   for(let tries=0;tries<10;tries++){
     const o=opts[Math.floor(Math.random()*opts.length)]; let entry, room;
@@ -2515,7 +2525,7 @@ function makeSwarm(roomKey,n){
   const r=TUN[roomKey], y=r.f+2.6, out=[];
   for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, cx=(r.x0+r.x1)/2, cz=(r.z0+r.z1)/2;
     const pts=[0,1,2,3].map(k=>{ const b=a+k*Math.PI/2; return [cx+Math.cos(b)*4.5,y+(k%2)*.6,cz+Math.sin(b)*4.5]; });
-    const d=makeDrone(pts,false); d.g.scale.setScalar(.55); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
+    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.4); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
   return out;
 }
 const CRAWL_MAT=new THREE.MeshStandardMaterial({vertexColors:true,color:0x6a7078,metalness:.55,roughness:.45,side:THREE.FrontSide});
@@ -2680,7 +2690,7 @@ const SAVE_KEY=n=>'poe_save_'+n;
 function slotInfo(n){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY(n))); }catch(e){ return null; } }
 const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
-  const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3',...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
+  const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
     inv:{hand:inv.hand,belt:inv.belt,hasBelt:inv.hasBelt,bigPack:inv.bigPack,rack:inv.rack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
