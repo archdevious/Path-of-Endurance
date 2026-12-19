@@ -71,6 +71,7 @@
   #slots{display:flex;gap:16px;margin-top:12px;font-size:13px}
   .slot{display:flex;flex-direction:column;gap:4px}
   .slot div{width:150px;height:56px;border:1px solid rgba(255,255,255,.25);border-radius:4px;background:#0b0e13;position:relative}
+  .slot.act span{color:#ffd27a} .slot.act div{border-color:#ffd27a}
   .slot div .it{position:absolute;inset:0;width:auto!important;height:auto!important}
   #info{margin-top:10px;font-size:13px;min-height:36px;opacity:.85;max-width:470px}
   #ctx{position:fixed;display:none;background:#1b212b;border:1px solid rgba(255,255,255,.25);border-radius:4px;z-index:6;min-width:130px}
@@ -108,13 +109,13 @@
   <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): mouse wheel switches guns</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Reload sounds: SpringySpringo and BMacZero (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
 <div id="inv">
   <div class="box"><h2>Backpack</h2><div id="grid" class="grid"></div>
-    <div id="slots"><div class="slot"><span>In hand</span><div id="handSlot"></div></div><div class="slot" id="beltWrap"><span>Belt</span><div id="beltSlot"></div></div></div>
+    <div id="slots"><div class="slot" id="hipWrap"><span>Hip</span><div id="hipSlot"></div></div><div class="slot" id="gunWrap"><span>Gun</span><div id="handSlot"></div></div><div class="slot" id="beltWrap"><span>Belt</span><div id="beltSlot"></div></div></div>
     <div id="info"></div>
     <div class="tip">Drag to move · R rotates while dragging · Shift+click to quick move · Right-click for actions</div>
   </div>
@@ -122,7 +123,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v22</div>
+<div id="ver">v23</div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:420px"></div></div>
 
 <script type="module">
@@ -530,7 +531,7 @@ function buildTowerProps(){
 function spawnTowerSwarm(){   // a pack circling the tall house's lot: small, quick, fragile, they come at you together
   let i=0; for(const [cx,cz] of [[-88,9],[-88,31]]) for(let k=0;k<4;k++,i++){ const a=k/4*Math.PI*2;
     const pts=[0,1,2,3].map(j=>{ const b=a+j*Math.PI/2; return [cx+Math.cos(b)*4.5,3.4+(j%2)*.7,cz+Math.sin(b)*4.5]; });
-    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.4); d.hp=1; d.speed=4.2; d.swarm=true; d.group='TW'; d.tower=true; d.rid='STW'+i; }
+    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.48); d.hp=1; d.speed=4.2; d.swarm=true; d.group='TW'; d.tower=true; d.rid='STW'+i; }
 }
 function spawnTowerTurrets(){
   const o={s:.62,range:15,dmg:9,hp:12};
@@ -663,15 +664,15 @@ function buildNeighborhood(){
 function buildUnderProps(){
   CW('toolbox','HBG','x1',84.5,['flashlight']);
   { const H=area(-46,18,40), I=o=>into(H,o);
-    I(W('old_bed_frame','HN','x1',20.5)); I(W('wooden_bookshelf_worn','HN','z0',-44)); CW('cabinet','HN','z1',-49.5,['chili','sardines']);
+    I(W('old_bed_frame','HN','x1',20.5)); I(W('wooden_bookshelf_worn','HN','z0',-44)); CW('cabinet','HN','z1',-49.5,['chili','sardines','flashlight','ammo762']);
     I(W('WoodenTable_01','HN','x0',21)); I(prop('WoodenChair_01',null,-50.2,0,19,Math.PI/2,{scale:.55})); I(W('trashbag','HN','z0',-41,{},false));
     // basement: storage, a work light, old boxes
-    CW('shelf','BS','z1',-47.6,['battery','scrap']); I(W('cardboard_box_01','BS','x1',16,{scale:2.2})); I(W('Barrel_01','BS','z0',-43.2)); I(W('Lantern_01','BS','x1',20.5,{},false)); }
+    CW('shelf','BS','z1',-47.6,['battery','scrap','screwdriver','ammo762']); I(W('cardboard_box_01','BS','x1',16,{scale:2.2})); I(W('Barrel_01','BS','z0',-43.2)); I(W('Lantern_01','BS','x1',20.5,{},false)); }
   const n0=scene.children.length;
   // tunnels: a few supply boxes, work lights and junk
   CW('crate','R1','z1',104,['ammo762','medkit']); W('Barrel_01','R1','z0',100); W('hand_truck','R1','x1',14.5); W('WetFloorSign_01','R1','z0',108,{},false);
-  CW('shelf','R2','z1',64,['battery','ammo9','scrap']); W('cement_bag','R2','z0',70); W('plastic_crate_01','R2','x0',25,{scale:1.4}); W('ladder_sectioned_01','R2','z1',72,{},false);
-  CW('toolbox','R3','z1',36,['bandage','battery']); W('Barrel_01','R3','x0',15); W('korean_fire_extinguisher_01','R3','z1',26,{},false); W('trashbag','R3','x1',25,{},false);
+  CW('shelf','R2','z1',64,['battery','ammo9','scrap','ammo762','ammo762']); W('cement_bag','R2','z0',70); W('plastic_crate_01','R2','x0',25,{scale:1.4}); W('ladder_sectioned_01','R2','z1',72,{},false);
+  CW('toolbox','R3','z1',36,['bandage','battery','ammo762']); W('Barrel_01','R3','x0',15); W('korean_fire_extinguisher_01','R3','z1',26,{},false); W('trashbag','R3','x1',25,{},false);
   W('Barrel_01','C1','z0',125); W('plastic_crate_01','C2','z1',85,{scale:1.2}); W('cement_bag','C3','z0',52); W('metal_trash_can','C5','z0',0); W('cardboard_box_01','C5','z1',-30,{scale:2});
   W('WetFloorSign_01','C4','x0',-10,{},false); W('Barrel_01','C4','x1',-20);
   // red emergency lamps (glow only, no extra lights)
@@ -688,7 +689,7 @@ function buildUnderProps(){
     RADIO.set((tb.min.x+tb.max.x)/2,tb.max.y+.15,(tb.min.z+tb.max.z)/2);
     W('Lantern_01','NK','z1',tb.min.x+.15,{y:tb.max.y},false);
     const pc=part('postcard_set_01',null,{}); pc.rotation.y=Math.PI; pc.position.set(-17.5,TY+1.3,N.z1-.17); pc.scale.setScalar(1); scene.add(pc);
-    CW('crate','NK','x1',23,['medkit','ammo762','ammo9','battery']); W('vintage_suitcase','NK','z1',-17.2,{},false); W('wall_clock','NK','x1',24.5,{y:TY+1.9},false); }
+    CW('crate','NK','x1',23,['carbine','medkit','ammo762','ammo762','ammo9','battery']); W('vintage_suitcase','NK','z1',-17.2,{},false); W('wall_clock','NK','x1',24.5,{y:TY+1.9},false); }
   toUG(n0);
 }
 // furniture, park and street props (after the walls exist, so wall placement works)
@@ -699,18 +700,18 @@ function buildNeighborhoodProps(){
     I(W('sofa_02','HA1','x0',82.5)); I(prop('coffee_table_round_01',null,-19.7,0,82.5,0));
     I(W('modern_arm_chair_01','HA1','z1',-19.5)); I(W('wooden_bookshelf_worn','HA1','x1',85.5));
     I(W('old_bed_frame','HA2','x0',93));
-    I(W('electric_stove','HA2','z1',-11.2)); CW('cabinet','HA2','z1',-13.1,['sardines','bandage']);
+    I(W('electric_stove','HA2','z1',-11.2)); CW('cabinet','HA2','z1',-13.1,['sardines','bandage','ammo762']);
     I(prop('dining_table',null,-12.6,0,91.8,0));
     for(const [x,z,r] of [[-13.3,90.4,0],[-11.9,90.4,0],[-13.3,93.2,Math.PI],[-11.9,93.2,Math.PI]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));   // chairs at the dining table
     I(WM('wall_clock','HA1','z1',-19.5,2.1)); I(W('trashbag','HAG','x0',94.5,{},false)); { const b=I(W('cardboard_box_01','HAG','x0',85.5,{scale:2.2})); I(ON(b,'cardboard_box_01',.5,.5,{scale:2.2})); }
     const desk=W('metal_office_desk','HAG','z1',-3.5); DEC.benchHA=desk;
     I(ON(desk,'metal_toolbox',.2,.5)); I(ON(desk,'bench_vice_01',.9,.5));
     { const db=new THREE.Box3().setFromObject(desk), c=db.getCenter(new THREE.Vector3()); const bi=addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
-    CW('shelf','HAG','z1',-1.1,['scrap']);   // storage next to the workbench
+    CW('shelf','HAG','z1',-1.1,['scrap','ammo762','ammo762']);   // storage next to the workbench
     I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90)); }
   // house B: a couple of drones live here
   { const B=area(31.5,87,45), I=o=>into(B,o);
-    I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili']); I(W('wooden_bookshelf_worn','HB1','x0',84));
+    I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili','pliers','ammo762']); I(W('wooden_bookshelf_worn','HB1','x0',84));
     I(W('old_bed_frame','HB2','x1',92.5)); I(W('electric_stove','HB2','z1',33)); I(W('WoodenTable_01','HB2','x0',90));
     I(W('covered_car','HBG','z1',24.5));
     for(const [x,z,r] of [[35,91.2,.3],[34,93.6,2.8]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));
@@ -1167,15 +1168,15 @@ const CW=(type,room,wall,along,loot,top)=>{ const [f,o]=CSPEC[type]; const s=wal
 const CON=(type,surf,u,v,loot)=>{ const [f,o]=CSPEC[type]; const s=topSpot(surf,f,o,u,v); return addContainer(type,s.x,s.y,s.z,s.rot,loot); };
 function buildContainers(){
   const Y=ATTIC_Y;
-  CW('crate','WH','x0',-3,['ammo9','bandage']);
+  CW('crate','WH','x0',-3,['ammo9','bandage','ammo762']);
   addContainer('toolbox',15,1.6,.75,.3,['leather']);            // on a crate stack
   CON('toolbox',DEC.dresserA,.3,.5,['sardines']);
   CW('shelf','A','x0',21.4,[]);
-  CW('crate','LH','z1',15,['leather','chili']);
+  CW('crate','LH','z1',15,['leather','chili','ammo762']);
   addContainer('toolbox',25.5,1.6,3,.5,['ammo9']);              // on a crate stack
   CW('desk','RH','x0',-18.2,['scrap'],['toolbox',['bandage','leather']]);
   CW('crate','B','x0',-33,['key','ammo9']);
-  CW('crate','C','x0',-33.6,['rifle','ammo762','ammo762']);
+  CW('crate','C','x0',-33.6,['rifle','ammo762','ammo762','ammo762']);
   CON('toolbox',DEC.cartST,.5,.5,[]);
   CON('toolbox',DEC.cartC,.5,.5,['bandage']);
   CW('desk','C','x1',-26.5,[],['chest',['pliers']]);           // garage: red tool chest hides the pliers
@@ -1217,13 +1218,13 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyE'){ if(P.onLadder) P.onLadder=null; else interact(); }
   if(e.code==='KeyF') toggleFlash();
   if(e.code==='KeyT') openInv({mode:'ground'},'rec');
-  if(e.code==='Digit1'||e.code==='Digit2') swapGuns();
+  if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3'){ const k=['hip','hand','belt'][+e.code[5]-1], a=cur()===inv.hip?'hip':inv.act; if(k!==a && carried().includes(k) && swapT<=0 && G.reloading<=0){ swapTo=k; swapT=.8; swapStage=0; sfx.swap(); } }
   if(e.code==='KeyQ') cycleGun();
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; if(e.code==='KeyR'){ G.rHold=0; G.rUsed=false; } });
 // closing or reloading the tab mid-run asks first
 addEventListener('beforeunload', e=>{ if(state==='play'||state==='inv'||state==='pause'){ e.preventDefault(); e.returnValue=''; } });
-addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10){ if(inv.rack&&inv.rack.length) rackCycle(e.deltaY>0?1:-1); else swapGuns(); } });   // the test rack: the wheel goes through every gun
+addEventListener('wheel', e=>{ if(state==='play' && Math.abs(e.deltaY)>10) cycleSlots(e.deltaY>0?1:-1); });   // the test rack: the wheel goes through every gun
 addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; mouseDown=false; ads=false; });
 addEventListener('mousemove', e=>{ if(state!=='play'||!locked()) return;
   const zoom=scoped()?.4:ads?.64:1; const s=.0022*zoom; P.yaw -= e.movementX*s; P.pitch -= e.movementY*s; P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch)); });
@@ -1326,7 +1327,7 @@ function noiseBurst(dur, freq, vol, type='lowpass'){
   const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start();
 }
 // recorded gun handling sounds (OpenGameArt, CC0)
-const SND_FILES=['holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
+const SND_FILES=['ak_reload','carbine_reload','sniper_reload','holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
 const OPEN_SND={toolbox:'open_metal',chest:'open_metal',crate:'open_crate',desk:'open_drawer',shelf:'open_shelf',cabinet:'open_drawer',bag:'open_crate'};
 function loadSounds(){ return Promise.all([...SND_FILES,'drone_loop','hum_loop'].map(n=>fetch('sounds/'+n+(n.endsWith('_loop')?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
 function decodeSounds(){ const a=audio(); if(!a) return; for(const n in SNDRAW){ const b=SNDRAW[n]; delete SNDRAW[n]; a.decodeAudioData(b).then(x=>{ SND[n]=x; }).catch(()=>{}); } }
@@ -1366,7 +1367,7 @@ const sfx = {
   rifle(){ noiseBurst(.55,1100,.95); tone(110,35,.35,.45,'triangle'); },
   bolt(){ setTimeout(()=>tone(400,300,.06,.1),350); setTimeout(()=>tone(300,420,.06,.1),650); },
   empty(){ tone(900,700,.04,.08); },
-  reload(){ playSnd('pistol_reload',.9); },
+  reload(t){ playSnd(({rifle:'ak_reload',carbine:'carbine_reload',sniper:'sniper_reload'})[t]||'pistol_reload',.9); },
   hit(){ tone(1400,900,.05,.08); },
   boom(){ noiseBurst(.6,700,.7); tone(120,40,.5,.3,'sawtooth'); },
   pick(){ tone(500,800,.08,.08,'sine'); },
@@ -1394,9 +1395,9 @@ sfx.click=()=>{ tone(800,600,.04,.08); };
 const RIFLE_PARTS=['bolt_action_rifle_7_62','bolt_action_rifle_7_62_bolt_a','bolt_action_rifle_7_62_trigger'];
 const ITEMS = {
   pistol: {name:'Pistol', w:2,h:2, weapon:true},
-  rifle:  {name:'Assault rifle', w:6,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
-  carbine:{name:'Carbine', w:5,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
-  sniper: {name:'Sniper rifle', w:6,h:1, weapon:true, desc:'5 rounds, scoped. Uses 7.62 rounds.'},
+  rifle:  {name:'Assault rifle', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
+  carbine:{name:'Carbine', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
+  sniper: {name:'Sniper rifle', w:2,h:1, weapon:true, desc:'5 rounds, scoped. Uses 7.62 rounds.'},
   ammo9:  {name:'9mm rounds', w:1,h:1, ammo:50, desc:'Box of 9mm pistol rounds.'},
   ammo762:{name:'7.62 rounds', w:1,h:1, ammo:30, desc:'Box of 7.62 rifle rounds.'},
   chili:  {name:'Canned chili', w:1,h:1, food:35, heal:5, desc:'Restores 35 food and 5 health.'},
@@ -1414,13 +1415,13 @@ const ITEMS = {
   extmag: {name:'Extended mag', w:1,h:1, mod:'pistol', desc:'Pistol holds 25 rounds.'},
 };
 const WEAPONS = {
-  pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:1.5,walk:3,sprint:5,air:6}, adsMul:.53, sound:'shot'},
-  carbine:{ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:.7,walk:2.2,sprint:5,air:6}, adsMul:.3, sound:'rifle'},
-  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:.3,walk:2.5,sprint:5,air:6}, adsMul:.05, sound:'rifle'},
-  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:.9,walk:2.5,sprint:5,air:6}, adsMul:.35, sound:'rifle'},
+  pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:2.2,walk:3.5,sprint:5,air:6}, adsMul:.3, sound:'shot'},
+  carbine:{ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:1.7,walk:2.8,sprint:5,air:6}, adsMul:.2, sound:'rifle'},
+  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:2.5,walk:3.5,sprint:5,air:6}, adsMul:.006, sound:'rifle'},
+  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:1.4,walk:2.6,sprint:5,air:6}, adsMul:.17, sound:'rifle'},
 };
 const magSize=w=>w.type==='pistol'&&w.mod==='extmag'?25:WEAPONS[w.type].mag;
-const scoped=()=>inv.hand&&inv.hand.type==='sniper'&&ads&&adsT>.85;   // only the sniper rifle has a scope
+const scoped=()=>cur()&&cur().type==='sniper'&&ads&&adsT>.85;   // only the sniper rifle has a scope
 function itemModel(type){
   switch(type){
     case 'pistol': return part('pistolStatic');
@@ -1500,7 +1501,8 @@ const LOOSE = [
 // ---------- backpack & side panels ----------
 const CELL=56;
 const bag={cols:6,rows:4,items:[]};
-const inv={ hand:null, belt:null, hasBelt:false, bigPack:false, rack:null };
+const inv={ hip:null, hand:null, belt:null, act:'hip', hasBelt:false, bigPack:false };   // hip: the pistol, always; hand: the gun slot; belt: a second gun slot once you make a belt
+function cur(){ const g=inv.act==='hand'?inv.hand:inv.act==='belt'?inv.belt:null; return g||inv.hip; }   // the gun you're holding
 let uid=1;
 function fitsIn(g,x,y,w,h,ignore){
   if(x<0||y<0||x+w>g.cols||y+h>g.rows) return false;
@@ -1543,6 +1545,8 @@ function renderGrid(el,g,src){ sizeGrid(el,g); el.querySelectorAll('.it').forEac
   for(const it of g.items){ if(drag && drag.item===it) continue; const e=makeEl(it,it.w,it.h,src); e.style.left=it.x*CELL+'px'; e.style.top=it.y*CELL+'px'; el.appendChild(e); } }
 function renderInv(){
   renderGrid(gridEl,bag,'bag');
+  const hipEl=$('hipSlot'); hipEl.innerHTML=''; if(inv.hip) hipEl.appendChild(makeEl(inv.hip,ITEMS[inv.hip.type].w,ITEMS[inv.hip.type].h,'hip'));
+  const ca=cur()===inv.hip?'hip':inv.act; $('hipWrap').classList.toggle('act',ca==='hip'); $('gunWrap').classList.toggle('act',ca==='hand'); $('beltWrap').classList.toggle('act',ca==='belt');
   handEl.innerHTML=''; if(inv.hand && !(drag&&drag.item===inv.hand)) handEl.appendChild(makeEl(inv.hand,ITEMS[inv.hand.type].w,ITEMS[inv.hand.type].h,'hand'));
   $('beltWrap').style.display=inv.hasBelt?'flex':'none';
   beltEl.innerHTML=''; if(inv.belt && !(drag&&drag.item===inv.belt)) beltEl.appendChild(makeEl(inv.belt,ITEMS[inv.belt.type].w,ITEMS[inv.belt.type].h,'belt'));
@@ -1622,7 +1626,7 @@ function quickMove(src,item){ // shift+click
   afterChange();
 }
 function startDrag(ev,src,item,elem){
-  if(ev.button!==0) return; ev.preventDefault(); closeCtx();
+  if(ev.button!==0||src==='hip') return; ev.preventDefault(); closeCtx();   // the pistol stays on your hip
   const r=elem.getBoundingClientRect(); const d=ITEMS[item.type];
   const w = (src==='bag'||src==='side')?item.w:d.w, h = (src==='bag'||src==='side')?item.h:d.h;
   drag={src,item,w,h,ox:Math.min(ev.clientX-r.left,CELL/2),oy:Math.min(ev.clientY-r.top,CELL/2),ghost:document.createElement('div')};
@@ -1650,7 +1654,7 @@ addEventListener('mouseup', e=>{
   const t=dropTarget();
   if(D.mod && overEl && ITEMS[overEl._item.type].weapon){ // drop a mod onto a gun to attach it
     attachMod(item,src,overEl._item);
-  } else if(slotTarget && D.weapon && slotTarget!==src){
+  } else if(slotTarget && D.weapon && item.type!=='pistol' && slotTarget!==src){
     const old=inv[slotTarget]; const backup={x:item.x,y:item.y};
     takeFrom(src,item); const ni=asItem(src,item);
     if(old){ if(src==='hand'||src==='belt') inv[src]=old;
@@ -1684,7 +1688,7 @@ function trySwap(t,src,item){
     for(const [w,h] of [[o.w,o.h],[o.h,o.w],[od.w,od.h],[od.h,od.w]]) if(fitsIn(home,old.x,old.y,w,h,o)){ Object.assign(o,{x:old.x,y:old.y,w,h}); home.items.push(o); return true; }
     if(autoPlaceIn(home,o)) return true;
   }
-  if((src==='hand'||src==='belt') && od.weapon){ inv[src]=o; return true; }
+  if((src==='hand'||src==='belt') && od.weapon && o.type!=='pistol'){ inv[src]=o; return true; }
   if(src==='ground'){ toWorld(o); return true; }
   giveOrDrop(o); return true;
 }
@@ -1699,17 +1703,19 @@ function detachMod(gun){
   if(gun.type==='pistol' && gun.mag>15){ const extra=gun.mag-15; gun.mag=15; giveOrDrop(newItem('ammo9',{rounds:extra})); }
   giveOrDrop(m); sfx.click(); updateHUD();
 }
-function findGunFor(type){ for(const g of [inv.hand,inv.belt,...bag.items]) if(g && g.type===type && !g.mod) return g; return null; }
+function findGunFor(type){ for(const g of [inv.hip,inv.hand,inv.belt,...bag.items]) if(g && g.type===type && !g.mod) return g; return null; }
 function openCtx(ev,it,src){
   const d=ITEMS[it.type]; const acts=[];
   if(src==='bag'||src==='side'||src==='ground'){   // straight from the backpack, a container or the ground
     if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(maxFood(),P.food+d.food*(PERK.has('hearty')?1.25:1)); P.hp=Math.min(maxHp(),P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
     else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=maxHp()){ note('Already at full health'); return; } P.hp=Math.min(maxHp(),P.hp+d.heal*(it.type==='bandage'&&PERK.has('medic')?1.25:1)); sfx.pick(); takeFrom(src,it); }]);
-    if(d.weapon) acts.push(['Equip',()=>{ const g=asItem(src,it); takeFrom(src,it); const old=inv.hand; inv.hand=g; if(old) giveOrDrop(old); onWeaponChange(); }]);
+    if(d.weapon && it.type!=='pistol' && src!=='hand' && src!=='belt') acts.push(['Equip',()=>{ const g=asItem(src,it); takeFrom(src,it);
+      const slot = !inv.hand?'hand' : (inv.hasBelt&&!inv.belt)?'belt' : (inv.act==='belt'&&inv.hasBelt)?'belt' : 'hand';
+      const old=inv[slot]; inv[slot]=g; inv.act=slot; if(old) giveOrDrop(old); onWeaponChange(); }]);
   }
   if(d.mod) acts.push(['Attach',()=>{ const g=findGunFor(d.mod); if(!g){ note(`No ${ITEMS[d.mod].name.toLowerCase()} without a mod`); return; } attachMod(it,src,g); }]);
   if(d.weapon && it.mod) acts.push([`Detach ${ITEMS[it.mod].name.toLowerCase()}`,()=>detachMod(it)]);
-  if(src!=='ground') acts.push(['Drop',()=>{ takeFrom(src,it); toWorld(it); if(src==='hand'||src==='belt') onWeaponChange(); }]);
+  if(src!=='ground'&&src!=='hip') acts.push(['Drop',()=>{ takeFrom(src,it); toWorld(it); if(src==='hand'||src==='belt') onWeaponChange(); }]);
   if(!acts.length) return;
   ctxEl.innerHTML=''; for(const [label,fn] of acts){ const b=document.createElement('button'); b.textContent=label; b.onclick=()=>{ fn(); closeCtx(); afterChange(); }; ctxEl.appendChild(b); }
   Object.assign(ctxEl.style,{left:ev.clientX+'px',top:ev.clientY+'px',display:'block'});
@@ -1867,7 +1873,7 @@ function poseArm(s, posView, fView, nView, curl){
 }
 let swapT=0, swapStage=0;
 function updateView(dt){
-  const w=inv.hand; const pack=!!w && w.type==='pistol', ak=!!w && !!PACKS[w.type]; AV=ak?PACKS[w.type]:AV;
+  const w=cur(); const pack=!!w && w.type==='pistol', ak=!!w && !!PACKS[w.type]; AV=ak?PACKS[w.type]:AV;
   for(const k in VIEW) VIEW[k].pivot.visible = !!w && k===w.type && !pack && !ak;
   view.visible=!!w && !(G.holster && G.hol>.97); ARM.root.visible=false; PV.root.visible=pack; for(const k in PACKS) PACKS[k].root.visible = ak && PACKS[k]===AV; RA.root.visible=false; if(!w) return;
   if(pack){ updatePack(dt); return; }
@@ -1927,7 +1933,7 @@ function setupPistolPack(){
     still.add(new THREE.Mesh(geo,o.material)); }
   MODELS.pistolStatic={scene:still};
   root.scale.x=-1;   // left-handed: the whole rig is mirrored
-  PV={root,model,mixer,act,cur:act.idle,reloadFull:false, bone, R0, F0, up, hip:new THREE.Vector3(-.045,-.155,.03), aimAt:new THREE.Vector3(0,-.0012,-.27),
+  PV={root,model,mixer,act,cur:act.idle,reloadFull:false, bone, R0, F0, up, hip:new THREE.Vector3(-.045,-.155,.03), aimAt:new THREE.Vector3(0,0,-.27),
     muzzle:new THREE.Vector3(front.x,front.y-.02,front.z-.02)};
   root.visible=false;
 }
@@ -2013,7 +2019,7 @@ function makePack(type,C){
       let a0=1e9,a1=-1e9; for(const p of q){ a0=Math.min(a0,p.z); a1=Math.max(a1,p.z); } const LL=a1-a0, bd=(a,b)=>q.filter(p=>p.z>=a0+a*LL&&p.z<=a0+b*LL);
       A.F0=top(bd(...C.sights[0])).clone().applyMatrix4(toGun); A.R0=top(bd(...C.sights[1])).clone().applyMatrix4(toGun); } }
   if(C.hide) model.traverse(o=>{ if(o.isMesh && C.hide.test(o.name+' '+(o.material&&o.material.name))) o.visible=false; });
-  A.hip=new THREE.Vector3(...RTUNE.akHip); A.aimAt=new THREE.Vector3(0,-.004,-.24);
+  A.hip=new THREE.Vector3(...RTUNE.akHip); A.aimAt=new THREE.Vector3(0,0,-.24);   // sights exactly on the line the shots take
   root.visible=false; return A;
 }
 function akPlace(A){   // put the pack's camera on our camera
@@ -2169,9 +2175,13 @@ function removeStrays(){ return;   // no longer needed: the vise now draws where
     const p=new THREE.Box3().setFromObject(top).getCenter(new THREE.Vector3()); if(!bench||!bench.containsPoint(p)) gone.push(top); }
   for(const o of gone) scene.remove(o);
 }
-function onWeaponChange(){ G.reloading=0; G.cd=.3; updateHUD(); }
-function swapGuns(){ if(!inv.hasBelt||!inv.belt||swapT>0||G.reloading>0) return; swapT=.8; swapStage=0; sfx.swap(); }
-function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt); if(before>.4 && swapT<=.4){ const t=inv.hand; inv.hand=inv.belt; inv.belt=t; onWeaponChange(); } }
+function onWeaponChange(){ if(inv.act!=='hip' && !inv[inv.act]) inv.act='hip'; G.reloading=0; G.cd=.3; updateHUD(); }
+let swapTo=null;
+function carried(){ return ['hip','hand','belt'].filter(k=>inv[k] && (k!=='belt'||inv.hasBelt)); }
+function cycleSlots(dir){   // mouse wheel: hip pistol, gun, belt gun
+  if(swapT>0||G.reloading>0) return; const c=carried(); if(c.length<2) return; const a=cur()===inv.hip?'hip':inv.act;
+  swapTo=c[(c.indexOf(a)+dir+c.length)%c.length]; swapT=.8; swapStage=0; sfx.swap(); }
+function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt); if(before>.4 && swapT<=.4 && swapTo){ inv.act=swapTo; swapTo=null; onWeaponChange(); note(ITEMS[cur().type].name); } }
 
 
 
@@ -2179,34 +2189,34 @@ function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max
 const G = { cd:0, reloading:0, boltT:0, holster:false, hol:0, idleT:0, low:0, rHold:0, rUsed:false };
 let recoilPitch=0, kick=0, bloom=0, adsT=0;
 const ray = new THREE.Raycaster();
-function reserve(){ const w=inv.hand; if(!w) return 0; const a=WEAPONS[w.type].ammo; return bag.items.filter(i=>i.type===a).reduce((s,i)=>s+i.rounds,0); }
+function reserve(){ const w=cur(); if(!w) return 0; const a=WEAPONS[w.type].ammo; return bag.items.filter(i=>i.type===a).reduce((s,i)=>s+i.rounds,0); }
 function startReload(){
-  const w=inv.hand; if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
+  const w=cur(); if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=G.rDur=(S.reloadEmpty&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(PACKS[w.type]) PACKS[w.type].reloadFull=w.mag===0; G.idleT=0; sfx.reload(); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=G.rDur=(S.reloadEmpty&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(PACKS[w.type]) PACKS[w.type].reloadFull=w.mag===0; G.idleT=0; sfx.reload(w.type); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
-  const w=inv.hand; if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
+  const w=cur(); if(!w) return; const S=WEAPONS[w.type]; let need=magSize(w)-w.mag;
   const boxes=bag.items.filter(i=>i.type===S.ammo).sort((a,b)=>a.rounds-b.rounds);
   for(const b of boxes){ if(need<=0) break; const t=Math.min(need,b.rounds); b.rounds-=t; w.mag+=t; need-=t; if(b.rounds<=0) bag.items.splice(bag.items.indexOf(b),1); }
   updateHUD();
 }
 function spreadDeg(){
-  const w=inv.hand; if(!w) return 2; const S=WEAPONS[w.type].spread;
+  const w=cur(); if(!w) return 2; const S=WEAPONS[w.type].spread;
   const hs=Math.hypot(P.vel.x,P.vel.z);
   let s = !P.onGround ? S.air : P.sprinting ? S.sprint : hs>.6 ? S.walk : S.stand;
   if(P.crouch) s*=.6;
-  const sc = w.type==='sniper'; const am = sc ? .05 : WEAPONS[w.type].adsMul;
+  const sc = w.type==='sniper'; const am = WEAPONS[w.type].adsMul;
   s *= 1 - (1-am)*adsT;
-  return (s + bloom*(sc?1-.7*adsT:1))*(PERK.has('steady')?.75:1);
+  return (s + bloom*(sc?1-.7*adsT:1-.5*adsT))*(PERK.has('steady')?.75:1);
 }
 const tmpDir=new THREE.Vector3(), camR=new THREE.Vector3(), camU=new THREE.Vector3(), _bh=new THREE.Vector3();
 function boxNormal(b,p){ // which face of the box was hit
   const d=[[Math.abs(p.x-b.min.x),[-1,0,0]],[Math.abs(p.x-b.max.x),[1,0,0]],[Math.abs(p.y-b.min.y),[0,-1,0]],[Math.abs(p.y-b.max.y),[0,1,0]],[Math.abs(p.z-b.min.z),[0,0,-1]],[Math.abs(p.z-b.max.z),[0,0,1]]];
   d.sort((a,b)=>a[0]-b[0]); return new THREE.Vector3(...d[0][1]); }
 function shoot(){
-  const w=inv.hand; if(state!=='play'||!w||G.cd>0||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
+  const w=cur(); if(state!=='play'||!w||G.cd>0||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(G.holster){ G.holster=false; G.idleT=0; G.cd=.45; playSnd('holster',.8); return; }   // firing while holstered draws the gun first
   if(w.mag<=0){ G.cd=.25; sfx.empty(); startReload(); return; }
   w.mag--; G.cd=S.delay; G.idleT=0;
@@ -2407,6 +2417,7 @@ function moveDrone(d, target, speed, dt){ // slide along obstacles; climb over t
   if(d.climbT>0) d.climbT-=dt;
   return L<.5;
 }
+const _sw=new THREE.Vector3();
 function updateDrones(dt){
   const eye = camera.position;
   for(const d of drones){
@@ -2432,6 +2443,13 @@ function updateDrones(dt){
       if(see){
         d.lostT=0; d.trailIdx=trail.length-1; d.nav=null;
         d.atkT-=dt;
+        if(d.atkT<=0 && d.swarm){ d.atkT=.8+Math.random()*.6;   // the pack closes in together: spots 3-6 m from you, on the pack's side of you
+          let n=0; const pc=new THREE.Vector3(); for(const o of drones) if(o.group===d.group){ pc.add(o.g.position); n++; } pc.multiplyScalar(1/n);
+          const base=Math.atan2(pc.z-eye.z,pc.x-eye.x);
+          for(let k=0;k<8;k++){ const ang=base+(Math.random()-.5)*2.2, rad=3+Math.random()*3;
+            const cand=new THREE.Vector3(eye.x+Math.cos(ang)*rad, eye.y+(d.under?.6+Math.random()*.9:1.5+Math.random()*2), eye.z+Math.sin(ang)*rad);
+            if(!droneBlocked(cand) && wideLOS(d.g.position,cand)){ d.attack.copy(cand); break; }
+            if(k===7){ d.attack.copy(d.g.position).sub(eye).setY(0).normalize().multiplyScalar(4).add(eye); d.attack.y=eye.y+2; } } }   // no clear spot: just close in from where it is
         if(d.atkT<=0){ d.atkT=2+Math.random()*2; const r=ROOMS[roomAt(eye.x,eye.z,eye.y)]||ROOMS[roomAt(d.g.position.x,d.g.position.z,d.g.position.y)]||ROOMS.WH;
           for(let k=0;k<8;k++){ const ang=Math.random()*Math.PI*2, rad=6+Math.random()*5;
             const cand=new THREE.Vector3(THREE.MathUtils.clamp(eye.x+Math.cos(ang)*rad,(r.dx0??r.x0)+1.5,(r.dx1??r.x1)-1.5), r.fly[0]+Math.random()*(r.fly[1]-r.fly[0]), THREE.MathUtils.clamp(eye.z+Math.sin(ang)*rad,r.z0+1.5,r.z1-1.5));
@@ -2443,7 +2461,8 @@ function updateDrones(dt){
         // follow your trail from where it last saw you
         let tgt=trail[Math.min(d.trailIdx,trail.length-1)];
         for(let k=Math.min(trail.length-1,d.trailIdx+6);k>d.trailIdx;k--){ if(wideLOS(d.g.position,trail[k])){ d.trailIdx=k; tgt=trail[k]; break; } }
-        if(d.nav && d.nav.length){ const n=d.nav[0]; if(moveDrone(d,n,d.speed*1.4,dt)) d.nav.shift(); faceTo(d,n); }
+        if(d.swarm && !d.under){ _sw.copy(eye); _sw.y+=2.5; moveDrone(d,_sw,d.speed*1.4,dt); faceTo(d,_sw); }   // outdoors the pack just goes for you, up and over what's in the way
+        else if(d.nav && d.nav.length){ const n=d.nav[0]; if(moveDrone(d,n,d.speed*1.4,dt)) d.nav.shift(); faceTo(d,n); }
         else if(tgt){
           if(!wideLOS(d.g.position,tgt) && roomAt(tgt.x,tgt.z,tgt.y)!==roomAt(d.g.position.x,d.g.position.z,d.g.position.y)) d.nav=portalPath(d,tgt)||[];
           if(!(d.nav&&d.nav.length)){ if(moveDrone(d,tgt,d.speed*1.4,dt) && d.trailIdx<trail.length-1) d.trailIdx++; faceTo(d,tgt); } }
@@ -2525,7 +2544,7 @@ function makeSwarm(roomKey,n){
   const r=TUN[roomKey], y=r.f+2.6, out=[];
   for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, cx=(r.x0+r.x1)/2, cz=(r.z0+r.z1)/2;
     const pts=[0,1,2,3].map(k=>{ const b=a+k*Math.PI/2; return [cx+Math.cos(b)*4.5,y+(k%2)*.6,cz+Math.sin(b)*4.5]; });
-    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.4); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
+    const d=makeDrone(pts,false,null,true); d.g.scale.setScalar(.48); d.hp=1; d.speed=4.2; d.swarm=true; d.group=roomKey; d.under=true; d.rid='S'+roomKey+i; out.push(d); }
   return out;
 }
 const CRAWL_MAT=new THREE.MeshStandardMaterial({vertexColors:true,color:0x6a7078,metalness:.55,roughness:.45,side:THREE.FrontSide});
@@ -2618,15 +2637,12 @@ function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.f
 function tagSurface(){   // town meshes go on layer 2, so the tunnels can skip drawing them
   const walk=o=>{ if(o===camera||(UG&&o===UG.g)) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
   for(const c of [...scene.children]) walk(c); camera.layers.enable(2); sun.shadow.camera.layers.enable(2); }
-function rackCycle(dir){   // guns kept to one side, outside the backpack
-  if(G.reloading>0||swapT>0) return; const all=[inv.hand,...inv.rack].filter(Boolean); if(all.length<2) return;
-  const order=['pistol','rifle','carbine','sniper']; all.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
-  const i=all.indexOf(inv.hand), nx=all[(i+dir+all.length)%all.length]; inv.rack=all.filter(g=>g!==nx); inv.hand=nx; onWeaponChange(); sfx.swap(); note(ITEMS[nx.type].name); }
 function cycleGun(){   // Q: the next gun in the backpack goes to your hands, the one in your hands goes back in the pack
-  const guns=bag.items.filter(i=>ITEMS[i.type].weapon); if(!guns.length||G.reloading>0) return; const nx=guns[0], cur=inv.hand;
+  const guns=bag.items.filter(i=>ITEMS[i.type].weapon&&i.type!=='pistol'); if(!guns.length||G.reloading>0||swapT>0) return; const nx=guns[0];
+  const slot=inv.act==='belt'&&inv.hasBelt?'belt':'hand', cur=inv[slot];
   bag.items.splice(bag.items.indexOf(nx),1);
   if(cur && !autoPlaceIn(bag,cur)){ autoPlaceIn(bag,nx); note('No room in the backpack'); return; }
-  inv.hand=nx; if(cur){ bag.items.splice(bag.items.indexOf(cur),1); bag.items.push(cur); }   // the old gun goes to the back of the line
+  inv[slot]=nx; inv.act=slot; if(cur){ bag.items.splice(bag.items.indexOf(cur),1); bag.items.push(cur); }   // the old gun goes to the back of the line
   onWeaponChange(); sfx.swap(); note(ITEMS[nx.type].name); }
 function restAtBed(){
   if(XP.pts>0){ showPerkPick(); return; }
@@ -2692,7 +2708,7 @@ const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
   const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
-    inv:{hand:inv.hand,belt:inv.belt,hasBelt:inv.hasBelt,bigPack:inv.bigPack,rack:inv.rack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
+    inv:{hip:inv.hip,hand:inv.hand,belt:inv.belt,act:inv.act,hasBelt:inv.hasBelt,bigPack:inv.bigPack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
   for(const c of containers){ const k='c'+keyOf(c.hb.position); S.grids[k]=c.grid.items; S.opened[k]=!!c.opened; }
   for(const i of interacts) if(i.kind==='bench') S.grids['b'+keyOf(i.hb.position)]=i.grid.items;
@@ -2712,7 +2728,9 @@ function loadGame(n){
   const ok=i=>i&&ITEMS[i.type];
   if(S.xp) Object.assign(XP,S.xp); for(const k of S.perks||[]) if(PERKS[k]) PERK.add(k); lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
   Object.assign(P,{onLadder:null,hp:S.P.hp,stam:S.P.stam,food:S.P.food,yaw:S.P.yaw,pitch:S.P.pitch}); P.pos.fromArray(S.P.pos); starveT=S.starveT||0; kills=S.kills||0; uid=Math.max(uid,S.uid||0);
-  inv.hand=ok(S.inv.hand)?S.inv.hand:null; inv.belt=ok(S.inv.belt)?S.inv.belt:null; inv.hasBelt=!!S.inv.hasBelt; inv.bigPack=!!S.inv.bigPack; inv.rack=S.inv.rack?S.inv.rack.filter(ok):null;
+  inv.hasBelt=!!S.inv.hasBelt; inv.bigPack=!!S.inv.bigPack; inv.act=S.inv.act||'hip';
+  { const gs=[S.inv.hip,S.inv.hand,S.inv.belt,...(S.inv.rack||[])].filter(ok); inv.hip=gs.find(g=>g.type==='pistol')||newItem('pistol',{mag:15}); const lg=gs.filter(g=>g.type!=='pistol');   // older saves kept guns differently
+    if(S.inv.hip){ inv.hand=ok(S.inv.hand)?S.inv.hand:null; inv.belt=ok(S.inv.belt)?S.inv.belt:null; } else { inv.hand=lg[0]||null; inv.belt=inv.hasBelt?lg[1]||null:null; for(const g of lg.slice(inv.hasBelt?2:1)) autoPlace(g); inv.act=inv.hand?'hand':'hip'; } }
   bag.cols=S.bag.cols; bag.rows=S.bag.rows; bag.items.length=0; bag.items.push(...S.bag.items.filter(ok));
   for(const wi of [...worldItems]) removeWorld(wi); for(const [t,p,r] of S.world||[]) if(ITEMS[t]) spawnWorld(t,p[0],p[1],p[2],r);
   for(const c of containers){ const k='c'+keyOf(c.hb.position); if(S.grids[k]){ c.grid.items.length=0; c.grid.items.push(...S.grids[k].filter(ok)); }
@@ -2743,8 +2761,8 @@ function resetGame(){
   P.pos.set(-15.5,0,84); P.vel.set(0,0,0); starveT=0;   // house A, facing the front door
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.hasBelt=false; inv.bigPack=false; inv.belt=null;
-  inv.rack=null; inv.hand=newItem('pistol',{mag:15}); autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
-  if($('rifleStart')&&$('rifleStart').checked){ const p=inv.hand; inv.bigPack=true; bag.cols=8; bag.rows=packRows(); inv.hand=newItem('rifle',{mag:30}); inv.rack=[p,...['carbine','sniper'].map(t=>newItem(t,{mag:WEAPONS[t].mag}))]; for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start
+  inv.hip=newItem('pistol',{mag:15}); inv.hand=null; inv.act='hip'; autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
+  if($('rifleStart')&&$('rifleStart').checked){ inv.bigPack=true; inv.hasBelt=true; bag.cols=8; bag.rows=packRows(); inv.hand=newItem('rifle',{mag:30}); inv.belt=newItem('carbine',{mag:30}); inv.act='hand'; autoPlace(newItem('sniper',{mag:5})); for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start: every gun (sniper in the pack: Q swaps it in)
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
   makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground(); spawnTowerTurrets();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
@@ -2754,7 +2772,7 @@ function resetGame(){
   for(const h of HINGES){ if(h.open){ h.open=false; colliders.push(h.col); } h.ang=0; h.piv.rotation.y=h.base; }
   for(const i of interacts) if(i.kind==='bench') i.grid.items.length=0;
   for(const c of containers){ c.grid.items.length=0; c.opened=false; if(c.lid) c.lid.quaternion.copy(c.lid.userData.closed);
-    for(const t of c.loot) autoPlaceIn(c.grid,newItem(t,t==='rifle'?{mag:5}:{})); updateShelfDisplay(c); }
+    for(const t of c.loot) autoPlaceIn(c.grid,newItem(t,WEAPONS[t]&&t!=='pistol'?{mag:Math.ceil(WEAPONS[t].mag/3)}:{})); updateShelfDisplay(c); }
   updateHUD();
 }
 // fullscreen + keyboard lock: the only way a page can catch Ctrl+W (Chrome and Edge)
@@ -2778,7 +2796,7 @@ function updateHUD(){
   $('hpF').style.width=(P.hp/maxHp()*100)+'%'; $('hpF').style.background=P.hp>50?'#4cd07d':P.hp>25?'#e0b020':'#e03030';
   $('stF').style.width=(P.stam/maxStam()*100)+'%'; $('stF').style.opacity=P.exhausted?.45:1;
   $('fdF').style.width=(P.food/maxFood()*100)+'%'; $('xpF').style.width=(XP.xp/xpNeed()*100)+'%'; $('xpL').textContent='Lv '+(XP.lvl+1)+(XP.pts?' +':'');
-  $('mag').textContent=inv.hand?inv.hand.mag:'–'; $('res').textContent=inv.hand?reserve():'–';
+  $('mag').textContent=cur()?cur().mag:'–'; $('res').textContent=cur()?reserve():'–';
 }
 function showMsg(h){ el.msg.innerHTML=h; el.msg.style.opacity=1; msgT=3; }
 function note(t){ el.note.textContent=t; el.note.style.opacity=1; noteT=1.8; }
@@ -2799,7 +2817,7 @@ function step(dt){
   if(state==='play'||state==='inv'){
     movePlayer(dt, state==='play'); updateAreas(dt);
     updateVitals(dt);
-    G.cd=Math.max(0,G.cd-dt); if(mouseDown && inv.hand && WEAPONS[inv.hand.type].auto && G.cd<=0) shoot();   // full auto while the button is held
+    G.cd=Math.max(0,G.cd-dt); if(mouseDown && cur() && WEAPONS[cur().type].auto && G.cd<=0) shoot();   // full auto while the button is held
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt);
     updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
@@ -2810,7 +2828,7 @@ function step(dt){
     const t=performance.now()*.00008; camera.position.set(Math.sin(t)*14,4,Math.cos(t)*9); camera.lookAt(0,1.5,0);
   }
   updateParticles(dt);
-  const w=inv.hand, S=w?WEAPONS[w.type]:null;
+  const w=cur(), S=w?WEAPONS[w.type]:null;
   if(G.boltT>0) G.boltT=Math.max(0,G.boltT-dt);
   recoilPitch*=Math.exp(-dt*(S&&w.type==='rifle'?5:7)); kick*=Math.exp(-dt*10); bloom=Math.max(0,bloom-dt*4);
   if(G.holster && ads) ads=false;
