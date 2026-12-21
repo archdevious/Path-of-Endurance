@@ -109,10 +109,11 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
+  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85">Graphics: <select id="gfx"><option value="high">High</option><option value="med">Medium</option><option value="low">Low (no shadows)</option></select></label>
   <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): mouse wheel switches guns</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
-  <div class="credits">Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Shop hum: qubodup (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
@@ -126,7 +127,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v24</div>
+<div id="ver">v25</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -142,6 +143,9 @@ const $=id=>document.getElementById(id);
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+function applyGfx(q){ try{ localStorage.setItem('pe_gfx',q); }catch(e){}   // High: as before; Medium: 1 pixel per screen pixel; Low: 3/4 resolution, no shadows
+  renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,1.25):q==='med'?1:.75); renderer.setSize(innerWidth,innerHeight,false);
+  if(typeof sun!=='undefined'){ sun.castShadow=q!=='low'; renderer.shadowMap.needsUpdate=true; } }
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -208,6 +212,7 @@ const HEMI=new THREE.HemisphereLight(0xa9bcd6, 0x3a3226, 1.35); scene.add(HEMI);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+{ let q='high'; try{ q=localStorage.getItem('pe_gfx')||'high'; }catch(e){} const sel=document.getElementById('gfx'); if(sel){ sel.value=q; sel.onchange=()=>applyGfx(sel.value); } setTimeout(()=>applyGfx(q),0); }
 renderer.shadowMap.autoUpdate=false; // the map is static: shadows are drawn once (and again while a door moves)
 Object.assign(sun.shadow.camera,{left:-48,right:48,top:50,bottom:-50,near:1,far:140});
 scene.add(sun);
@@ -260,7 +265,7 @@ function solidBox(w,h,d,x,y,z,mat,uvScale=3,cast=true,hole=true){
 const T=.3;
 const PORTALS=[];
 // each room has its own wall and floor look (the warehouse keeps the brick)
-const ROOM_WALL={VS:'painted_concrete',GS:'white_plaster_02',GR:'concrete_block_wall',HN:'white_plaster_02',HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
+const ROOM_WALL={VS:'white_plaster_02',GS:'white_plaster_02',GR:'concrete_block_wall',HN:'white_plaster_02',HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
 const ROOM_FLOOR={HA1:'wood_floor',HA2:'old_wood_floor',HAG:'garage_floor',HB1:'old_wood_floor',HB2:'wood_floor',HBG:'garage_floor',A:'old_wood_floor',C:'garage_floor',E:'large_grey_tiles'};
 const TEX_BRIGHT={worn_plaster_wall:1.6,peeling_painted_wall:1.35,old_wood_floor:1.5,rusty_corrugated_iron:1.25,raw_plank_wall:1.3,concrete_block_wall:1.5};
 const _wm={};
@@ -536,7 +541,7 @@ function buildTowerProps(){
   I(prop('WoodenTable_01',null,-76.2,0,15.6,0,{})); I(prop('WoodenChair_01',null,-75.3,0,15.4,-1.2,{scale:.55})); I(prop('Barrel_01',null,-74.8,0,14.8,0,{}));
   I(prop('cardboard_box_01',null,-74.7,H,21.3,.3,{scale:2})); I(prop('sofa_02',null,-75.1,H,17.6,-Math.PI/2,{})); 
   addContainer('crate',-76.2,2*H,15.1,0,['sniper','ammo762','ammo762','ammo762','ammo762']);   // the good stuff, up top
-  addContainer('cabinet',-74.55,2*H,18.4,-Math.PI/2,['medkit','medkit','medkit','battery','battery']);
+  addContainer('cabinet',-74.55,2*H,18.4,-Math.PI/2,['medkit','sardines','bandage','battery','battery']);
 }
 function spawnTowerSwarm(){   // a pack circling the tall house's lot: small, quick, fragile, they come at you together
   let i=0; for(const [cx,cz] of [[-88,9],[-88,31]]) for(let k=0;k<4;k++,i++){ const a=k/4*Math.PI*2;
@@ -571,18 +576,7 @@ function buildShops(){
     glassPane(130.25,g.z1,2.5,0); glassPane(143.75,g.z1,2.5,0);
     solidBox(23.4,1.1,.3,137,.55,-41,wallMat('distressed_painted_planks'),2,true);   // the firing line counter
     flat('stony_dirt_path',125.2,148.8,-57.8,-41.2,.02,3);   // lanes
-    for(const x of [131,137,143]) solidBox(.08,1.6,15.5,x,.8,-49.4,wallMat('raw_plank_wall'),2,false);   // lane dividers
     walk(118,125,-32,-30.6); }
-  // the range targets: 4 still at the far end, 2 on a rail at mid-range
-  const tc=document.createElement('canvas'); tc.width=tc.height=128; const cx=tc.getContext('2d'); cx.fillStyle='#f1ece0'; cx.fillRect(0,0,128,128);
-  for(const [rr,c] of [[56,'#222'],[44,'#f1ece0'],[32,'#222'],[20,'#f1ece0'],[9,'#c0392b']]){ cx.fillStyle=c; cx.beginPath(); cx.arc(64,64,rr,0,7); cx.fill(); }
-  const tmat=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(tc),roughness:.9}), post=new THREE.MeshStandardMaterial({color:0x5a4a3a});
-  const mk=(x,z,move)=>{ const g=new THREE.Group(); g.position.set(x,0,z); const pole=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,.08),post); pole.position.y=.55; g.add(pole);
-    const hinge=new THREE.Group(); hinge.position.y=1.05; g.add(hinge); const board=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.04),tmat); board.position.y=.35; hinge.add(board); scene.add(g);
-    RTARGETS.push({g,hinge,board,down:false,ang:0,move,base:x,ph:move?move.ph:0}); };
-  for(const x of [128,134,140,146]) mk(x,-57.2,null);
-  mk(133,-50,{a:127.5,b:146.5,ph:0}); mk(141,-50,{a:127.5,b:146.5,ph:Math.PI});
-  { const rail=new THREE.Mesh(new THREE.BoxGeometry(20,.06,.06),post); rail.position.set(137,.05,-50); scene.add(rail); }
 }
 function makeVendor(x,z,rotY,tint,kind,label){
   const src=MODELS.vendor_robot, m=SkeletonUtils.clone(src.scene); const b=new THREE.Box3().setFromObject(src.scene), h=b.max.y-b.min.y, sc=1.55/h;
@@ -592,46 +586,109 @@ function makeVendor(x,z,rotY,tint,kind,label){
   const wave=src.animations.find(c=>c.name.includes('Wave'));
   const v={m,mixer,wave,x,z}; VENDORS.push(v); addInteract(new THREE.Vector3(x,1,z),{kind,label,v},1.3,2); return v; }
 function buildForestProps(){
-  const T=TREEHOUSE; addContainer('crate',T.x0+1.1,T.y,(T.z0+T.z1)/2,Math.PI/2,['medkit','chili','sardines','ammo762','ammo762','ammo762','ammo9','leather','leather']);
+  const T=TREEHOUSE; addContainer('crate',T.x0+1.1,T.y,(T.z0+T.z1)/2,Math.PI/2,['medkit','chili','sardines','ammo762','ammo762','ammo762','ammo9','leather','leather','pliers']);
   addContainer('toolbox',136.2,0,95.4,.4,['ammo762','bandage','scrap']); addContainer('crate',163.6,0,74.6,1.2,['ammo9','ammo762','sardines']);
 }
+function realBench(room,wall,along){   // the same gray workbench as the warehouse, with a storage rack beside it
+  const desk=W('metal_office_desk',room,wall,along); ON(desk,'desk_lamp_arm_01',.05,.7); ON(desk,'retro_multimeter',.45,.4); ON(desk,'bench_vice_01',.92,.5);
+  const db=new THREE.Box3().setFromObject(desk), bc=db.getCenter(new THREE.Vector3()); addInteract(new THREE.Vector3(bc.x,db.max.y,bc.z),{kind:'bench'},1.4,2.2); return desk; }
 function buildShopProps(){ buildForestProps();
-  // vendor shop: counter, the robot behind it, a workbench and a storage locker
-  { const c=prop('metal_office_desk',null,82,0,88.4,0,{}); makeVendor(82,90.3,Math.PI,null,'vendor','Trade with the robot');
-    const bench=W('WoodenTable_02','VS','x0',83); const db=new THREE.Box3().setFromObject(bench), bc=db.getCenter(new THREE.Vector3()); addInteract(new THREE.Vector3(bc.x,db.max.y,bc.z),{kind:'bench'},1.4,2.2);
-    CW('locker','VS','x1',84,[]); W('steel_frame_shelves_02','VS','z1',78,{scale:.1}); }
-  // gunsmith: counter across the shop, the robot behind it, bench, locker; on the range a gun rack and a reset button
-  { prop('metal_office_desk',null,140.5,0,-31.3,Math.PI/2,{}); makeVendor(142.6,-31.3,-Math.PI/2,0xff9a50,'gunsmith','Talk to the gunsmith');
-    const bench=W('WoodenTable_02','GS','z1',132); const db=new THREE.Box3().setFromObject(bench), bc=db.getCenter(new THREE.Vector3()); addInteract(new THREE.Vector3(bc.x,db.max.y,bc.z),{kind:'bench'},1.4,2.2);
-    CW('locker','GS','z1',146.5,[]);
-    const rk=prop('worn_metal_rack',null,125.6,0,-39.1,Math.PI/2,{}); 
-    [['pistol',-38],['rifle',-38.8],['carbine',-39.6],['sniper',-40.4]].forEach(([t,z])=>addInteract(new THREE.Vector3(126,1.2,z),{kind:'rack',gun:t,label:`Range ${ITEMS[t].name.toLowerCase()}`},.7,1.4));
-    const btn=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.18),new THREE.MeshStandardMaterial({color:0xd03020,emissive:0x601008})); btn.position.set(148.68,1.25,-39); scene.add(btn);
-    addInteract(new THREE.Vector3(148.5,1.25,-39),{kind:'rangebtn',label:'Reset targets'},.5,.5); }
+  // trade depot: the robot behind a long counter at the back wall, facing the door
+  { prop('WoodenTable_01',null,82,0,91.9,0,{scale:1.25}); makeVendor(82,93.35,Math.PI,null,'vendor','Trade with the robot');
+    realBench('VS','x0',83); CW('shelf','VS','x0',84.95,[]);
+    W('steel_frame_shelves_02','VS','z1',77,{scale:.1}); W('steel_frame_shelves_02','VS','z1',87.2,{scale:.1});   // goods behind the counter
+    { const b=W('cardboard_box_01','VS','x1',81.4,{scale:2.2}); ON(b,'cardboard_box_01',.5,.5,{scale:2,turn:.3}); W('cardboard_box_01','VS','x1',82.6,{scale:2.2}); }
+    W('Barrel_01','VS','x1',92.6); W('Barrel_01','VS','x1',91.6); W('plastic_crate_01','VS','z0',89,{},false); W('plastic_crate_01','VS','z0',89.7,{},false);
+    WM('industrial_wall_lamp','VS','z1',82,2.4); WM('industrial_wall_lamp','VS','x0',90.5,2.4); WM('wall_clock','VS','x1',88.5,2.2);
+    W('WoodenChair_01','VS','x0',80.8,{scale:.55}); }
+  // gunsmith: counter against the east wall, the robot behind it; bench and rack by the front windows; tools and parts about
+  { prop('WoodenTable_01',null,146.7,0,-31.3,Math.PI/2,{scale:1.25}); makeVendor(148.25,-31.3,-Math.PI/2,0xff9a50,'gunsmith','Talk to the gunsmith');
+    realBench('GS','z1',131.2); CW('shelf','GS','z1',133.3,[]);
+    W('drill_press_01','GS','z0',127.6); W('tool_cart','GS','z0',130.2); W('WoodenChair_01','GS','z1',135.6,{scale:.55});
+    { const c=W('wooden_crate_01','GS','z0',140.3,{scale:.9}); ON(c,'wooden_crate_01',.5,.5,{scale:.85,turn:.08}); W('wooden_crate_01','GS','z0',141.6,{scale:.9}); }
+    W('metal_jerrycan','GS','z0',143.2); W('propane_tank','GS','z0',144.2); W('Barrel_01','GS','x0',-36.2);
+    WM('industrial_wall_lamp','GS','z1',138,2.5); WM('industrial_wall_lamp','GS','z0',134,2.5); WM('wall_clock','GS','x1',-35.2,2.3);
+    W('steel_frame_shelves_02','GS','x1',-27.4,{scale:.1}); }
+  buildRange();
 }
-const RNG={in:false,mags:null};
+// ---------- the range: 20 targets (4 close, 4 medium, 4 far, 4 on a floor rail, 4 hanging from a ceiling rail), one orange 3-hit target per group,
+// a timer screen, a power box that needs 2 batteries, and a rack of range guns ----------
+const RNG={in:false}, RT={running:false,armed:true,t:0,last:null,best:null,scrT:0};
+let rangePower=null, rangeScreen=null, rackGuns=[];
+function buildRange(){
+  const tc=(orange)=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle=orange?'#e88a2a':'#f1ece0'; x.fillRect(0,0,128,128);
+    for(const [rr,col] of [[56,'#222'],[44,orange?'#e88a2a':'#f1ece0'],[32,'#222'],[20,orange?'#e88a2a':'#f1ece0'],[9,'#c0392b']]){ x.fillStyle=col; x.beginPath(); x.arc(64,64,rr,0,7); x.fill(); }
+    return new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:.9}); };
+  const W1=tc(false), O1=tc(true), post=new THREE.MeshStandardMaterial({color:0x5a4a3a}), steel=new THREE.MeshStandardMaterial({color:0x6b6e72,metalness:.6,roughness:.5});
+  const mk=(x,y,z,opt)=>{ const g=new THREE.Group(); g.position.set(x,0,z); const hang=opt.hang;
+    if(hang){ const ch=new THREE.Mesh(new THREE.BoxGeometry(.03,3.3-y-.35,.03),steel); ch.position.y=(3.3+y+.35)/2; g.add(ch); }
+    else { const pole=new THREE.Mesh(new THREE.BoxGeometry(.08,y-.35,.08),post); pole.position.y=(y-.35)/2; g.add(pole); }
+    const hinge=new THREE.Group(); hinge.position.y=hang?y+.35:y-.35; g.add(hinge);
+    const board=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.04),opt.orange?O1:W1); board.position.y=hang?-.35:.35; hinge.add(board); scene.add(g);
+    RTARGETS.push({g,hinge,board,down:false,ang:0,hp:opt.orange?3:1,maxHp:opt.orange?3:1,jolt:0,rail:opt.rail||null,ph:opt.ph||0,hang}); };
+  const xs=[129,134.3,139.7,145];
+  xs.forEach((x,i)=>mk(x,1.4,-44.5,{orange:i===1}));   // close
+  xs.forEach((x,i)=>mk(x,1.4,-50.5,{orange:i===2}));   // medium
+  xs.forEach((x,i)=>mk(x,1.4,-57.2,{orange:i===0}));   // far
+  [0,1,2,3].forEach(i=>mk(127.5+i*5,1.2,-47.5,{orange:i===3,rail:{a:127.5,b:146.5,speed:.45},ph:i*Math.PI/2}));   // floor rail
+  [0,1,2,3].forEach(i=>mk(127.5+i*5,[1.9,1.5,2.2,1.7][i],-53.8,{orange:i===0,hang:true,rail:{a:127.5,b:146.5,speed:.32},ph:i*Math.PI/2+.7}));   // ceiling rail
+  { const r1=new THREE.Mesh(new THREE.BoxGeometry(20,.06,.06),steel); r1.position.set(137,.05,-47.5); scene.add(r1);
+    const r2=new THREE.Mesh(new THREE.BoxGeometry(21,.08,.12),steel); r2.position.set(137,3.33,-53.8); scene.add(r2); }
+  // the timer screen above the firing line
+  const sc=document.createElement('canvas'); sc.width=512; sc.height=128; const tex=new THREE.CanvasTexture(sc);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:tex})); scr.position.set(137,2.75,-40.81); scene.add(scr);
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.72,.06),new THREE.MeshStandardMaterial({color:0x1a1a1a})); frame.position.set(137,2.75,-40.86); scene.add(frame);
+  rangeScreen={c:sc,x:sc.getContext('2d'),tex,last:''};
+  // the rack: one range gun lying on each shelf; picking one up empties its shelf until you leave
+  const rk=prop('worn_metal_rack',null,125.6,0,-39.1,Math.PI/2,{}); const rb=new THREE.Box3().setFromObject(rk), rh=rb.max.y-rb.min.y;
+  ['pistol','rifle','carbine','sniper'].forEach((t,i)=>{ const m=itemModel(t); fitTo(m,t==='pistol'?.3:t==='carbine'?.62:.8); const g=new THREE.Group(); g.add(m);
+    { let bestR=null,bs=1e9; const H=Math.PI/2; for(const r of [[0,0,0],[H,0,0],[0,0,H],[H,H,0],[0,H,H],[H,0,H],[0,H,0]]){ g.rotation.set(...r); g.updateMatrixWorld(true); const z=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); const sc=z.y*10-z.z; if(sc<bs){ bs=sc; bestR=r; } } g.rotation.set(...bestR); }   // lying flat, along the shelf
+    const y=rb.min.y+rh*[.17,.45,.69,.955][i]; g.position.set((rb.min.x+rb.max.x)/2,y,(rb.min.z+rb.max.z)/2); scene.add(g); g.updateMatrixWorld(true); const gb=new THREE.Box3().setFromObject(g);
+    let top=y; { rk.updateMatrixWorld(true); const rc=new THREE.Raycaster(new THREE.Vector3((rb.min.x+rb.max.x)/2,y+.22,(rb.min.z+rb.max.z)/2),new THREE.Vector3(0,-1,0),0,.5); const h=rc.intersectObject(rk,true); if(h.length) top=h[0].point.y; }   // sit on the actual shelf board
+    g.position.y+=top-gb.min.y+.005;
+    const it=addInteract(new THREE.Vector3((rb.min.x+rb.max.x)/2,y+.15,(rb.min.z+rb.max.z)/2),{kind:'rack',gun:t,label:`Range ${ITEMS[t].name.toLowerCase()}`,disp:g},.8,.4);
+    rackGuns.push({t,g}); });
+  // reset button and the power box beside it
+  const btn=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.18),new THREE.MeshStandardMaterial({color:0xd03020,emissive:0x601008})); btn.position.set(148.68,1.25,-39); scene.add(btn);
+  addInteract(new THREE.Vector3(148.5,1.25,-39),{kind:'rangebtn',label:'Reset targets'},.5,.5);
+  rangePower=addContainer('power',148.6,.9,-40.2,-Math.PI/2,['battery','battery']);
+  drawScreen(true);
+}
+const rangeOn=()=>!!rangePower && countIn(rangePower.grid,'battery')>=2;
+const fmtT=t=>t==null?'--':t.toFixed(2)+'s';
+function drawScreen(force){ if(!rangeScreen) return; const on=rangeOn(); const txt=on?`${RT.running?'TIME '+fmtT(RT.t):'LAST '+fmtT(RT.last)}|BEST ${fmtT(RT.best)}`:'off';
+  if(!force && txt===rangeScreen.last) return; rangeScreen.last=txt; const x=rangeScreen.x; x.fillStyle='#050805'; x.fillRect(0,0,512,128);
+  if(on){ const [a,b]=txt.split('|'); x.fillStyle='#ff4a3a'; x.font='bold 56px monospace'; x.textAlign='center'; x.fillText(a,256,62); x.fillStyle='#ffb3a8'; x.font='bold 30px monospace'; x.fillText(b,256,108); }
+  rangeScreen.tex.needsUpdate=true; }
 function inRangeZone(){ return P.pos.x>RANGE.x0&&P.pos.x<RANGE.x1&&P.pos.z>RANGE.z0&&P.pos.z<RANGE.z1&&P.pos.y<2; }
+function leaveRange(){ RNG.in=false; inv.range=[]; inv.ract=0; for(const r of rackGuns) r.g.visible=true; onWeaponChange(); }
 function updateRange(dt){
   const near=Math.abs(P.pos.x-137)<30 && Math.abs(P.pos.z+42)<30; if(!near && !RNG.in) return;   // nothing runs unless you're close
   const inR=inRangeZone();
-  if(inR && !RNG.in){ RNG.in=true; RNG.mags=new Map(inv.slots.filter(Boolean).map(g=>[g,g.mag])); updateHUD(); }
-  if(!inR && RNG.in){ RNG.in=false; for(const [g,m] of RNG.mags) g.mag=m; RNG.mags=null; if(inv.rangeGun){ inv.rangeGun=null; note('Range guns stay on the range'); } onWeaponChange(); }
-  RTARGETS.forEach(t=>{ if(t.move){ t.ph+=dt*.55; t.g.position.x=(t.move.a+t.move.b)/2+Math.sin(t.ph)*(t.move.b-t.move.a)/2; }
-    const want=t.down?-Math.PI/2:0; t.ang+=Math.sign(want-t.ang)*Math.min(Math.abs(want-t.ang),dt*6); t.hinge.rotation.x=t.ang; });
+  if(inR && !RNG.in){ RNG.in=true; inv.range=[]; inv.ract=0; G.reloading=0; updateHUD(); }   // your own guns and ammo stay put away on the range
+  if(!inR && RNG.in){ const had=inv.range.length; leaveRange(); if(had) note('Range guns stay on the range'); }
+  const on=rangeOn();
+  RTARGETS.forEach(t=>{ if(t.rail&&on){ t.ph+=dt*t.rail.speed; t.g.position.x=(t.rail.a+t.rail.b)/2+Math.sin(t.ph)*(t.rail.b-t.rail.a)/2; }
+    const want=t.down?(t.hang?Math.PI/2:-Math.PI/2):0; t.ang+=Math.sign(want-t.ang)*Math.min(Math.abs(want-t.ang),dt*6); t.jolt=Math.max(0,t.jolt-dt*5); t.hinge.rotation.x=t.ang+(t.hang?-1:1)*t.jolt*.35; });
+  if(RT.running){ if(!on) RT.running=false; else RT.t+=dt; }
+  RT.scrT-=dt; if(RT.scrT<=0){ RT.scrT=.1; drawScreen(false); }
 }
-function resetTargets(){ for(const t of RTARGETS) t.down=false; sfx.click(); }
+function hitTarget(t){ if(t.down) return; t.hp--; t.jolt=1; if(t.hp>0) return; t.down=true;
+  if(rangeOn() && RT.armed && !RT.running){ RT.running=true; RT.armed=false; RT.t=0; }
+  if(RT.running && RTARGETS.every(x=>x.down)){ RT.running=false; RT.last=RT.t; if(RT.best==null||RT.t<RT.best) RT.best=RT.t; drawScreen(true); } }
+function resetTargets(){ if(!rangeOn()){ sfx.locked(); note('No power'); return; } for(const t of RTARGETS){ t.down=false; t.hp=t.maxHp; } RT.running=false; RT.armed=true; RT.t=0; sfx.click(); drawScreen(true); }
 // trading
 function openTrade(kind,v){
   state='trade'; mouseDown=false; ads=false; for(const k in keys) keys[k]=false; try{ document.exitPointerLock(); }catch(e){}
   if(v&&v.wave){ const a=v.mixer.clipAction(v.wave); a.reset(); a.setLoop(THREE.LoopOnce); a.clampWhenFinished=false; a.play(); setTimeout(()=>a.fadeOut(.4),1800); }
   renderTrade(kind,new Set()); $('tradeWrap').style.display='flex'; }
 function closeTrade(){ $('tradeWrap').style.display='none'; state='play'; lockPointer(); }
-const VENDOR_OFFERS=[['scrap',1],['battery',2],['leather',2],['bandage',3],['chili',3],['sardines',3]];
+const VENDOR_OFFERS=[['scrap',1],['battery',2],['leather',2],['sardines',2],['bandage',3],['chili',3]];
 function renderTrade(kind,sel){
   const box=$('tradeBox'); box.innerHTML='';
-  const h=document.createElement('h2'); h.textContent=kind==='vendor'?'Robot vendor':'Gunsmith'; box.appendChild(h);
+  const h=document.createElement('h2'); h.textContent=kind==='vendor'?'Trade depot':'Gunsmith'; box.appendChild(h);
   if(kind==='vendor'){
-    const p=document.createElement('p'); p.textContent=`Pick items from your backpack to trade (${sel.size} picked). No guns or ammo.`; box.appendChild(p);
+    const p=document.createElement('p'); p.textContent=`Pick items to trade (${sel.size} picked).`; box.appendChild(p);
     const list=document.createElement('div'); list.className='tlist';
     for(const it of bag.items){ const d=ITEMS[it.type]; if(d.weapon||d.ammo) continue; const b=document.createElement('button'); b.className='titem'+(sel.has(it)?' on':''); b.textContent=d.name;
       b.onclick=()=>{ sel.has(it)?sel.delete(it):sel.add(it); renderTrade(kind,sel); }; list.appendChild(b); }
@@ -830,7 +887,7 @@ function buildUnderProps(){
     RADIO.set((tb.min.x+tb.max.x)/2,tb.max.y+.15,(tb.min.z+tb.max.z)/2);
     W('Lantern_01','NK','z1',tb.min.x+.15,{y:tb.max.y},false);
     const pc=part('postcard_set_01',null,{}); pc.rotation.y=Math.PI; pc.position.set(-17.5,TY+1.3,N.z1-.17); pc.scale.setScalar(1); scene.add(pc);
-    CW('crate','NK','x1',23,['carbine','medkit','ammo762','ammo762','ammo9','battery']); W('vintage_suitcase','NK','z1',-17.2,{},false); W('wall_clock','NK','x1',24.5,{y:TY+1.9},false); }
+    CW('crate','NK','x1',23,['carbine','medkit','ammo762','ammo762','ammo9','battery']); W('plastic_crate_01','NK','z1',-17.2,{},false); W('wall_clock','NK','x1',24.5,{y:TY+1.9},false); }
   toUG(n0);
 }
 // furniture, park and street props (after the walls exist, so wall placement works)
@@ -841,18 +898,18 @@ function buildNeighborhoodProps(){
     I(W('sofa_02','HA1','x0',82.5)); I(prop('coffee_table_round_01',null,-19.7,0,82.5,0));
     I(W('modern_arm_chair_01','HA1','z1',-19.5)); I(W('wooden_bookshelf_worn','HA1','x1',85.5));
     I(W('old_bed_frame','HA2','x0',93));
-    I(W('electric_stove','HA2','z1',-11.2)); CW('cabinet','HA2','z1',-13.1,['sardines','bandage','ammo762']);
+    I(W('electric_stove','HA2','z1',-11.2)); CW('cabinet','HA2','z1',-13.1,['sardines','bandage','chili']);
     I(prop('dining_table',null,-12.6,0,91.8,0));
     for(const [x,z,r] of [[-13.3,90.4,0],[-11.9,90.4,0],[-13.3,93.2,Math.PI],[-11.9,93.2,Math.PI]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));   // chairs at the dining table
     I(WM('wall_clock','HA1','z1',-19.5,2.1)); I(W('trashbag','HAG','x0',94.5,{},false)); { const b=I(W('cardboard_box_01','HAG','x0',85.5,{scale:2.2})); I(ON(b,'cardboard_box_01',.5,.5,{scale:2.2})); }
     const desk=W('metal_office_desk','HAG','z1',-3.5); DEC.benchHA=desk;
-    I(ON(desk,'metal_toolbox',.2,.5)); I(ON(desk,'bench_vice_01',.9,.5));
+    I(ON(desk,'retro_multimeter',.25,.4)); I(ON(desk,'bench_vice_01',.9,.5)); I(ON(desk,'desk_lamp_arm_01',.05,.7));
     { const db=new THREE.Box3().setFromObject(desk), c=db.getCenter(new THREE.Vector3()); const bi=addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
-    CW('shelf','HAG','z1',-1.1,['scrap','ammo762','ammo762']);   // storage next to the workbench
+    CW('shelf','HAG','z1',-1.1,['scrap','bandage']);   // storage next to the workbench
     I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90)); }
   // house B: a couple of drones live here
   { const B=area(31.5,87,45), I=o=>into(B,o);
-    I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili','pliers','ammo762']); I(W('wooden_bookshelf_worn','HB1','x0',84));
+    I(W('modern_arm_chair_01','HB1','x1',83)); CW('cabinet','HB1','z1',41.5,['bandage','chili','ammo762']); I(W('wooden_bookshelf_worn','HB1','x0',84));
     I(W('old_bed_frame','HB2','x1',92.5)); I(W('electric_stove','HB2','z1',33)); I(W('WoodenTable_01','HB2','x0',90));
     I(W('covered_car','HBG','z1',24.5));
     for(const [x,z,r] of [[35,91.2,.3],[34,93.6,2.8]]) I(prop('WoodenChair_01',null,x,0,z,r,{scale:.55}));
@@ -1150,7 +1207,7 @@ function buildDecor(){
   const Y=ATTIC_Y, PI=Math.PI, BOX={scale:2.2}, PC={scale:1.4}, WC={scale:1.4};
   // A: the camp you start in
   W('old_bed_frame','A','x0',27.2);
-  W('vintage_suitcase','A','x0',23.9,{},false);
+  W('plastic_crate_01','A','x0',23.9,{},false);
   DEC.dresserA=W('WoodenTable_03','A','z1',-11.8);   // under the window, clear of the front door
   ON(DEC.dresserA,'Lantern_01',.92,.5);
   WM('wall_clock','A','x1',25,2.05);
@@ -1207,7 +1264,8 @@ function buildDecor(){
   W('Barrel_01','BR','x1',-14.3);
   // E: workshop. The gray metal desk is the real workbench; a stool sits under it
   const desk=W('metal_office_desk','E','x1',6); DEC.bench=desk;
-  ON(desk,'metal_toolbox',.18,.5); ON(desk,'retro_multimeter',.6,.4); ON(desk,'bench_vice_01',.92,.5);
+  ON(desk,'desk_lamp_arm_01',.05,.7); ON(desk,'retro_multimeter',.45,.4); ON(desk,'bench_vice_01',.92,.5);
+  CW('shelf','E','x1',8.1,[]);   // storage rack beside the bench
   { const db=new THREE.Box3().setFromObject(desk); const c=db.getCenter(new THREE.Vector3());
     prop('WoodenTable_02',null,c.x,0,c.z,0,{},false); addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
   W('drill_press_01','E','x1',10.2);
@@ -1225,7 +1283,7 @@ function buildDecor(){
   { const c=W('plastic_crate_01','WH','x0',-6.5,PC); ON(c,'plastic_crate_01',.5,.5,{...PC,turn:.08}); }
   // attic (low walls under the sloped roof: only short things against the side walls)
   W('old_bed_frame','AT','x1',-13);
-  W('vintage_suitcase','AT','x0',-20,{},false);
+  W('plastic_crate_01','AT','x0',-20,{},false);
   W('wicker_basket_01','AT','x0',-22.4,{scale:1.3},false);
   W('Rockingchair_01','AT','z0',30);
   { const c=W('wooden_crate_01','AT','x0',10,WC); ON(c,'wooden_crate_01',.5,.5,{...WC,turn:.06}); }
@@ -1264,7 +1322,7 @@ function updateDoors(dt){
 // containers: toolboxes, military crates, shelves (hold loot and your items)
 const containers=[];
 let CHEST_CLOSE=1.6;
-const CONT_TYPES={ locker:{cols:8,rows:4,name:'Storage locker'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:6,rows:4,name:'Shelf'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
+const CONT_TYPES={ power:{cols:2,rows:1,name:'Power box'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:8,rows:4,name:'Storage rack'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
 const PROP_BENCH=0x7d9472; // prop workbenches are green, the real one stays gray
 function addContainer(type,x,y,z,rot,loot,top){
   let o, lid=null, lidOpen=null;
@@ -1274,7 +1332,7 @@ function addContainer(type,x,y,z,rot,loot,top){
   else if(type==='chest'){ o=prop('metal_tool_chest',null,x,y,z,rot,{scale:1.25},false); lid=o.getObjectByName('metal_tool_chest_lid'); lidOpen=lid.quaternion.clone(); }
   else if(type==='desk'){ o=prop('metal_office_desk',null,x,y,z,rot,{recolor:PROP_BENCH}); }
   else if(type==='cabinet'){ o=prop('painted_wooden_cabinet',null,x,y,z,rot,{}); }
-  else if(type==='locker'){ o=prop('drawer_cabinet',null,x,y,z,rot,{}); }
+  else if(type==='power'){ o=prop('power_box_01',null,x,y,z,rot,{},false); }
   else if(type==='bag'){ o=prop('vintage_suitcase',null,x,y,z,rot,{},false); }
   else { o=prop('steel_frame_shelves_01',null,x,y,z,rot,{scale:.1}); }
   if(lid) o.userData.noMerge=true;   // its lid moves
@@ -1304,7 +1362,7 @@ function updateShelfDisplay(c){
     g.position.set(along==='x'?cen.x+cx*L*.9:cen.x, c.box.min.y+SHELF_LEVELS[Math.min(it.y,3)]+.02, along==='z'?cen.z+cx*L*.9:cen.z);
     g.rotation.y=o.rotation.y; c.display.add(g); }
 }
-const CSPEC={ locker:['drawer_cabinet',{}], toolbox:['metal_toolbox',{scale:1.7}], crate:['old_military_crate',{scale:1.35,names:['old_military_crate_a','old_military_crate_loop_a','old_military_crate_latch_a','old_military_crate_cloth_a','old_military_crate_lid_a']}],
+const CSPEC={ toolbox:['metal_toolbox',{scale:1.7}], crate:['old_military_crate',{scale:1.35,names:['old_military_crate_a','old_military_crate_loop_a','old_military_crate_latch_a','old_military_crate_cloth_a','old_military_crate_lid_a']}],
   chest:['metal_tool_chest',{scale:1.25}], desk:['metal_office_desk',{}], shelf:['steel_frame_shelves_01',{scale:.1}], cabinet:['painted_wooden_cabinet',{}], bag:['vintage_suitcase',{}] };
 const CW=(type,room,wall,along,loot,top)=>{ const [f,o]=CSPEC[type]; const s=wallSpot(f,o,room,wall,along); return addContainer(type,s.x,s.y,s.z,s.rot,loot,top); };
 const CON=(type,surf,u,v,loot)=>{ const [f,o]=CSPEC[type]; const s=topSpot(surf,f,o,u,v); return addContainer(type,s.x,s.y,s.z,s.rot,loot); };
@@ -1361,7 +1419,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyE'){ if(P.onLadder) P.onLadder=null; else interact(); }
   if(e.code==='KeyF') toggleFlash();
   if(e.code==='KeyT') openInv({mode:'ground'},'rec');
-  if(/^Digit[1-4]$/.test(e.code)){ const k=+e.code[5]-1, a=inv.rangeGun?-1:inv.act; if(k!==a && carried().includes(k) && swapT<=0 && G.reloading<=0){ swapTo=k; swapT=.8; swapStage=0; sfx.swap(); } }
+  if(/^Digit[1-4]$/.test(e.code)){ const k=+e.code[5]-1, a=actIx(); if(k!==a && carried().includes(k) && swapT<=0 && G.reloading<=0){ swapTo=k; swapT=.8; swapStage=0; sfx.swap(); } }
   if(e.code==='KeyQ') cycleGun();
 });
 addEventListener('keyup', e=>{ keys[e.code]=false; if(e.code==='KeyR'){ G.rHold=0; G.rUsed=false; } });
@@ -1472,7 +1530,7 @@ function noiseBurst(dur, freq, vol, type='lowpass'){
 // recorded gun handling sounds (OpenGameArt, CC0)
 const SND_FILES=['ak_reload','carbine_reload','sniper_reload','holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
 const OPEN_SND={toolbox:'open_metal',chest:'open_metal',crate:'open_crate',desk:'open_drawer',shelf:'open_shelf',cabinet:'open_drawer',bag:'open_crate'};
-function loadSounds(){ return Promise.all([...SND_FILES,'drone_loop','hum_loop'].map(n=>fetch('sounds/'+n+(n.endsWith('_loop')?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
+function loadSounds(){ return Promise.all([...SND_FILES,'drone_loop','hum_loop','vendor_loop'].map(n=>fetch('sounds/'+n+(n.endsWith('_loop')?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
 function decodeSounds(){ const a=audio(); if(!a) return; for(const n in SNDRAW){ const b=SNDRAW[n]; delete SNDRAW[n]; a.decodeAudioData(b).then(x=>{ SND[n]=x; }).catch(()=>{}); } }
 function playSndAt(n,vol,rate){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return; const s=a.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
 function playSnd(n,vol=1,delay=0){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return;
@@ -1490,9 +1548,15 @@ function updateAmbient(dt){
     L.forwardX.value=fwd.x; L.forwardY.value=fwd.y; L.forwardZ.value=fwd.z; L.upX.value=upv.x; L.upY.value=upv.y; L.upZ.value=upv.z; }
   else { L.setPosition(camera.position.x,camera.position.y,camera.position.z); L.setOrientation(fwd.x,fwd.y,fwd.z,upv.x,upv.y,upv.z); }
   const camUnder=camera.position.y<-1.2 && !!underAt(camera.position);
+  for(const v of VENDORS){   // the shop robots hum quietly
+    if(!v.snd){ if(!SND.vendor_loop) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:1,rolloffFactor:1,maxDistance:7});
+      const g=a.createGain(); g.gain.value=0; loopSrc(SND.vendor_loop,.9).connect(g).connect(pn).connect(a.destination); v.snd={g,pn}; if(pn.positionX){ pn.positionX.value=v.x; pn.positionY.value=1.2; pn.positionZ.value=v.z; } else pn.setPosition(v.x,1.2,v.z); }
+    v.snd.g.gain.value=(state==='play'||state==='inv')?.35:0; }
   for(const d of drones){
     if(d.turret||d.crawler) continue;
-    if(!d.snd){ if(d.g.position.distanceToSquared(camera.position)>32*32) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:2.5,rolloffFactor:1,maxDistance:30});   // silent past 30 m
+    const dd2=d.g.position.distanceToSquared(camera.position);
+    if(d.snd && dd2>28*28){ stopDroneSound(d); continue; }   // out of earshot: stop the loop altogether
+    if(!d.snd){ if(dd2>24*24) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:1.8,rolloffFactor:1,maxDistance:22});   // silent past 22 m
       const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:d.swarm?2.4:1.45); src.connect(g).connect(pn).connect(a.destination); d.snd={src,g,pn}; }
     const p=d.g.position, pn=d.snd.pn; if(pn.positionX){ pn.positionX.value=p.x; pn.positionY.value=p.y; pn.positionZ.value=p.z; } else pn.setPosition(p.x,p.y,p.z);
     d.snd.g.gain.value = (state==='play'||state==='inv') && d.g.visible && (!!d.under)===camUnder ? (d.swarm?.3:.55) : 0;
@@ -1515,7 +1579,7 @@ const sfx = {
   boom(){ noiseBurst(.6,700,.7); tone(120,40,.5,.3,'sawtooth'); },
   pick(){ tone(500,800,.08,.08,'sine'); },
   eat(){ noiseBurst(.12,900,.2); setTimeout(()=>noiseBurst(.12,800,.2),180); },
-  zap(){ tone(1600,400,.18,.06,'sawtooth'); },
+  zap(v=1){ if(v>0) tone(1600,400,.18,.06*v,'sawtooth'); },
   hurt(){ noiseBurst(.15,500,.4); },
   alert(){ tone(700,1100,.12,.07,'square'); setTimeout(()=>tone(700,1100,.12,.07,'square'),160); },
   step(v){ noiseBurst(.07,260+Math.random()*80,.22*v); },
@@ -1537,7 +1601,7 @@ sfx.click=()=>{ tone(800,600,.04,.08); };
 // ---------- items ----------
 const RIFLE_PARTS=['bolt_action_rifle_7_62','bolt_action_rifle_7_62_bolt_a','bolt_action_rifle_7_62_trigger'];
 const ITEMS = {
-  pistol: {name:'Pistol', w:2,h:2, weapon:true},
+  pistol: {name:'Pistol', w:2,h:1, weapon:true},
   rifle:  {name:'Assault rifle', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
   carbine:{name:'Carbine', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
   sniper: {name:'Sniper rifle', w:2,h:1, weapon:true, desc:'5 rounds, scoped. Uses 7.62 rounds.'},
@@ -1568,8 +1632,9 @@ const scoped=()=>cur()&&cur().type==='sniper'&&ads&&adsT>.85;   // only the snip
 function itemModel(type){
   switch(type){
     case 'pistol': return part('pistolStatic');
-    case 'rifle': case 'carbine': return part('bolt_action_rifle_7_62',RIFLE_PARTS);
-    case 'sniper': return part('sniper_rifle',null);
+    case 'rifle': return normLong(part('akStatic'));
+    case 'carbine': return normLong(part('carbineStatic'));
+    case 'sniper': { const m=part('sniper_rifle',null); m.traverse(o=>{ if(o.isMesh && /ammo/i.test(o.material&&o.material.name)) o.visible=false; }); return normLong(m); }
     case 'ammo9': return fitTo(part('cardboard_box_01'),.14);
     case 'ammo762': return part('ammo_box');
     case 'chili': return part('long_life_food',['long_life_food_beans']);
@@ -1644,9 +1709,10 @@ const LOOSE = [
 // ---------- backpack & side panels ----------
 const CELL=56;
 const bag={cols:6,rows:4,items:[]};
-const inv={ slots:[null,null,null,null], act:0, holsters:0, bigPack:false };   // gun slots: one to start, each holster adds one (up to 3)
+const inv={ slots:[null,null,null,null], act:0, holsters:0, bigPack:false, range:[], ract:0 };   // gun slots: one to start, each holster adds one (up to 3)
 const nSlots=()=>1+inv.holsters, isSlot=src=>/^s\d$/.test(src), slotIx=src=>+src[1];
-function cur(){ return inv.rangeGun||inv.slots[inv.act]||null; }   // the gun you're holding
+function cur(){ return RNG.in ? (inv.range[inv.ract]||null) : (inv.slots[inv.act]||null); }   // the gun you're holding (on the range: only range guns)
+const actIx=()=>RNG.in?inv.ract:inv.act;
 let uid=1;
 function fitsIn(g,x,y,w,h,ignore){
   if(x<0||y<0||x+w>g.cols||y+h>g.rows) return false;
@@ -1881,11 +1947,12 @@ function interact(){
   if(t.kind==='ladder'){ mountLadder(t.L); return; }
   if(t.kind==='bed'){ restAtBed(); return; }
   if(t.kind==='vendor'||t.kind==='gunsmith'){ openTrade(t.kind,t.v); return; }
-  if(t.kind==='rack'){ if(!inRangeZone()) return; inv.rangeGun=newItem(t.gun,{mag:WEAPONS[t.gun].mag,range:true}); swapT=.8; swapTo=null; sfx.swap(); onWeaponChange(); note(t.label); return; }
+  if(t.kind==='rack'){ if(!RNG.in || !t.disp.visible) return; t.disp.visible=false; inv.range.push(newItem(t.gun,{mag:WEAPONS[t.gun].mag,range:true})); inv.ract=inv.range.length-1; swapT=.8; swapTo=null; sfx.swap(); onWeaponChange(); note(t.label); return; }
   if(t.kind==='rangebtn'){ resetTargets(); return; }
   if(t.kind==='doorC'){ if(doors.C.open) return; if(countIn(bag,'key')){ openDoor(doors.C); removeTypeFrom(bag,'key',1); note('Unlocked'); } else { sfx.locked(); note('Locked. Needs a key.'); } return; }
 }
 const lookRay=new THREE.Raycaster(); const _lh=new THREE.Vector3();
+let lookTick=0;
 function updateLook(){
   lookTarget=null;
   lookRay.setFromCamera({x:0,y:0},camera); lookRay.far=2.6;
@@ -2111,6 +2178,23 @@ const PACK_CFG={   // first-person long guns: an animated arms pack each (mirror
   carbine:{file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose/},
   sniper: {file:'fps_rifle2', cam:'Camera', fix:[0,Math.PI/2,.4], clips:{idle:'Take',walk:'Take',fire:'Shoot',fast:'Reload',full:'Reload'}, loop:false, mesh:'Object_110', bands:[[.18,.45],[.55,.85]], hide:/crosshair|shape_pose|Object_10[68]|Object_110|lambert1/, attach:'sniper_rifle', len:'snLen', flip:'snFlip', side:'snSide'},
 };
+function normLong(m){   // lay a long gun on its side: length along x, height along y, thin side toward the icon camera
+  const g=new THREE.Group(); g.add(m); m.updateMatrixWorld(true); let b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3());
+  if(sz.z>sz.x && sz.z>=sz.y) m.rotation.y+=Math.PI/2; else if(sz.y>sz.x && sz.y>sz.z) m.rotation.z+=Math.PI/2;
+  g.updateMatrixWorld(true); b=new THREE.Box3().setFromObject(m); sz=b.getSize(new THREE.Vector3());
+  if(sz.y<sz.z) m.rotateOnWorldAxis(new THREE.Vector3(1,0,0),Math.PI/2);
+  { g.updateMatrixWorld(true); let sx=0,sy=0,n=0,xx=0,xy=0,yy=0; const v=new THREE.Vector3();   // level it: turn the long axis flat
+    m.traverse(o=>{ if(!o.isMesh||!o.visible) return; const P=o.geometry.attributes.position; for(let i=0;i<P.count;i+=3){ v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld); sx+=v.x; sy+=v.y; xx+=v.x*v.x; xy+=v.x*v.y; yy+=v.y*v.y; n++; } });
+    if(n){ sx/=n; sy/=n; const cxx=xx/n-sx*sx, cxy=xy/n-sx*sy, cyy=yy/n-sy*sy; const ang=.5*Math.atan2(2*cxy,cxx-cyy); m.rotateOnWorldAxis(new THREE.Vector3(0,0,1),-ang); } }
+  return g; }
+function bakeCarbine(){   // a still carbine from the carbine pack's first frame
+  const g=MODELS.fps_rifle2, m=g.scene; const mx=new THREE.AnimationMixer(m); mx.clipAction(g.animations.find(c=>c.name==='Take')||g.animations[0]).play(); mx.update(0); m.updateMatrixWorld(true);
+  const grp=new THREE.Group(), v=new THREE.Vector3();
+  m.traverse(o=>{ if(!o.isMesh || !/Object_10[68]|Object_110/.test(o.name)) return;
+    const pos=[]; for(let i=0;i<o.geometry.attributes.position.count;i++){ o.getVertexPosition(i,v); v.applyMatrix4(o.matrixWorld); pos.push(v.x,v.y,v.z); }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); if(o.geometry.attributes.uv) geo.setAttribute('uv',o.geometry.attributes.uv); if(o.geometry.index) geo.setIndex(o.geometry.index); geo.computeVertexNormals();
+    grp.add(new THREE.Mesh(geo,o.material)); });
+  mx.stopAllAction(); MODELS.carbineStatic={scene:grp}; }
 function bakeAK(){   // a still AK from the AK pack's idle pose, its barrel turned onto the z axis
   const g=MODELS.fps_ak, m=g.scene; const mx=new THREE.AnimationMixer(m); mx.clipAction(g.animations.find(c=>c.name==='Idle')).play(); mx.update(0); m.updateMatrixWorld(true);
   const o=m.getObjectByName('Object_71'), v=new THREE.Vector3(), pos=[];
@@ -2120,7 +2204,7 @@ function bakeAK(){   // a still AK from the AK pack's idle pose, its barrel turn
   if(ax==='x') geo.rotateY(Math.PI/2); if(ax==='y') geo.rotateX(Math.PI/2);
   geo.rotateZ(RTUNE.akRoll); geo.computeVertexNormals(); mx.stopAllAction();
   const grp=new THREE.Group(); grp.add(new THREE.Mesh(geo,o.material)); MODELS.akStatic={scene:grp}; }
-function setupAKPack(){ bakeAK(); for(const k in PACK_CFG) PACKS[k]=makePack(k,PACK_CFG[k]); }
+function setupAKPack(){ bakeAK(); bakeCarbine(); for(const k in PACK_CFG) PACKS[k]=makePack(k,PACK_CFG[k]); }
 function makePack(type,C){
   const g=MODELS[C.file], model=C.attach?SkeletonUtils.clone(g.scene):g.scene; const root=new THREE.Group(), inner=new THREE.Group(); inner.matrixAutoUpdate=false; inner.add(model); root.add(inner); view.add(root);
   model.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=false; o.receiveShadow=false; } });
@@ -2318,13 +2402,13 @@ function removeStrays(){ return;   // no longer needed: the vise now draws where
     const p=new THREE.Box3().setFromObject(top).getCenter(new THREE.Vector3()); if(!bench||!bench.containsPoint(p)) gone.push(top); }
   for(const o of gone) scene.remove(o);
 }
-function onWeaponChange(){ if(!inv.slots[inv.act]){ const c=carried(); if(c.length) inv.act=c[0]; } G.reloading=0; G.cd=.3; updateHUD(); }
+function onWeaponChange(){ if(!RNG.in && !inv.slots[inv.act]){ const c=carried(); if(c.length) inv.act=c[0]; } G.reloading=0; G.cd=.3; updateHUD(); }
 let swapTo=null;
-function carried(){ const r=[]; for(let i=0;i<nSlots();i++) if(inv.slots[i]) r.push(i); return r; }
+function carried(){ if(RNG.in) return inv.range.map((g,i)=>i); const r=[]; for(let i=0;i<nSlots();i++) if(inv.slots[i]) r.push(i); return r; }
 function cycleSlots(dir){   // mouse wheel: hip pistol, gun, belt gun
-  if(swapT>0||G.reloading>0) return; const c=carried(); if(c.length<(inv.rangeGun?1:2)) return; const a=inv.rangeGun?-1:inv.act;
-  swapTo=a<0?c[0]:c[(c.indexOf(a)+dir+c.length)%c.length]; swapT=.8; swapStage=0; sfx.swap(); }
-function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt*(PERK.has('draw')?1.33:1)); if(before>.4 && swapT<=.4 && swapTo!=null){ inv.rangeGun=null; inv.act=swapTo; swapTo=null; onWeaponChange(); note(ITEMS[cur().type].name); } }
+  if(swapT>0||G.reloading>0) return; const c=carried(); if(c.length<2) return; const a=actIx();
+  swapTo=c[(c.indexOf(a)+dir+c.length)%c.length]; swapT=.8; swapStage=0; sfx.swap(); }
+function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt*(PERK.has('draw')?1.33:1)); if(before>.4 && swapT<=.4 && swapTo!=null){ if(RNG.in) inv.ract=swapTo; else inv.act=swapTo; swapTo=null; onWeaponChange(); if(cur()) note(ITEMS[cur().type].name); } }
 
 
 
@@ -2385,7 +2469,7 @@ function shoot(){
   { const t=terrainHit(origin,tmpDir,Math.min(best,200)); if(t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   if(RTARGETS.length && Math.abs(origin.x-137)<40 && Math.abs(origin.z+42)<40){   // range targets: knocked flat, no XP
     const th=ray.intersectObjects(RTARGETS.filter(t=>!t.down).map(t=>t.board),false);
-    if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); t.down=true; hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
+    if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); hitTarget(t); hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
   const dh=ray.intersectObjects(drones.map(d=>d.hitbox),false);
   if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.25:1);
     if(S.falloff){ const [n,f,m]=S.falloff; const t=THREE.MathUtils.clamp((dh[0].distance-n)/(f-n),0,1); dmg*=1-(1-m)*t; } damageDrone(d,dmg); hitT=.15; }
@@ -2496,7 +2580,7 @@ function updateTurret(d,dt){
     const start=muzzle.clone().add(new THREE.Vector3(Math.cos(d.yaw),0,-Math.sin(d.yaw)).multiplyScalar(d.ms));
     const sp=new THREE.Sprite(boltMat.clone()); sp.material.color.setHex(0xffa040); sp.scale.setScalar(.75); sp.position.copy(start); scene.add(sp);
     const aim=eye.clone().add(new THREE.Vector3((Math.random()-.5),(Math.random()-.5)*.6,(Math.random()-.5)));
-    bolts.push({s:sp,v:aim.sub(start).normalize().multiplyScalar(24),life:4,dmg:d.bdmg}); sfx.zap(); }
+    bolts.push({s:sp,v:aim.sub(start).normalize().multiplyScalar(24),life:4,dmg:d.bdmg}); sfx.zap(Math.max(.15,1-dist/30)); }
   const c = d.flash>0 ? 0xffffff : d.alert ? EYE_ALERT : EYE_PATROL; if(d.flash>0) d.flash-=dt; d.glow.material.color.setHex(c);
 }
 function setupPortals(){
@@ -2675,7 +2759,7 @@ function fireBolt(d){
   const start=d.g.position.clone(); s.position.copy(start); scene.add(s);
   const aim=camera.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.2,(Math.random()-.5)*.8,(Math.random()-.5)*1.2));
   const v=aim.sub(start).normalize().multiplyScalar(d.hunter?20:15);
-  bolts.push({s,v,life:4,dmg:d.hunter?12:d.swarm?4:9}); sfx.zap();
+  bolts.push({s,v,life:4,dmg:d.hunter?12:d.swarm?4:9}); sfx.zap(Math.max(.15,1-s.position.distanceTo(camera.position)/30));
 }
 const boltBox=new THREE.Box3();
 function updateBolts(dt){
@@ -2723,7 +2807,7 @@ function crawlerStep(d,tx,tz,speed,dt){   // walk along the floor, sliding along
 function updateCrawler(d,dt){
   const eye=camera.position, p=d.g.position, dist=p.distanceTo(P.pos);
   d.mixer.update(dt*(d.alert?2.2:1.2));
-  d.stepT=(d.stepT||0)-dt*(d.alert?2.2:1.2); if(d.stepT<=0){ d.stepT=.16+Math.random()*.06; const v=1-dist/20; if(v>0 && camera.position.y<-1) playSndAt('crawl_step',.45*v,.85+Math.random()*.35); }   // skittering legs, heard within 20 m d.g.rotation.y += Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*8);
+  d.stepT=(d.stepT||0)-dt*(d.alert?2.2:1.2); if(d.stepT<=0){ d.stepT=.16+Math.random()*.06; const v=1-dist/15; if(v>0 && camera.position.y<-1) playSndAt('crawl_step',.45*v,.85+Math.random()*.35); }   // skittering legs, heard within 20 m d.g.rotation.y += Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*8);
   const head=p.clone().setY(p.y+.6);
   if(!d.alert){
     if(crawlerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed*.6,dt)) d.wp=1-d.wp;
@@ -2874,7 +2958,7 @@ const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
   const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3','GH0','GH1',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
-    inv:{slots:inv.slots,act:inv.act,holsters:inv.holsters,bigPack:inv.bigPack},bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
+    inv:{slots:inv.slots,act:inv.act,holsters:inv.holsters,bigPack:inv.bigPack},rangeBest:RT.best,bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
   for(const c of containers){ const k='c'+keyOf(c.hb.position); S.grids[k]=c.grid.items; S.opened[k]=!!c.opened; }
   for(const i of interacts) if(i.kind==='bench') S.grids['b'+keyOf(i.hb.position)]=i.grid.items;
@@ -2894,6 +2978,7 @@ function loadGame(n){
   const ok=i=>i&&ITEMS[i.type];
   if(S.xp) Object.assign(XP,S.xp); for(const k of S.perks||[]) PERK.add(k); fixPerks(); lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
   Object.assign(P,{onLadder:null,hp:S.P.hp,stam:S.P.stam,food:S.P.food,yaw:S.P.yaw,pitch:S.P.pitch}); P.pos.fromArray(S.P.pos); starveT=S.starveT||0; kills=S.kills||0; uid=Math.max(uid,S.uid||0);
+  RT.best=S.rangeBest??null; RT.last=null; RT.running=false; RT.armed=true; if(RNG.in) leaveRange();
   inv.bigPack=!!S.inv.bigPack; bag.cols=S.bag.cols; bag.rows=S.bag.rows; bag.items.length=0; bag.items.push(...S.bag.items.filter(ok));
   if(S.inv.slots){ inv.holsters=S.inv.holsters||0; inv.slots=[0,1,2,3].map(i=>ok(S.inv.slots[i])?S.inv.slots[i]:null); inv.act=S.inv.act||0; }
   else { inv.holsters=S.inv.hasBelt?1:0; inv.slots=[null,null,null,null];   // older saves: hip pistol + gun + belt become plain slots
@@ -2991,7 +3076,7 @@ function step(dt){
     for(const v of VENDORS) if(Math.abs(P.pos.x-v.x)+Math.abs(P.pos.z-v.z)<40) v.mixer.update(dt);
     updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
     spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 120+Math.random()*60 : 10; }
-    if(state==='play') updateLook();
+    if(state==='play' && (++lookTick%2===0)) updateLook();   // every other frame is plenty
     hudT-=dt; if(hudT<=0){ hudT=.1; updateHUD(); if(state==='inv' && !drag && side.mode==='ground' && tab==='ctx'){ const k=nearbyGround().map(w=>worldItems.indexOf(w)).join(','); if(k!==lastGroundKey){ lastGroundKey=k; renderInv(); } } }
   } else if(state==='title'||state==='loading'){
     const t=performance.now()*.00008; camera.position.set(Math.sin(t)*14,4,Math.cos(t)*9); camera.lookAt(0,1.5,0);
