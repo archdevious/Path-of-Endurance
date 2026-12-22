@@ -109,8 +109,6 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
-  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85">Graphics: <select id="gfx"><option value="high">High</option><option value="med">Medium</option><option value="low">Low (no shadows)</option></select></label>
-  <label style="display:block;margin:8px 0;font-size:13px;opacity:.85;cursor:pointer"><input type="checkbox" id="rifleStart"> Start with every gun (for testing): mouse wheel switches guns</label>
   <div class="slots" id="slotsT"></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
   <div class="credits">Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Shop hum: qubodup (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
@@ -127,7 +125,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v26</div>
+<div id="ver">v27</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -142,10 +140,7 @@ const $=id=>document.getElementById(id);
 
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-function applyGfx(q){ try{ localStorage.setItem('pe_gfx',q); }catch(e){}   // High: as before; Medium: 1 pixel per screen pixel; Low: 3/4 resolution, no shadows
-  renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,1.25):q==='med'?1:.75); renderer.setSize(innerWidth,innerHeight,false);
-  if(typeof sun!=='undefined'){ sun.castShadow=q!=='low'; renderer.shadowMap.needsUpdate=true; } }
+renderer.setPixelRatio(1);   // one game pixel per screen pixel
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -212,7 +207,6 @@ const HEMI=new THREE.HemisphereLight(0xa9bcd6, 0x3a3226, 1.35); scene.add(HEMI);
 const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
-{ let q='high'; try{ q=localStorage.getItem('pe_gfx')||'high'; }catch(e){} const sel=document.getElementById('gfx'); if(sel){ sel.value=q; sel.onchange=()=>applyGfx(sel.value); } setTimeout(()=>applyGfx(q),0); }
 renderer.localClippingEnabled=true;
 renderer.shadowMap.autoUpdate=false; // the map is static: shadows are drawn once (and again while a door moves)
 Object.assign(sun.shadow.camera,{left:-48,right:48,top:50,bottom:-50,near:1,far:140});
@@ -685,7 +679,7 @@ function updateRange(dt){
   if(RT.running){ if(!on) RT.running=false; else RT.t+=dt; }
   RT.scrT-=dt; if(RT.scrT<=0){ RT.scrT=.1; drawScreen(false); }
 }
-const CLAY_HITS={sniper:1,rifle:2,carbine:4,pistol:6};   // range only: shots to break an orange clay disk
+const CLAY_HITS={sniper:1,rifle:2,carbine:3,pistol:4};   // range only: shots to break an orange clay disk
 function hitTarget(t,gun){ if(t.down) return; t.hp-=t.clay?1/(CLAY_HITS[gun]||4):1; t.jolt=1; if(t.hp>.001) return; t.down=true;
   if(t.clay){ t.board.visible=false; spawnSparks(t.board.getWorldPosition(new THREE.Vector3()),14,0xe8701c,1.2,.5,.3); }
   if(rangeOn() && RT.armed && !RT.running){ RT.running=true; RT.armed=false; RT.t=0; }
@@ -3050,7 +3044,6 @@ function resetGame(){
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.holsters=0; inv.bigPack=false;
   inv.slots=[newItem('pistol',{mag:15}),null,null,null]; inv.act=0; autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
-  if($('rifleStart')&&$('rifleStart').checked){ inv.bigPack=true; inv.holsters=3; bag.cols=8; bag.rows=packRows(); inv.slots=[newItem('rifle',{mag:30}),newItem('carbine',{mag:30}),newItem('sniper',{mag:5}),inv.slots[0]]; inv.act=0; for(let i=0;i<15;i++) autoPlace(newItem('ammo762')); for(let i=0;i<3;i++) autoPlace(newItem('ammo9')); }   // test start: every gun in a slot
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
   makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground(); spawnTowerTurrets(); spawnGunsmithHunters();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
