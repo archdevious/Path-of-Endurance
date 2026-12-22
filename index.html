@@ -123,11 +123,11 @@
     <div id="info"></div>
     <div class="tip">Drag to move · R rotates while dragging · Shift+click to quick move · Right-click for actions</div>
   </div>
-  <div class="box" id="sideBox"><div id="tabs"><button id="tabCtx">Ground</button><button id="tabRec">Recipes</button></div>
+  <div class="box" id="sideBox"><div id="tabs"><button id="tabCtx">Ground</button><button id="tabRec">Recipes</button><button id="tabPerk">Perks</button></div>
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v25</div>
+<div id="ver">v26</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -213,6 +213,7 @@ const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
 sun.position.set(12,70,0); sun.target.position.set(9,0,-3); scene.add(sun.target); // nearly overhead: shadows sit under things
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 { let q='high'; try{ q=localStorage.getItem('pe_gfx')||'high'; }catch(e){} const sel=document.getElementById('gfx'); if(sel){ sel.value=q; sel.onchange=()=>applyGfx(sel.value); } setTimeout(()=>applyGfx(q),0); }
+renderer.localClippingEnabled=true;
 renderer.shadowMap.autoUpdate=false; // the map is static: shadows are drawn once (and again while a door moves)
 Object.assign(sun.shadow.camera,{left:-48,right:48,top:50,bottom:-50,near:1,far:140});
 scene.add(sun);
@@ -356,7 +357,10 @@ const HINGES=[], LADDERS=[], AREAS=[], BENCHES=[];
 function flat(tex,x0,x1,z0,z1,y,rep=4){ const w=x1-x0, d=z1-z0; const g=new THREE.PlaneGeometry(w,d); const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w/rep,uv.getY(i)*d/rep);
   const m=new THREE.Mesh(g,wallMat(tex)); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y,(z0+z1)/2); m.receiveShadow=true; scene.add(m); return m; }
 // raised sidewalk (a 12 cm curb you step up onto)
-function walk(x0,x1,z0,z1){ const w=x1-x0, d=z1-z0, h=.12; const g=boxUV(w,h,d,2); const m=new THREE.Mesh(g,wallMat('concrete_pavement')); m.position.set((x0+x1)/2,h/2,(z0+z1)/2); m.receiveShadow=true; scene.add(m); SOLIDS.push(m);
+const DRIVES=[[26.5,30.5,44,58],[-6,-1,66,80],[22,27,66,80]];   // driveways: sidewalks stop at their edges, the asphalt runs through
+function walk(x0,x1,z0,z1){
+  for(const [a,b,c,e] of DRIVES) if(a<x1&&b>x0&&c<z1&&e>z0 && (x1-x0)>(z1-z0) && a>x0+.01 && b<x1-.01){ walk(x0,a,z0,z1); walk(b,x1,z0,z1); return; }
+  const w=x1-x0, d=z1-z0, h=.12; const g=boxUV(w,h,d,2); const m=new THREE.Mesh(g,wallMat('concrete_pavement')); m.position.set((x0+x1)/2,h/2,(z0+z1)/2); m.receiveShadow=true; scene.add(m); SOLIDS.push(m);
   const b=new THREE.Box3(new THREE.Vector3(x0,0,z0),new THREE.Vector3(x1,h,z1)); b.hole=true; colliders.push(b); }
 // the park path: one winding loop around the hill that follows the ground, with branches out to the sidewalks
 const PATH_LOOP=[], PATH_ALL=[];
@@ -414,9 +418,9 @@ function buildGround(){
 function buildMapWall(){
   const G=MAPB, H=4, t=.5, cw=wallMat('concrete_wall_004');
   const side=(axis,fixed,a0,a1)=>{ for(let a=a0;a<a1-.01;a+=10){ const b=Math.min(a1,a+10), mid=(a+b)/2, len=b-a, mat=(Math.round(a/10)%3===1)?brickMat:cw;
-      if(axis==='x') solidBox(len,H,t,mid,H/2,fixed,mat,3,false); else solidBox(t,H,len,fixed,H/2,mid,mat,3,false);
+      if(axis==='x') solidBox(len,H+.4,t,mid,(H-.4)/2,fixed,mat,3,false); else solidBox(t,H+.4,len,fixed,(H-.4)/2,mid,mat,3,false);   // footed 40 cm into the ground: no slit of sky under the wall
       // brick pillars between panels
-      if(axis==='x') solidBox(.8,H+.3,t+.2,a,(H+.3)/2,fixed,brickMat,1.5,false); else solidBox(t+.2,H+.3,.8,fixed,(H+.3)/2,a,brickMat,1.5,false); } };
+      if(axis==='x') solidBox(.8,H+.7,t+.2,a,(H-.1)/2,fixed,brickMat,1.5,false); else solidBox(t+.2,H+.7,.8,fixed,(H-.1)/2,a,brickMat,1.5,false); } };
   side('x',G.z0-t/2,G.x0,DSTRIP.x0); side('x',G.z1+t/2,G.x0,G.x1); side('z',G.x0-t/2,G.z0,16); side('z',G.x0-t/2,22,G.z1);   // the alley opens onto the drainage strip
   side('z',G.x1+t/2,DSTRIP.z0,-34); side('z',G.x1+t/2,-28,12); side('z',G.x1+t/2,28,G.z1);   // gaps: to the gunsmith, to the crater
   const F=CFIELD; side('x',F.z0-t/2,GLOT.x1,F.x1); side('z',F.x1+t/2,F.z0,F.z1);   // the gunsmith's lot and the forest open onto the crater field
@@ -464,18 +468,20 @@ function buildTunnels(){
     const m=new THREE.Mesh(g,fm); m.rotation.x=-Math.PI/2; m.position.set((x0+x1)/2,y,(z0+z1)/2); m.receiveShadow=true; scene.add(m); SOLIDS.push(m); };
   const ceil=(x0,x1,z0,z1,y)=>solidBox(x1-x0,.3,z1-z0,(x0+x1)/2,y+.15,(z0+z1)/2,cm,3,false,false);
   const room=(r,openX0,openX1,openZ0)=>{ flr(r.x0,r.x1,r.z0,r.z1,r.f); ceil(r.x0-t,r.x1+t,r.z0-t,r.z1+t,r.f+r.h);
-    const H=r.f+r.h, door=[18.5,21.5,TY+3.2];
-    tw('z',r.x0-t/2,r.z0-t,r.z1+t,r.f,H,openX0?[door]:[],wm); tw('z',r.x1+t/2,r.z0-t,r.z1+t,r.f,H,openX1?[door]:[],wm);
+    const H=r.f+r.h, door=h=>[18.5,21.5,TY+(typeof h==='number'?h:3.2)];   // the opening is as tall as the passage that meets it
+    tw('z',r.x0-t/2,r.z0-t,r.z1+t,r.f,H,openX0?[door(openX0)]:[],wm); tw('z',r.x1+t/2,r.z0-t,r.z1+t,r.f,H,openX1?[door(openX1)]:[],wm);
     tw('x',r.z0-t/2,r.x0,r.x1,r.f,H,openZ0||[],wm); tw('x',r.z1+t/2,r.x0,r.x1,r.f,H,[],wm);
     for(const [x,z] of [[r.x0+3,r.z0+3],[r.x1-3,r.z0+3],[r.x0+3,r.z1-3],[r.x1-3,r.z1-3]]) solidBox(.6,r.h,.6,x,r.f+r.h/2,z,pm,2,false);   // pillars
   };
   const cor=(c,y0,h,sideHoles={})=>{ flr(c.x0,c.x1,c.z0,c.z1,y0); ceil(c.x0,c.x1,c.z0-t,c.z1+t,y0+h);
     tw('x',c.z0-t/2,c.x0,c.x1,y0,y0+h,sideHoles.z0||[],pm); tw('x',c.z1+t/2,c.x0,c.x1,y0,y0+h,sideHoles.z1||[],pm); };
-  room(TUN.R1,true,true); room(TUN.R2,true,true); room(TUN.R3,true,true,[[30,34,TY+2.6]]);
+  room(TUN.R1,true,true); room(TUN.R2,true,true); room(TUN.R3,TUN.C5.h,true,[[30,34,TY+2.6]]);
   cor(TUN.C1,TY,3.2); cor(TUN.C2,TY,3.2); cor(TUN.C3,TY,3.2);
   // the north passage, with a side opening into the nook; it ends in a ladder up into the basement
   { const c=TUN.C5; flr(c.x0,c.x1,c.z0,c.z1,TY); for(const [cx,cz,w,d] of rectPieces(c.x0,c.x1,c.z0-t,c.z1+t,[[HATCH1.x0,HATCH1.z0,HATCH1.x1,HATCH1.z1]])) ceil(cx-w/2,cx+w/2,cz-d/2,cz+d/2,TY+c.h-.04);   // open over the ladder; just under the basement floor so they don't flicker
     tw('x',c.z0-t/2,c.x0,c.x1,TY,TY+c.h,[],pm); tw('x',c.z1+t/2,c.x0,c.x1,TY,TY+c.h,[[-19.2,-18,TY+2.1]],pm); seg('z',c.x0-t/2,c.z0-t,c.z1+t,TY,TY+c.h,wm);
+    { const H=HATCH1, y0=TY+c.h-.04, y1=-2.98; solidBox(H.x1-H.x0+.6,y1-y0,.3,(H.x0+H.x1)/2,(y0+y1)/2,H.z0-.15,pm,1,false); solidBox(H.x1-H.x0+.6,y1-y0,.3,(H.x0+H.x1)/2,(y0+y1)/2,H.z1+.15,pm,1,false);
+      solidBox(.3,y1-y0,H.z1-H.z0,H.x0-.15,(y0+y1)/2,(H.z0+H.z1)/2,pm,1,false); solidBox(.3,y1-y0,H.z1-H.z0,H.x1+.15,(y0+y1)/2,(H.z0+H.z1)/2,pm,1,false); }   // close the hatch shaft between the passage ceiling and the basement floor
     const N=NOOK; flr(N.x0,N.x1,N.z0,N.z1,TY); ceil(N.x0-t,N.x1+t,N.z0,N.z1+t,TY+N.h);
     seg('z',N.x0-t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('z',N.x1+t/2,N.z0,N.z1+t,TY,TY+N.h,wm); seg('x',N.z1+t/2,N.x0,N.x1,TY,TY+N.h,wm); }
   // the east branch: level under the warehouse, then a ramp up to the ditch outlet
@@ -564,7 +570,7 @@ function buildShops(){
     wall('z',r.x0,r.z0,r.z1,r.h,[win(86,88)]); wall('z',r.x1,r.z0,r.z1,r.h,[win(86,88)]);
     EXT_MAT=null; ceiling(r); flat('old_wood_floor',r.x0,r.x1,r.z0,r.z1,.012,2.5);
     glassPane(76.75,r.z0,2.5,0); glassPane(87.25,r.z0,2.5,0); glassPane(r.x0,87,2,Math.PI/2); glassPane(r.x1,87,2,Math.PI/2);
-    walk(81.1,82.9,70,r.z0); }
+    flat('concrete_pavement',81.1,82.9,70,r.z0,.006,2); }   // flush path to the sidewalk
   // gunsmith: shop in front, the range behind a wall with a doorway, a waist-high counter at the firing line
   { const g=ROOMS.GS, R=ROOMS.GR; EXT_MAT=wallMat('rusty_corrugated_iron');
     wall('z',g.x0,R.z0,g.z1,g.h,[win(-36,-34.2),door(-32,-30.6),win(-29,-27.2),win(-50,-48)]);
@@ -576,7 +582,7 @@ function buildShops(){
     glassPane(130.25,g.z1,2.5,0); glassPane(143.75,g.z1,2.5,0);
     solidBox(23.4,1.1,.3,137,.55,-41,wallMat('distressed_painted_planks'),2,true);   // the firing line counter
     flat('stony_dirt_path',125.2,148.8,-57.8,-41.2,.02,3);   // lanes
-    walk(118,125,-32,-30.6); }
+    flat('concrete_pavement',109.5,125,-32,-30.6,.006,2); }   // flush path from the sidewalk through the gap in the wall
 }
 function makeVendor(x,z,rotY,tint,kind,label){
   const src=MODELS.vendor_robot, m=SkeletonUtils.clone(src.scene); const b=new THREE.Box3().setFromObject(src.scene), h=b.max.y-b.min.y, sc=1.55/h;
@@ -624,8 +630,9 @@ function buildRange(){
     if(hang){ const ch=new THREE.Mesh(new THREE.BoxGeometry(.03,3.3-y-.35,.03),steel); ch.position.y=(3.3+y+.35)/2; g.add(ch); }
     else { const pole=new THREE.Mesh(new THREE.BoxGeometry(.08,y-.35,.08),post); pole.position.y=(y-.35)/2; g.add(pole); }
     const hinge=new THREE.Group(); hinge.position.y=hang?y+.35:y-.35; g.add(hinge);
-    const board=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.04),opt.orange?O1:W1); board.position.y=hang?-.35:.35; hinge.add(board); scene.add(g);
-    RTARGETS.push({g,hinge,board,down:false,ang:0,hp:opt.orange?3:1,maxHp:opt.orange?3:1,jolt:0,rail:opt.rail||null,ph:opt.ph||0,hang}); };
+    const board=opt.orange?new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.035,24),new THREE.MeshStandardMaterial({color:0xe8701c,roughness:.8})):new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.04),W1);
+    if(opt.orange) board.rotation.x=Math.PI/2; board.position.y=hang?(opt.orange?-.2:-.35):(opt.orange?.2:.35); hinge.add(board); scene.add(g);
+    RTARGETS.push({g,hinge,board,down:false,ang:0,hp:1,maxHp:1,clay:!!opt.orange,jolt:0,rail:opt.rail||null,ph:opt.ph||0,hang}); };
   const xs=[129,134.3,139.7,145];
   xs.forEach((x,i)=>mk(x,1.4,-44.5,{orange:i===1}));   // close
   xs.forEach((x,i)=>mk(x,1.4,-50.5,{orange:i===2}));   // medium
@@ -639,15 +646,8 @@ function buildRange(){
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:tex})); scr.position.set(137,2.75,-40.81); scene.add(scr);
   const frame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.72,.06),new THREE.MeshStandardMaterial({color:0x1a1a1a})); frame.position.set(137,2.75,-40.86); scene.add(frame);
   rangeScreen={c:sc,x:sc.getContext('2d'),tex,last:''};
-  // the rack: one range gun lying on each shelf; picking one up empties its shelf until you leave
-  const rk=prop('worn_metal_rack',null,125.6,0,-39.1,Math.PI/2,{}); const rb=new THREE.Box3().setFromObject(rk), rh=rb.max.y-rb.min.y;
-  ['pistol','rifle','carbine','sniper'].forEach((t,i)=>{ const m=itemModel(t); fitTo(m,t==='pistol'?.3:t==='carbine'?.62:.8); const g=new THREE.Group(); g.add(m);
-    { let bestR=null,bs=1e9; const H=Math.PI/2; for(const r of [[0,0,0],[H,0,0],[0,0,H],[H,H,0],[0,H,H],[H,0,H],[0,H,0]]){ g.rotation.set(...r); g.updateMatrixWorld(true); const z=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); const sc=z.y*10-z.z; if(sc<bs){ bs=sc; bestR=r; } } g.rotation.set(...bestR); }   // lying flat, along the shelf
-    const y=rb.min.y+rh*[.17,.45,.69,.955][i]; g.position.set((rb.min.x+rb.max.x)/2,y,(rb.min.z+rb.max.z)/2); scene.add(g); g.updateMatrixWorld(true); const gb=new THREE.Box3().setFromObject(g);
-    let top=y; { rk.updateMatrixWorld(true); const rc=new THREE.Raycaster(new THREE.Vector3((rb.min.x+rb.max.x)/2,y+.22,(rb.min.z+rb.max.z)/2),new THREE.Vector3(0,-1,0),0,.5); const h=rc.intersectObject(rk,true); if(h.length) top=h[0].point.y; }   // sit on the actual shelf board
-    g.position.y+=top-gb.min.y+.005;
-    const it=addInteract(new THREE.Vector3((rb.min.x+rb.max.x)/2,y+.15,(rb.min.z+rb.max.z)/2),{kind:'rack',gun:t,label:`Range ${ITEMS[t].name.toLowerCase()}`,disp:g},.8,.4);
-    rackGuns.push({t,g}); });
+  // two short double-shelf racks, one gun per shelf: picking one up empties its shelf until you leave
+  makeGunRack(125.6,-39.1,Math.PI/2,['pistol','carbine']); makeGunRack(129.6,-37.45,Math.PI,['rifle','sniper']);
   // reset button and the power box beside it
   const btn=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.18),new THREE.MeshStandardMaterial({color:0xd03020,emissive:0x601008})); btn.position.set(148.68,1.25,-39); scene.add(btn);
   addInteract(new THREE.Vector3(148.5,1.25,-39),{kind:'rangebtn',label:'Reset targets'},.5,.5);
@@ -660,6 +660,18 @@ function drawScreen(force){ if(!rangeScreen) return; const on=rangeOn(); const t
   if(!force && txt===rangeScreen.last) return; rangeScreen.last=txt; const x=rangeScreen.x; x.fillStyle='#050805'; x.fillRect(0,0,512,128);
   if(on){ const [a,b]=txt.split('|'); x.fillStyle='#ff4a3a'; x.font='bold 56px monospace'; x.textAlign='center'; x.fillText(a,256,62); x.fillStyle='#ffb3a8'; x.font='bold 30px monospace'; x.fillText(b,256,108); }
   rangeScreen.tex.needsUpdate=true; }
+function makeGunRack(x,z,rot,guns){
+  const rk=prop('worn_metal_rack',null,x,0,z,rot,{},false); rk.scale.y*=1.4; rk.updateMatrixWorld(true);   // taller, then cut above the second shelf
+  const cut=new THREE.Plane(new THREE.Vector3(0,-1,0),1.3); rk.traverse(o=>{ if(o.isMesh){ o.material=o.material.clone(); o.material.clippingPlanes=[cut]; o.material.side=THREE.DoubleSide; } });
+  const rb=new THREE.Box3().setFromObject(rk); rb.max.y=1.3; const c=new THREE.Box3(rb.min.clone(),rb.max.clone()); colliders.push(c);
+  const cx=(rb.min.x+rb.max.x)/2, cz=(rb.min.z+rb.max.z)/2;
+  guns.forEach((t,i)=>{ const m=itemModel(t); fitTo(m,t==='pistol'?.3:t==='carbine'?.62:.8); const g=new THREE.Group(); g.add(m);
+    { let bestR=null,bs=1e9; const H=Math.PI/2; for(const r of [[0,0,0],[H,0,0],[0,0,H],[H,H,0],[0,H,H],[H,0,H],[0,H,0]]){ g.rotation.set(...r); g.updateMatrixWorld(true); const s2=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); const sc=s2.y*10-(Math.abs(Math.sin(rot))>.5?s2.z:s2.x); if(sc<bs){ bs=sc; bestR=r; } } g.rotation.set(...bestR); }   // flat, along the shelf
+    const guess=[.62,1.42][i]; g.position.set(cx,guess,cz); scene.add(g); g.updateMatrixWorld(true); const gb=new THREE.Box3().setFromObject(g);
+    let top=guess-.2; { const rc=new THREE.Raycaster(new THREE.Vector3(cx,guess,cz),new THREE.Vector3(0,-1,0),0,.6); const h=rc.intersectObject(rk,true); if(h.length) top=h[0].point.y; }
+    g.position.y+=top-gb.min.y+.005;
+    addInteract(new THREE.Vector3(cx,top+.12,cz),{kind:'rack',gun:t,label:`Range ${ITEMS[t].name.toLowerCase()}`,disp:g},.8,.35); rackGuns.push({t,g}); });
+}
 function inRangeZone(){ return P.pos.x>RANGE.x0&&P.pos.x<RANGE.x1&&P.pos.z>RANGE.z0&&P.pos.z<RANGE.z1&&P.pos.y<2; }
 function leaveRange(){ RNG.in=false; inv.range=[]; inv.ract=0; for(const r of rackGuns) r.g.visible=true; onWeaponChange(); }
 function updateRange(dt){
@@ -669,14 +681,16 @@ function updateRange(dt){
   if(!inR && RNG.in){ const had=inv.range.length; leaveRange(); if(had) note('Range guns stay on the range'); }
   const on=rangeOn();
   RTARGETS.forEach(t=>{ if(t.rail&&on){ t.ph+=dt*t.rail.speed; t.g.position.x=(t.rail.a+t.rail.b)/2+Math.sin(t.ph)*(t.rail.b-t.rail.a)/2; }
-    const want=t.down?(t.hang?Math.PI/2:-Math.PI/2):0; t.ang+=Math.sign(want-t.ang)*Math.min(Math.abs(want-t.ang),dt*6); t.jolt=Math.max(0,t.jolt-dt*5); t.hinge.rotation.x=t.ang+(t.hang?-1:1)*t.jolt*.35; });
+    const want=t.down&&!t.clay?(t.hang?Math.PI/2:-Math.PI/2):0; t.ang+=Math.sign(want-t.ang)*Math.min(Math.abs(want-t.ang),dt*6); t.jolt=Math.max(0,t.jolt-dt*5); t.hinge.rotation.x=t.ang+(t.hang?-1:1)*t.jolt*.35; });
   if(RT.running){ if(!on) RT.running=false; else RT.t+=dt; }
   RT.scrT-=dt; if(RT.scrT<=0){ RT.scrT=.1; drawScreen(false); }
 }
-function hitTarget(t){ if(t.down) return; t.hp--; t.jolt=1; if(t.hp>0) return; t.down=true;
+const CLAY_HITS={sniper:1,rifle:2,carbine:4,pistol:6};   // range only: shots to break an orange clay disk
+function hitTarget(t,gun){ if(t.down) return; t.hp-=t.clay?1/(CLAY_HITS[gun]||4):1; t.jolt=1; if(t.hp>.001) return; t.down=true;
+  if(t.clay){ t.board.visible=false; spawnSparks(t.board.getWorldPosition(new THREE.Vector3()),14,0xe8701c,1.2,.5,.3); }
   if(rangeOn() && RT.armed && !RT.running){ RT.running=true; RT.armed=false; RT.t=0; }
   if(RT.running && RTARGETS.every(x=>x.down)){ RT.running=false; RT.last=RT.t; if(RT.best==null||RT.t<RT.best) RT.best=RT.t; drawScreen(true); } }
-function resetTargets(){ if(!rangeOn()){ sfx.locked(); note('No power'); return; } for(const t of RTARGETS){ t.down=false; t.hp=t.maxHp; } RT.running=false; RT.armed=true; RT.t=0; sfx.click(); drawScreen(true); }
+function resetTargets(){ if(!rangeOn()){ sfx.locked(); note('No power'); return; } for(const t of RTARGETS){ t.down=false; t.hp=t.maxHp; t.board.visible=true; t.ang=0; } RT.running=false; RT.armed=true; RT.t=0; sfx.click(); drawScreen(true); }
 // trading
 function openTrade(kind,v){
   state='trade'; mouseDown=false; ads=false; for(const k in keys) keys[k]=false; try{ document.exitPointerLock(); }catch(e){}
@@ -865,7 +879,7 @@ function buildUnderProps(){
     I(W('old_bed_frame','HN','x1',20.5)); I(W('wooden_bookshelf_worn','HN','z0',-44)); CW('cabinet','HN','z1',-49.5,['chili','sardines','flashlight','ammo762']);
     I(W('WoodenTable_01','HN','x0',21)); I(prop('WoodenChair_01',null,-50.2,0,19,Math.PI/2,{scale:.55})); I(W('trashbag','HN','z0',-41,{},false));
     // basement: storage, a work light, old boxes
-    CW('shelf','BS','z1',-47.6,['battery','scrap','screwdriver','ammo762']); I(W('cardboard_box_01','BS','x1',16,{scale:2.2})); I(W('Barrel_01','BS','z0',-43.2)); I(W('Lantern_01','BS','x1',20.5,{},false)); }
+    CW('shelf','BS','z1',-47.6,['battery','scrap','screwdriver','ammo762']); I(W('cardboard_box_01','BS','x1',16,{scale:2.2})); I(W('Barrel_01','BS','z0',-43.2)); I(W('Lantern_01','BS','x1',20.5,{scale:2.6},false)); }
   const n0=scene.children.length;
   // tunnels: a few supply boxes, work lights and junk
   CW('crate','R1','z1',104,['ammo762','medkit']); W('Barrel_01','R1','z0',100); W('hand_truck','R1','x1',14.5); W('WetFloorSign_01','R1','z0',108,{},false);
@@ -905,7 +919,7 @@ function buildNeighborhoodProps(){
     const desk=W('metal_office_desk','HAG','z1',-3.5); DEC.benchHA=desk;
     I(ON(desk,'retro_multimeter',.25,.4)); I(ON(desk,'bench_vice_01',.9,.5)); I(ON(desk,'desk_lamp_arm_01',.05,.7));
     { const db=new THREE.Box3().setFromObject(desk), c=db.getCenter(new THREE.Vector3()); const bi=addInteract(new THREE.Vector3(c.x,db.max.y,c.z),{kind:'bench'},1.4,2.2); }
-    CW('shelf','HAG','z1',-1.1,['scrap','bandage']);   // storage next to the workbench
+    CW('shelf','HAG','z1',-1.1,['scrap','bandage']); CW('shelf','HAG','z1',-5.9,[]);   // storage next to the workbench
     I(W('tool_cart','HAG','x1',91)); I(W('old_tyre','HAG','x1',81.5)); I(W('steel_frame_shelves_02','HAG','x0',90)); }
   // house B: a couple of drones live here
   { const B=area(31.5,87,45), I=o=>into(B,o);
@@ -963,7 +977,7 @@ function buildRoofAccess(){
   lad(22.85,4.6,7.3,5,-Math.PI/2);
   LADDERS.push({x0:22.66,x1:23.6,z0:4.55,z1:5.45,y0:4.5,y1:7.3});
   // on the warehouse roof: an AC unit and a suitcase with supplies
-  prop('exterior_aircon_unit',null,16,7.05,9,-Math.PI/2);
+  acUnit(16,7.05,9,-Math.PI/2);
   addContainer('bag',17.2,7.05,5.2,.4,['ammo762','bandage','battery']);
   // the warehouse roof: gravel with darker patches, more units, a duct run, framed vents, a few low ledges, some junk
   const RY=7.05, gm=wallMat('gravel_floor'); gm.color.setRGB(.38,.39,.41);
@@ -971,7 +985,7 @@ function buildRoofAccess(){
     const m=new THREE.Mesh(g,gm); m.rotation.x=-Math.PI/2; m.position.set(0,RY+.005,0); m.receiveShadow=true; scene.add(m); }
   const patch=new THREE.MeshStandardMaterial({color:0x2b2d30,roughness:1});
   for(const [x,z,w,d] of [[-14,6,6,4],[3,-9,5,7],[15,-4,4,3],[-5,11,7,2.5]]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),patch); m.rotation.x=-Math.PI/2; m.position.set(x,RY+.01,z); m.receiveShadow=true; scene.add(m); }
-  for(const [x,z,r] of [[-15,-10,0],[-3,10.5,Math.PI],[7,-8,Math.PI/2]]) prop('exterior_aircon_unit',null,x,RY,z,r);
+  for(const [x,z,r] of [[-15,-10,0],[-3,10.5,Math.PI],[7,-8,Math.PI/2]]) acUnit(x,RY,z,r);
   for(let i=0;i<6;i++) prop('modular_airduct_circular_01',['modular_airduct_circular_triple'],-18+i*1.4,RY,1.5,Math.PI/2);
   prop('modular_airduct_circular_01',['modular_airduct_circular_fan'],-19.4,RY,1.5,Math.PI/2);
   const fm=new THREE.MeshStandardMaterial({color:0x4a4f55,metalness:.6,roughness:.5});
@@ -1127,6 +1141,7 @@ function rack(x,z,len,clear=[]){
 }
 let _sb=null, _sbN=-1;
 function shotBoxes(){ if(_sbN!==colliders.length){ _sb=colliders.filter(c=>!c.rack); _sbN=colliders.length; } return _sb; }
+function acUnit(x,y,z,r){ const along=Math.abs(Math.sin(r))>.5; solidBox(along?.95:2.1,.1,along?2.1:.95,x,y+.05,z,wallMat('concrete_pavement'),1,true); const o=prop('exterior_aircon_unit',null,x,y-.27,z,r,{},false); const b=new THREE.Box3().setFromObject(o); b.min.y=y; colliders.push(b); return o; }
 function prop(file, names, x,y,z, rotY=0, opts={}, collide=true){
   const o=part(file,names,opts); o.userData.file=file; o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
   if(collide){ const b=new THREE.Box3().setFromObject(o); b.hole=false; colliders.push(b); }
@@ -1322,7 +1337,7 @@ function updateDoors(dt){
 // containers: toolboxes, military crates, shelves (hold loot and your items)
 const containers=[];
 let CHEST_CLOSE=1.6;
-const CONT_TYPES={ power:{cols:2,rows:1,name:'Power box'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:8,rows:4,name:'Storage rack'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
+const CONT_TYPES={ power:{cols:2,rows:1,name:'Power box'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:10,rows:4,name:'Storage rack'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
 const PROP_BENCH=0x7d9472; // prop workbenches are green, the real one stays gray
 function addContainer(type,x,y,z,rot,loot,top){
   let o, lid=null, lidOpen=null;
@@ -1467,7 +1482,8 @@ function movePlayer(dt, canInput){
   const moving = wish.lengthSq()>0;
   const wantSprint = canInput && (keys.ShiftLeft||keys.ShiftRight) && keys.KeyW && !P.crouch && !ads && moving;
   P.sprinting = wantSprint && !P.exhausted && P.stam>0;
-  const speed = P.crouch ? CROUCH : P.sprinting ? SPRINT : WALK;
+  const free = !cur() || (G.holster && G.hol>.9);   // gun holstered or hands empty
+  const speed = (P.crouch ? CROUCH : P.sprinting ? SPRINT : WALK)*(free&&!P.crouch?1.1:1);
   if(moving) wish.normalize().multiplyScalar(ads&&!P.crouch ? speed*.6 : speed);
   const accel = P.onGround ? 12 : 3;
   P.vel.x += (wish.x-P.vel.x)*Math.min(1,accel*dt);
@@ -1510,11 +1526,11 @@ let starveT=0;
 function packFill(){ let u=0; for(const it of bag.items) u+=it.w*it.h; return u/(bag.cols*bag.rows); }
 function updateVitals(dt){
   // sprint lasts 12 s with an empty pack, 6 s with a full one
-  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())/1.5*dt); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }   // sprinting lasts 50% longer
+  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())/1.5*dt*((!cur()||(G.holster&&G.hol>.9))?.9:1)); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }   // sprinting lasts 50% longer
   else if(P.stamDelay>0) P.stamDelay-=dt;
   else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(maxStam(),P.stam+(moving?16.7:25)*.75*maxStam()/100*dt); }   // recovers 25% slower
   if(P.exhausted && P.stam>=maxStam()) P.exhausted=false;
-  P.food=Math.max(0,P.food-(100/900)*(P.sprinting?3:1)*dt);
+  P.food=Math.max(0,P.food-(100/900)*(P.sprinting?3:1)*(PERK.has('eater')?.7:1)*dt);
   if(P.food<=0){ starveT+=dt; if(starveT>=1){ starveT=0; hurtPlayer(.5,true); } }
 }
 
@@ -1619,19 +1635,25 @@ const ITEMS = {
   pliers: {name:'Pliers', w:1,h:1, tool:true, desc:'Tool.'},
   scope:  {name:'Rifle scope', w:1,h:1, mod:'none', desc:'Zoom when aiming the rifle.'},
   flashlight:{name:'Flashlight', w:1,h:1, desc:'F: on/off (from the backpack). Runs on a drone battery, about 5 minutes each.'},
-  extmag: {name:'Extended mag', w:1,h:1, mod:'pistol', desc:'Pistol holds 25 rounds.'},
+  extmag: {name:'Extended mag', w:1,h:1, mod:['pistol','carbine','sniper'], desc:'Pistol 25 rounds, carbine 35, sniper 8.'},
+  foregrip:{name:'Foregrip', w:1,h:1, mod:['rifle'], desc:'Assault rifle: 30% less recoil.'},
 };
 const WEAPONS = {
-  pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:[15,25,.5], delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:2.2,walk:3.5,sprint:5,air:6}, adsMul:.3, sound:'shot'},
-  carbine:{ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:1.7,walk:2.8,sprint:5,air:6}, adsMul:.2, sound:'rifle'},
-  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:2.5,walk:3.5,sprint:5,air:6}, adsMul:.006, sound:'rifle'},
-  rifle: {ammo:'ammo762', mag:30, dmg:2, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:1.4,walk:2.6,sprint:5,air:6}, adsMul:.17, sound:'rifle'},
+  pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:null, delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:2.2,walk:3.5,sprint:5,air:6}, adsMul:.3, sound:'shot'},
+  carbine:{ammo:'ammo762', mag:25, dmg:2, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:1.5,walk:2.6,sprint:5,air:6}, adsMul:.4, sound:'rifle'},
+  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:3.5,walk:4.5,sprint:6,air:7}, adsMul:.004, sound:'rifle'},
+  rifle: {ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:2,walk:2.8,sprint:5,air:6}, adsMul:.15, sound:'rifle'},
 };
-const magSize=w=>w.type==='pistol'&&w.mod==='extmag'?25:WEAPONS[w.type].mag;
+function countAll(t){   // every one you have anywhere: attached, carried, stored, or lying on the ground
+  let n=0; const g=x=>{ if(x){ if(x.type===t) n++; if(x.mod===t) n++; } };
+  inv.slots.forEach(g); bag.items.forEach(g); for(const c of containers) c.grid.items.forEach(g); for(const i of interacts) if(i.grid) i.grid.items.forEach(g); for(const w of worldItems) g(w.item); return n; }
+const EXTMAG={pistol:25,carbine:35,sniper:8};
+const magSize=w=>w.mod==='extmag'&&EXTMAG[w.type]?EXTMAG[w.type]:WEAPONS[w.type].mag;
 const scoped=()=>cur()&&cur().type==='sniper'&&ads&&adsT>.85;   // only the sniper rifle has a scope
 function itemModel(type){
   switch(type){
     case 'pistol': return part('pistolStatic');
+    case 'foregrip': { const g=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.7}); const c=new THREE.Mesh(new THREE.CylinderGeometry(.018,.02,.11,12),m); g.add(c); const t=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.03),m); t.position.y=.06; g.add(t); return g; }   // a plain vertical grip
     case 'rifle': return normLong(part('akStatic'));
     case 'carbine': return normLong(part('carbineStatic'));
     case 'sniper': { const m=part('sniper_rifle',null); m.traverse(o=>{ if(o.isMesh && /ammo/i.test(o.material&&o.material.name)) o.visible=false; }); return normLong(m); }
@@ -1760,13 +1782,20 @@ function renderInv(){
   renderSide();
 }
 function setTab(t){ tab=t; renderSide(); }
-$('tabCtx').onclick=()=>setTab('ctx'); $('tabRec').onclick=()=>setTab('rec');
+$('tabCtx').onclick=()=>setTab('ctx'); $('tabRec').onclick=()=>setTab('rec'); $('tabPerk').onclick=()=>setTab('perk');
 function renderSide(){
   const sg=sideGrid();
   $('tabCtx').textContent = side.mode==='ground' ? 'Ground' : side.ref.kind==='bench' ? 'Workbench' : side.ref.label;
-  $('tabCtx').classList.toggle('on',tab==='ctx'); $('tabRec').classList.toggle('on',tab==='rec');
+  $('tabCtx').classList.toggle('on',tab==='ctx'); $('tabRec').classList.toggle('on',tab==='rec'); $('tabPerk').classList.toggle('on',tab==='perk');
   flowEl.style.display='none'; sgridEl.style.display='none'; recEl.innerHTML=''; $('sideTip').textContent='';
   if(tab==='rec'){ renderRecipes(false); return; }
+  if(tab==='perk'){   // view only: points are spent at a bed
+    const h=document.createElement('div'); h.className='tip'; h.textContent=`Level ${XP.lvl+1} · ${Math.floor(XP.xp)}/${xpNeed()} XP${XP.pts?` · ${XP.pts} point${XP.pts>1?'s':''} to spend at a bed`:''}`; recEl.appendChild(h);
+    for(const p of PATHS){ const c=document.createElement('div'); c.className='rec'; let html=`<b>${p.name}</b>`;
+      p.rows.forEach(row=>{ html+='<div class="need">'+row.map(k=>{ const own=PERK.has(k), open=!own&&perkOpen(k); return `<span style="color:${own?'#7fd17f':open?'#ffd27a':'rgba(255,255,255,.4)'}" title="${PERKS[k].desc}">${PERKS[k].name}</span>`; }).join(' | ')+'</div>'; });
+      c.innerHTML=html; recEl.appendChild(c); }
+    const k=document.createElement('div'); k.className='tip'; k.textContent='Green: yours. Yellow: can take next. Hover a perk for what it does.'; recEl.appendChild(k);
+    return; }
   if(sg){ sgridEl.style.display='block'; renderGrid(sgridEl,sg,'side');
     if(side.ref.kind==='bench') renderRecipes(true);
     if(side.ref.kind==='panel') $('sideTip').textContent = doors[side.ref.door].open ? 'Power restored' : 'Needs 2 batteries';
@@ -1788,22 +1817,24 @@ function giveOrDrop(o){ if(!autoPlace(o)) toWorld(o); }
 const RECIPES=[
   {name:'Holster', tool:'pliers', need:{leather:2,scrap:1}, desc:'One more gun slot.', done:()=>inv.holsters>=3, doneText:'Max holsters', make:()=>{ inv.holsters=Math.min(3,inv.holsters+1); }},
   {name:'Bigger backpack', tool:'screwdriver', need:{leather:4,scrap:2}, desc:'Backpack 8×5.', done:()=>inv.bigPack, make:()=>{ inv.bigPack=true; bag.cols=8; bag.rows=packRows(); }},
-  {name:'Extended mag', tool:'pliers', need:{scrap:2,leather:1}, desc:'Pistol holds 25 rounds.', make:()=>{ const s=newItem('extmag'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
+  {name:'Extended mag', tool:'pliers', need:{scrap:2,leather:1}, desc:'Pistol 25 rounds, carbine 35, sniper 8.', done:()=>countAll('extmag')>=3, doneText:'Max extended mags', make:()=>{ const s=newItem('extmag'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
+  {name:'Foregrip', tool:'screwdriver', need:{scrap:2,leather:1}, desc:'Assault rifle: 30% less recoil.', done:()=>countAll('foregrip')>=1, doneText:'Made', make:()=>{ const s=newItem('foregrip'); if(!autoPlaceIn(benchGrid,s)) giveOrDrop(s); }},
 ];
-let benchGrid=null;
+let benchGrid=null, benchRack=null;
+function nearestRack(p){ let best=null,bd=4.5; for(const c of containers) if(c.type==='shelf'){ const d=c.hb.position.distanceTo(p); if(d<bd){ bd=d; best=c; } } return best?best.grid:null; }   // the storage rack beside a workbench
 function renderRecipes(canCraft){
   for(const r of RECIPES){ const e=document.createElement('div'); e.className='recipe';
-    const haveOf=t=>countIn(bag,t)+(canCraft?countIn(benchGrid,t):0);
+    const haveOf=t=>countIn(bag,t)+(canCraft?countIn(benchGrid,t)+(benchRack?countIn(benchRack,t):0):0);
     const hasTool = haveOf(r.tool)>0;
     const parts=[`<span class="${hasTool?'':'miss'}">${ITEMS[r.tool].name} (tool)</span>`].concat(Object.entries(r.need).map(([t,n])=>{ const have=haveOf(t); return `<span class="${have<n?'miss':''}">${ITEMS[t].name} ${have}/${n}</span>`; })).join(' · ');
     const done=r.done&&r.done();
     e.innerHTML=`<b>${r.name}${r.name==='Holster'&&inv.holsters?' ('+inv.holsters+'/3)':''}</b><div class="need">${done?(r.doneText||'Made'):parts}</div><div class="need">${r.desc}</div>`;
     if(canCraft){ const can=!done && hasTool && Object.entries(r.need).every(([t,n])=>haveOf(t)>=n);
       const b=document.createElement('button'); b.textContent=done?(r.doneText||'Made'):'Craft'; b.disabled=!can;
-      b.onclick=()=>{ for(const [t,n] of Object.entries(r.need)){ const fb=Math.min(n,countIn(benchGrid,t)); if(fb) removeTypeFrom(benchGrid,t,fb); if(n-fb) removeTypeFrom(bag,t,n-fb); } r.make(); sfx.craft(); renderInv(); updateHUD(); };
+      b.onclick=()=>{ for(const [t,n] of Object.entries(r.need)){ let left=n; for(const gr of [benchGrid,benchRack,bag]){ if(!gr||!left) continue; const k=Math.min(left,countIn(gr,t)); if(k){ removeTypeFrom(gr,t,k); left-=k; } } } r.make(); sfx.craft(); renderInv(); updateHUD(); };
       e.appendChild(b); }
     recEl.appendChild(e); }
-  if(!canCraft){ const t=document.createElement('div'); t.className='tip'; t.textContent='Craft at a workbench. Ingredients can be in your backpack or on the bench.'; recEl.appendChild(t); }
+  if(!canCraft){ const t=document.createElement('div'); t.className='tip'; t.textContent='Craft at a workbench. Ingredients can be on the bench, the storage rack beside it, or in your backpack.'; recEl.appendChild(t); }
 }
 // --- moving items between places
 let drag=null;
@@ -1900,7 +1931,7 @@ function trySwap(t,src,item){
 }
 // gun mods
 function attachMod(modItem,src,gun){
-  if(ITEMS[modItem.type].mod!==gun.type){ note(`Only fits the ${ITEMS[ITEMS[modItem.type].mod].name.toLowerCase()}`); return; }
+  if(!ITEMS[modItem.type].mod.includes(gun.type)){ note(`Doesn't fit the ${ITEMS[gun.type].name.toLowerCase()}`); return; }
   if(gun.mod){ note('That gun already has a mod'); return; }
   takeFrom(src,modItem); gun.mod=modItem.type; sfx.click(); updateHUD();
 }
@@ -1909,17 +1940,17 @@ function detachMod(gun){
   if(gun.type==='pistol' && gun.mag>15){ const extra=gun.mag-15; gun.mag=15; giveOrDrop(newItem('ammo9',{rounds:extra})); }
   giveOrDrop(m); sfx.click(); updateHUD();
 }
-function findGunFor(type){ for(const g of [...inv.slots,...bag.items]) if(g && g.type===type && !g.mod) return g; return null; }
+function findGunFor(types){ for(const g of [...inv.slots,...bag.items]) if(g && types.includes(g.type) && !g.mod) return g; return null; }
 function openCtx(ev,it,src){
   const d=ITEMS[it.type]; const acts=[];
   if(src==='bag'||src==='side'||src==='ground'){   // straight from the backpack, a container or the ground
-    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(maxFood(),P.food+d.food*(PERK.has('hearty')?1.25:1)); P.hp=Math.min(maxHp(),P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
-    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=maxHp()){ note('Already at full health'); return; } P.hp=Math.min(maxHp(),P.hp+d.heal*(it.type==='bandage'&&PERK.has('medic')?1.25:1)); sfx.pick(); takeFrom(src,it); }]);
+    if(d.food) acts.push(['Eat',()=>{ P.food=Math.min(maxFood(),P.food+d.food*(PERK.has('hearty')?1.3:1)); P.hp=Math.min(maxHp(),P.hp+(d.heal||0)); sfx.eat(); takeFrom(src,it); }]);
+    else if(d.heal) acts.push(['Use',()=>{ if(P.hp>=maxHp()){ note('Already at full health'); return; } P.hp=Math.min(maxHp(),P.hp+d.heal*(it.type==='bandage'&&PERK.has('medic')?1.3:1)); sfx.pick(); takeFrom(src,it); }]);
     if(d.weapon) acts.push(['Equip',()=>{ const g=asItem(src,it); takeFrom(src,it);
       let slot=-1; for(let i=0;i<nSlots();i++) if(!inv.slots[i]){ slot=i; break; } if(slot<0) slot=inv.act;
       const old=inv.slots[slot]; inv.slots[slot]=g; inv.act=slot; if(old) giveOrDrop(old); onWeaponChange(); }]);
   }
-  if(d.mod) acts.push(['Attach',()=>{ const g=findGunFor(d.mod); if(!g){ note(`No ${ITEMS[d.mod].name.toLowerCase()} without a mod`); return; } attachMod(it,src,g); }]);
+  if(d.mod) acts.push(['Attach',()=>{ const g=findGunFor(d.mod); if(!g){ note('No gun it fits without a mod'); return; } attachMod(it,src,g); }]);
   if(d.weapon && it.mod) acts.push([`Detach ${ITEMS[it.mod].name.toLowerCase()}`,()=>detachMod(it)]);
   if(src!=='ground') acts.push(['Drop',()=>{ takeFrom(src,it); toWorld(it); if(isSlot(src)) onWeaponChange(); }]);
   if(!acts.length) return;
@@ -1941,7 +1972,7 @@ function interact(){
   if(t.item){ openInv({mode:'ground'}); return; }
   if(t.kind==='cont'){ if(!t.opened && t.loot.length && PERK.has('scav') && Math.random()<.35) autoPlaceIn(t.grid,newItem(['bandage','sardines','scrap','ammo9','leather'][Math.floor(Math.random()*5)]));
     if(t.lid && !t.opened) t.lid.quaternion.copy(t.lid.userData.open); playSnd(OPEN_SND[t.type]||'open_metal',.85); t.opened=true; openInv({mode:'grid',ref:t}); return; }
-  if(t.kind==='bench'){ benchGrid=t.grid; openInv({mode:'grid',ref:t}); return; }
+  if(t.kind==='bench'){ benchGrid=t.grid; benchRack=nearestRack(t.hb.position); openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='panel'){ openInv({mode:'grid',ref:t}); return; }
   if(t.kind==='hinge'){ toggleHinge(t.h); return; }
   if(t.kind==='ladder'){ mountLadder(t.L); return; }
@@ -2089,7 +2120,7 @@ function updateView(dt){
   if(pack){ updatePack(dt); return; }
   if(ak){ updateAK(dt); return; }
   const V=VIEW[w.type], S=WEAPONS[w.type];
-  const sway = (PERK.has('steady')?.75:1)*Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
+  const sway = (PERK.has('steady')?.7:1)*Math.sin(bobT*2)*.006*Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4)*(1-adsT);
   if(V.scopeMesh) V.scopeMesh.visible = w.mod==='scope';
   if(w.type==='rifle') V.hip.set(...RTUNE.hp);
   const pos=V.hip.clone().lerp(w.mod==='scope'&&V.aimScope?V.aimScope:V.aim,adsT); pos.x+=sway; pos.z+=kick*.05*S.kick; pos.y+=kick*.012;
@@ -2408,7 +2439,7 @@ function carried(){ if(RNG.in) return inv.range.map((g,i)=>i); const r=[]; for(l
 function cycleSlots(dir){   // mouse wheel: hip pistol, gun, belt gun
   if(swapT>0||G.reloading>0) return; const c=carried(); if(c.length<2) return; const a=actIx();
   swapTo=c[(c.indexOf(a)+dir+c.length)%c.length]; swapT=.8; swapStage=0; sfx.swap(); }
-function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt*(PERK.has('draw')?1.33:1)); if(before>.4 && swapT<=.4 && swapTo!=null){ if(RNG.in) inv.ract=swapTo; else inv.act=swapTo; swapTo=null; onWeaponChange(); if(cur()) note(ITEMS[cur().type].name); } }
+function updateSwap(dt){ if(swapT<=0) return; const before=swapT; swapT=Math.max(0,swapT-dt*(PERK.has('draw')?1/.7:1)); if(before>.4 && swapT<=.4 && swapTo!=null){ if(RNG.in) inv.ract=swapTo; else inv.act=swapTo; swapTo=null; onWeaponChange(); if(cur()) note(ITEMS[cur().type].name); } }
 
 
 
@@ -2421,7 +2452,7 @@ function startReload(){
   const w=cur(); if(state!=='play'||!w||G.reloading>0||swapT>0) return; const S=WEAPONS[w.type];
   if(w.mag>=magSize(w)) return;
   if(reserve()<=0){ note(`No ${ITEMS[S.ammo].name} in backpack`); return; }
-  G.reloading=G.rDur=(S.reloadEmpty&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1.25:1); if(PACKS[w.type]) PACKS[w.type].reloadFull=w.mag===0; G.idleT=0; sfx.reload(w.type); if(w.type==='pistol') PV.reloadFull = w.mag===0;
+  G.reloading=G.rDur=(S.reloadEmpty&&w.mag===0?S.reloadEmpty:S.reload)/(PERK.has('quick')?1/.7:1); if(PACKS[w.type]) PACKS[w.type].reloadFull=w.mag===0; G.idleT=0; sfx.reload(w.type); if(w.type==='pistol') PV.reloadFull = w.mag===0;
 }
 function finishReload(){
   const w=cur(); if(!w) return; if(RNG.in){ w.mag=magSize(w); updateHUD(); return; }   // the range has all the ammo you want
@@ -2437,7 +2468,7 @@ function spreadDeg(){
   if(P.crouch) s*=.6;
   const sc = w.type==='sniper'; const am = WEAPONS[w.type].adsMul;
   s *= 1 - (1-am)*adsT;
-  return (s + bloom*(sc?1-.7*adsT:1-.5*adsT))*(PERK.has('steady')?.75:1);
+  return (s + bloom*(sc?1-.7*adsT:1-.5*adsT))*(PERK.has('steady')?.7:1);
 }
 const tmpDir=new THREE.Vector3(), camR=new THREE.Vector3(), camU=new THREE.Vector3(), _bh=new THREE.Vector3();
 function boxNormal(b,p){ // which face of the box was hit
@@ -2449,7 +2480,7 @@ function shoot(){
   if(w.mag<=0){ G.cd=.25; sfx.empty(); startReload(); return; }
   w.mag--; G.cd=S.delay; G.idleT=0;
   const spread = THREE.MathUtils.degToRad(spreadDeg());
-  recoilPitch += S.recoil; kick=1; bloom=Math.min(S.bloomMax||3,bloom+(S.bloomAdd||1.5));   // quick shots stack spread
+  recoilPitch += S.recoil*(w.mod==='foregrip'?.7:1); kick=1; bloom=Math.min(S.bloomMax||3,bloom+(S.bloomAdd||1.5));   // quick shots stack spread
   sfx[S.sound](); alertNear(25);
   if(w.type==='pistol'){ const A=PV.act; if(PV.cur===A.fire) A.fire.reset().play(); else packPlay(A.fire,.04); }
   if(PACKS[w.type]){ AV=PACKS[w.type]; const A=AV.act; if(AV.cur===A.fire) A.fire.reset().play(); else akPlay(A.fire,.03); }
@@ -2469,9 +2500,9 @@ function shoot(){
   { const t=terrainHit(origin,tmpDir,Math.min(best,200)); if(t<best){ best=t; bestBox='floor'; bestP=origin.clone().addScaledVector(tmpDir,t); } }
   if(RTARGETS.length && Math.abs(origin.x-137)<40 && Math.abs(origin.z+42)<40){   // range targets: knocked flat, no XP
     const th=ray.intersectObjects(RTARGETS.filter(t=>!t.down).map(t=>t.board),false);
-    if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); hitTarget(t); hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
+    if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); hitTarget(t,w.type); hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
   const dh=ray.intersectObjects(drones.map(d=>d.hitbox),false);
-  if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.25:1);
+  if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.3:1);
     if(S.falloff){ const [n,f,m]=S.falloff; const t=THREE.MathUtils.clamp((dh[0].distance-n)/(f-n),0,1); dmg*=1-(1-m)*t; } damageDrone(d,dmg); hitT=.15; }
   else if(bestP){ spawnSparks(bestP, 5, 0xffe0a0, .5, .4, .18);
     if(bestBox==='floor') bulletHole(bestP,new THREE.Vector3(0,1,0)); else if(bestBox.hole && !bestBox.grate) bulletHole(bestP,boxNormal(bestBox,bestP)); }
@@ -2835,31 +2866,31 @@ const UNDER_IDS=['SR10','SR11','SR12','SR13','SR20','SR21','SR22','SR23','SR30',
 // ---------- experience, levels and perks ----------
 const PERKS={
   light:{name:'Light Step',desc:'Walking makes no noise to bots.'},
-  wind:{name:'Long Wind',desc:'+25% stamina.'},
+  wind:{name:'Long Wind',desc:'+30% stamina.'},
   pockets:{name:'Deep Pockets',desc:'+1 backpack row.'},
   scav:{name:'Scavenger',desc:'Containers sometimes hold 1 more item.'},
-  saver:{name:'Battery Saver',desc:'Flashlight batteries last 25% longer.'},
-  steady:{name:'Steady Hands',desc:'25% less spread and sway.'},
-  draw:{name:'Quick Draw',desc:'Switch guns 25% faster.'},
-  quick:{name:'Quick Hands',desc:'Reload 25% faster.'},
+  eater:{name:'Light Eater',desc:'You get hungry 30% slower.'},
+  steady:{name:'Steady Hands',desc:'30% less spread and sway.'},
+  draw:{name:'Quick Draw',desc:'Switch guns 30% faster.'},
+  quick:{name:'Quick Hands',desc:'Reload 30% faster.'},
   salvager:{name:'Salvager',desc:'Bots drop extra scrap more often.'},
-  hitter:{name:'Hard Hitter',desc:'Your guns deal 25% more damage.'},
-  second:{name:'Second Wind',desc:'Slowly heal up to 25% health after 10 seconds without being hit.'},
-  hearty:{name:'Hearty Eater',desc:'Food restores 25% more.'},
-  medic:{name:'Field Medic',desc:'Bandages heal 25% more.'},
-  stomach:{name:'Big Stomach',desc:'+25% max food.'},
-  tough:{name:'Tough',desc:'+25% max health.'},
+  hitter:{name:'Hard Hitter',desc:'Your guns deal 30% more damage.'},
+  second:{name:'Second Wind',desc:'Slowly heal up to 30% health after 10 seconds without being hit.'},
+  hearty:{name:'Hearty Eater',desc:'Food restores 30% more.'},
+  medic:{name:'Field Medic',desc:'Bandages heal 30% more.'},
+  stomach:{name:'Big Stomach',desc:'+30% max food.'},
+  tough:{name:'Tough',desc:'+30% max health.'},
 };
 // three paths, hopscotch rows: a row opens once you own any perk in the row above; skipped perks stay open
-const PATHS=[{name:'Explore',rows:[['light'],['wind','pockets'],['scav','saver']]},
+const PATHS=[{name:'Explore',rows:[['scav'],['wind','eater'],['light','pockets']]},
   {name:'Endure',rows:[['steady'],['draw','quick'],['salvager','hitter']]},
-  {name:'Survive',rows:[['second'],['hearty','medic'],['stomach','tough']]}];
+  {name:'Survive',rows:[['medic'],['hearty','second'],['stomach','tough']]}];
 function perkOpen(k){ for(const p of PATHS) for(let r=0;r<p.rows.length;r++) if(p.rows[r].includes(k)) return r===0 || p.rows[r-1].some(x=>PERK.has(x)); return false; }
 function fixPerks(){   // older saves picked perks freely: keep the ones the tree allows, refund the rest
   let changed=true; while(changed){ changed=false; for(const k of [...PERK]) if(!PERKS[k]||!perkOpen(k)){ PERK.delete(k); if(PERKS[k]) XP.pts++; changed=true; } } }
 const PERK=new Set(); const XP={xp:0,lvl:0,pts:0};
 const xpNeed=()=>50+25*XP.lvl;   // 50, 75, 100, ...
-const maxHp=()=>PERK.has('tough')?125:100, maxFood=()=>PERK.has('stomach')?125:100, maxStam=()=>PERK.has('wind')?125:100;
+const maxHp=()=>PERK.has('tough')?130:100, maxFood=()=>PERK.has('stomach')?130:100, maxStam=()=>PERK.has('wind')?130:100;
 const packRows=()=>(inv.bigPack?5:4)+(PERK.has('pockets')?1:0);
 function gainXP(n){ XP.xp+=n; let up=false; while(XP.xp>=xpNeed()){ XP.xp-=xpNeed(); XP.lvl++; XP.pts++; up=true; }
   if(up){ showMsg(`Level ${XP.lvl+1}<br><small>Rest at a bed to choose a perk</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
@@ -2914,7 +2945,7 @@ function applyPerk(k){ PERK.add(k);
 // ---------- flashlight: F toggles it; it runs on drone batteries ----------
 const FL={on:false, item:null};
 const flashSpot=new THREE.SpotLight(0xfff1d6,0,32,.5,.45,1.2); flashSpot.position.set(.12,-.1,0); camera.add(flashSpot); camera.add(flashSpot.target); flashSpot.target.position.set(.05,-.2,-5);
-const batteryLife=()=>PERK.has('saver')?375:300;
+const batteryLife=()=>300;
 function findFlashlight(){ return bag.items.find(i=>i.type==='flashlight') || null; }
 function toggleFlash(){ const f=findFlashlight(); if(!f){ note('No flashlight'); return; }
   if(FL.on){ FL.on=false; tone(1800,1400,.03,.05); return; }
@@ -2985,7 +3016,12 @@ function loadGame(n){
     const gs=[S.inv.hand,S.inv.hip,S.inv.belt,...(S.inv.rack||[])].filter(ok); gs.forEach((g,i)=>{ if(i<nSlots()) inv.slots[i]=g; else autoPlace(g); }); inv.act=0; }
   onWeaponChange();
   for(const wi of [...worldItems]) removeWorld(wi); for(const [t,p,r] of S.world||[]) if(ITEMS[t]) spawnWorld(t,p[0],p[1],p[2],r);
-  for(const c of containers){ const k='c'+keyOf(c.hb.position); if(S.grids[k]){ c.grid.items.length=0; c.grid.items.push(...S.grids[k].filter(ok)); }
+  { const keys=new Set(containers.map(c=>'c'+keyOf(c.hb.position)));   // things saved in a container that no longer exists go to the nearest rack
+    for(const i of interacts) if(i.kind==='bench') keys.add('b'+keyOf(i.hb.position));
+    for(const [k,items] of Object.entries(S.grids||{})){ if((k[0]!=='c'&&k[0]!=='b')||keys.has(k)||!Array.isArray(items)) continue; const its=items.filter(ok); if(!its.length) continue;
+      const [x,y,z]=k.slice(1).split(',').map(Number), p=new THREE.Vector3(x,y,z); let best=null,bd=1e9; for(const c of containers) if(c.type==='shelf'){ const d=c.hb.position.distanceTo(p); if(d<bd){ bd=d; best=c; } }
+      S.grids['c'+keyOf(best.hb.position)]=[...(S.grids['c'+keyOf(best.hb.position)]||[]),...its.map(i=>({...i,x:undefined,y:undefined,_place:true}))]; } }
+  for(const c of containers){ const k='c'+keyOf(c.hb.position); if(S.grids[k]){ c.grid.items.length=0; const all=S.grids[k].filter(ok); c.grid.items.push(...all.filter(i=>!i._place)); for(const i of all.filter(i=>i._place)){ delete i._place; if(!autoPlaceIn(c.grid,i)) dropWorld(i.type,c.hb.position.clone().setY(0),i); } }
     if(S.opened[k]){ c.opened=true; if(c.lid) c.lid.quaternion.copy(c.lid.userData.open); } updateShelfDisplay(c); }
   for(const i of interacts) if(i.kind==='bench'){ const g=S.grids['b'+keyOf(i.hb.position)]; if(g){ i.grid.items.length=0; i.grid.items.push(...g.filter(ok)); } }
   for(const p of PANELS){ const g=S.grids['p'+keyOf(p.hb.position)]; if(g){ p.grid.items.length=0; p.grid.items.push(...g.items.filter(ok)); p.grid.only=g.only; } }
@@ -2994,7 +3030,7 @@ function loadGame(n){
   renderer.shadowMap.needsUpdate=true; updateHUD(); state='play'; lockPointer();
 }
 function renderSlots(){
-  for(const [id,canSave] of [['slotsT',false],['slotsP',true]]){ const box=$(id); if(!box) continue; box.innerHTML='';
+  for(const [id,canSave] of [['slotsT',false],['slotsP',false]]){ const box=$(id); if(!box) continue; box.innerHTML='';   // saving only happens at beds
     for(let n=1;n<=3;n++){ const S=slotInfo(n); const when=S?new Date(S.time).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'empty';
       const col=document.createElement('div'); col.className='slot3'; col.innerHTML=`Slot ${n}<br><small>${when}</small><br>`;
       if(canSave){ const b=document.createElement('button'); b.className='sbtn'; b.textContent='Save'; b.onclick=()=>saveGame(n); col.appendChild(b); }
@@ -3008,7 +3044,7 @@ function resetGame(){
   for(const b of bolts) scene.remove(b.s); bolts.length=0;
   for(const wi of [...worldItems]) removeWorld(wi);
   for(const h of holes) scene.remove(h); holes.length=0;
-  trail.length=0; kills=0; spawnT=120+Math.random()*60;
+  trail.length=0; kills=0; spawnT=180+Math.random()*60;
   PERK.clear(); Object.assign(P,{onLadder:null,hp:100,stam:100,food:100,exhausted:false,stamDelay:0,yaw:0,pitch:0,crouch:false,h:STAND_H,eye:1.62,onGround:true});
   P.pos.set(-15.5,0,84); P.vel.set(0,0,0); starveT=0;   // house A, facing the front door
   G.cd=0; G.reloading=0; G.boltT=0; recoilPitch=0; bloom=0; swapT=0;
@@ -3069,13 +3105,13 @@ function updateAreas(dt){   // only what's near you is drawn; shadows follow you
 function step(dt){
   if(state==='play'||state==='inv'){
     movePlayer(dt, state==='play'); updateAreas(dt);
-    updateVitals(dt); lastHurtT+=dt; if(PERK.has('second') && lastHurtT>10 && P.hp>0 && P.hp<maxHp()*.25) P.hp=Math.min(maxHp()*.25,P.hp+dt*1.5);   // Second Wind
+    updateVitals(dt); lastHurtT+=dt; if(PERK.has('second') && lastHurtT>10 && P.hp>0 && P.hp<maxHp()*.3) P.hp=Math.min(maxHp()*.3,P.hp+dt*1.5);   // Second Wind
     G.cd=Math.max(0,G.cd-dt); if(mouseDown && cur() && WEAPONS[cur().type].auto && G.cd<=0) shoot();   // full auto while the button is held
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt); updateRange(dt);
     for(const v of VENDORS) if(Math.abs(P.pos.x-v.x)+Math.abs(P.pos.z-v.z)<40) v.mixer.update(dt);
     updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
-    spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 120+Math.random()*60 : 10; }
+    spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 180+Math.random()*60 : 10; }
     if(state==='play' && (++lookTick%2===0)) updateLook();   // every other frame is plenty
     hudT-=dt; if(hudT<=0){ hudT=.1; updateHUD(); if(state==='inv' && !drag && side.mode==='ground' && tab==='ctx'){ const k=nearbyGround().map(w=>worldItems.indexOf(w)).join(','); if(k!==lastGroundKey){ lastGroundKey=k; renderInv(); } } }
   } else if(state==='title'||state==='loading'){
@@ -3090,8 +3126,8 @@ function step(dt){
   // hold R with a full gun: put it away (hold again, aim or fire to draw it); 12 s without firing or aiming: lower it a little
   if(state==='play' && keys.KeyR && w && !G.rUsed && G.reloading<=0 && (G.holster || w.mag>=magSize(w) || reserve()<=0)){ G.rHold+=dt; if(G.rHold>.9){ G.holster=!G.holster; G.rUsed=true; G.idleT=0; playSnd('holster',.8); } }
   if(ads || swapT>0) G.idleT=0; else G.idleT+=dt;
-  G.hol += ((G.holster?1:0)-G.hol)*Math.min(1,dt*7); G.low += ((G.idleT>12&&!G.holster?1:0)-G.low)*Math.min(1,dt*2.5);
-  view.position.set(G.low*.02, -(G.hol*.75+G.low*.1), 0); view.rotation.set(-(G.hol*.6+G.low*.36), 0, G.low*.1);   // idle: the gun drops well down
+  G.hol += ((G.holster?1:0)-G.hol)*Math.min(1,dt*7); G.low += ((G.idleT>12&&!G.holster&&!ads?1:0)-G.low)*Math.min(1,dt*(ads?14:2.5));   // aiming comes straight up out of the lowered pose
+  { const lf=(cur()&&cur().type!=='pistol')?.5:1; view.position.set(G.low*.02*lf, -(G.hol*.75+G.low*.1*lf), 0); view.rotation.set(-(G.hol*.6+G.low*.36*lf), 0, G.low*.1*lf); }   // long guns: lowered only halfway   // idle: the gun drops well down
   if(state==='play'||state==='inv'){
     camera.rotation.set(P.pitch+recoilPitch, P.yaw, 0, 'YXZ');
     const sc=w&&w.type==='sniper';
