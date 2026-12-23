@@ -43,8 +43,9 @@
   .credits{position:absolute;bottom:14px;left:0;right:0;font-size:11px;opacity:.45;text-align:center}
   .tlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;max-height:40vh;overflow:auto}.titem{padding:6px 10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:5px;cursor:pointer;font:inherit}.titem.on{border-color:#ffd27a;background:#3a3220}.toffers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
   .ptree{display:flex;gap:14px;margin:10px 0}.pcol{flex:1;min-width:200px}.pcol h3{margin:4px 0 8px;color:#ffd27a}.prow{display:flex;gap:6px}.prow .perk{margin:0;flex:1 1 0;text-align:center}.plink{height:14px;width:2px;background:rgba(255,255,255,.35);margin:0 auto}
+  .vols{display:flex;gap:26px;justify-content:center;margin:12px 0;font-size:14px}.vols label{display:flex;align-items:center;gap:8px}.vols input{width:130px;accent-color:#ffd75a}
   .perk.own{border-color:#7fd17f;background:#1f3322}.perk.lock{opacity:.35;cursor:default}
-  .perk{display:block;width:100%;margin:8px 0;padding:10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:6px;cursor:pointer;font:inherit;text-align:left}.perk:hover{background:#2a3546}
+  .perk{display:block;width:100%;margin:8px 0;padding:10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:6px;cursor:pointer;font:inherit;text-align:left}.perk:not(.own):not(.lock):hover{background:#4a3c17;border-color:#ffd27a}
   #ver{position:fixed;right:10px;bottom:8px;font-size:11px;opacity:.5}
   #pause,#over{display:none}
   .slots{display:flex;gap:14px;margin-top:18px;pointer-events:auto}
@@ -109,11 +110,11 @@
   <h1>PATH OF ENDURANCE</h1>
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
-  <div class="slots" id="slotsT"></div>
+  <div class="slots" id="slotsT"></div><div class="vols"><label>Music <input type="range" min="0" max="1" step="0.05" data-vol="music"></label><label>Sound <input type="range" min="0" max="1" step="0.05" data-vol="sound"></label></div>
   <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Hold R holster · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · F flashlight · 1–4 or mouse wheel switch guns · Esc pause</div>
-  <div class="credits">Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Shop hum: qubodup (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
+  <div class="credits">Music: Bobjt, Centurion_of_war, Loyalty Freak Music, and Spring Spring (CC0) · Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Shop hum: qubodup (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
-<div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
+<div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div><div class="vols"><label>Music <input type="range" min="0" max="1" step="0.05" data-vol="music"></label><label>Sound <input type="range" min="0" max="1" step="0.05" data-vol="sound"></label></div></div>
 <div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="loadLast">LOAD LAST SAVE</button><button class="btn" id="again">START OVER</button><div class="slots" id="slotsO"></div></div>
 <div id="inv">
   <div class="box"><h2>Backpack</h2><div id="grid" class="grid"></div>
@@ -125,7 +126,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v29</div>
+<div id="ver">v30</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -164,7 +165,7 @@ function concreteTex(){
 }
 
 // ---------- assets ----------
-const MODEL_FILES = ['walker_bot','rock_07','rock_09','modular_industrial_pipes_01','utility_box_02','vendor_robot','mattress','fps_ak','sniper_rifle','fps_rifle2','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
+const MODEL_FILES = ['painted_wooden_bench','industrial_pastic_container','television_02','painted_wooden_nightstand','standing_chalkboard_01','round_wooden_table_01','plastic_monobloc_chair_01','vintage_microwave','potted_plant_04','plastic_crate_02','wooden_bucket_01','industrial_storage_cart','wooden_display_shelves_01','vintage_cabinet_01','boombox','metal_stool_02','modern_coffee_table_01','barrel_03','painted_wooden_table','ceramic_vase_01','garden_hose_wall_mounted_01','fire_alarm','Shelf_01','walker_bot','rock_07','rock_09','modular_industrial_pipes_01','utility_box_02','vendor_robot','mattress','fps_ak','sniper_rifle','fps_rifle2','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
   'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
 const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor','aerial_rocks_02'];
 const MODELS = {};
@@ -247,7 +248,7 @@ function roomAt(x,z,y=1){
 const brickTex = tex(TEX.brick); const crateTex = tex(TEX.crate);
 const brickMat = new THREE.MeshStandardMaterial({map:brickTex, roughness:.95});
 const crateMat = new THREE.MeshStandardMaterial({map:crateTex, roughness:.8});
-const ceilMat = new THREE.MeshStandardMaterial({color:0x1d2026, roughness:1});
+const ceilMat = new THREE.MeshStandardMaterial({color:0x4b4a47, roughness:1});
 const floorTex = concreteTex(); const floorMat = new THREE.MeshStandardMaterial({map:floorTex, roughness:.9});
 const atticFloorMat = new THREE.MeshStandardMaterial({map:crateTex, color:0x8c7a62, roughness:.9});
 function boxUV(w,h,d,scale){
@@ -395,6 +396,7 @@ function parkPaths(){
 }
 function area(x,z,r){ const g=new THREE.Group(); scene.add(g); const a={g,x,z,r}; AREAS.push(a); return a; }
 const into=(a,o)=>{ a.g.add(o); return o; };   // props of an area: hidden while you are far away
+const regBarrelLater=[];
 // a hinged door or gate leaf: E opens or closes it from either side
 function hinge(axis,fixed,a0,a1,mesh,openSign=1){
   const piv=new THREE.Group(); const w=Math.abs(a1-a0), back=a1<a0;   // back: the leaf hangs from its right end
@@ -619,7 +621,7 @@ function buildShopProps(){ buildForestProps();
     realBench('VS','x0',83); CW('shelf','VS','x0',84.95,[]);
     W('steel_frame_shelves_02','VS','z1',77,{scale:.1}); W('steel_frame_shelves_02','VS','z1',87.2,{scale:.1});   // goods behind the counter
     { const b=W('cardboard_box_01','VS','x1',81.4,{scale:2.2}); ON(b,'cardboard_box_01',.5,.5,{scale:2,turn:.3}); W('cardboard_box_01','VS','x1',82.6,{scale:2.2}); }
-    W('Barrel_01','VS','x1',92.6); W('Barrel_01','VS','x1',91.6); W('plastic_crate_01','VS','z0',89,{},false); W('plastic_crate_01','VS','z0',89.7,{},false);
+    W('barrel_03','VS','x1',92.6); W('barrel_03','VS','x1',91.6); W('plastic_crate_01','VS','z0',89,{},false); W('plastic_crate_01','VS','z0',89.7,{},false);
     WM('industrial_wall_lamp','VS','z1',82,2.4); WM('industrial_wall_lamp','VS','x0',90.5,2.4); WM('wall_clock','VS','x1',88.5,2.2);
     W('WoodenChair_01','VS','x0',80.8,{scale:.55}); }
   // gunsmith: counter against the east wall, the robot behind it; bench and rack by the front windows; tools and parts about
@@ -627,7 +629,7 @@ function buildShopProps(){ buildForestProps();
     realBench('GS','z1',131.2); CW('shelf','GS','z1',133.3,[]);
     W('drill_press_01','GS','z0',127.6); W('tool_cart','GS','z0',130.2); W('WoodenChair_01','GS','z1',135.6,{scale:.55});
     { const c=W('wooden_crate_01','GS','z0',140.3,{scale:.9}); ON(c,'wooden_crate_01',.5,.5,{scale:.85,turn:.08}); W('wooden_crate_01','GS','z0',141.6,{scale:.9}); }
-    W('metal_jerrycan','GS','z0',143.2); W('propane_tank','GS','z0',144.2); W('Barrel_01','GS','x0',-36.2);
+    W('metal_jerrycan','GS','z0',143.2); W('propane_tank','GS','z0',144.2); W('barrel_03','GS','x0',-36.2);
     WM('industrial_wall_lamp','GS','z1',138,2.5); WM('industrial_wall_lamp','GS','z0',134,2.5); WM('wall_clock','GS','x1',-35.2,2.3);
     W('steel_frame_shelves_02','GS','x1',-27.4,{scale:.1}); }
   buildRange(); buildSouthProps();
@@ -765,13 +767,115 @@ function buildForest(){
   LADDERS.push({x0:T.x1+.05,x1:T.x1+.65,z0:cz-.3,z1:cz+.3,y0:-.05,y1:T.y+.02,exit:new THREE.Vector3(-1,0,0)});
 }
 // ---------- the south end: more forest, a mountain with a trail over it, the recycling center on the far side ----------
-let SF=null, RC=null, rcPower=null, rcMPower=null, rcMachine=null, rcStrip=null, rcLamp=null;   // SF: forest and mountain, RC: the recycling center (each drawn only when you're near)
+let rcBeacon=null, rcGlow=null, SF=null, RC=null, rcPower=null, rcMPower=null, rcMachine=null, rcStrip=null, rcLamp=null;   // SF: forest and mountain, RC: the recycling center (each drawn only when you're near)
 const rcOn=()=>!!rcPower && countIn(rcPower.grid,'battery')>=2, machineOn=()=>!!rcMPower && countIn(rcMPower.grid,'battery')>=4;
 const inRC=c=>c.x>291.85&&c.x<342.15&&c.z>-26.15&&c.z<76.15&&c.y<7.2;
 let _dm=null; function paintDumpsters(root){ root.traverse(o=>{ if(o.userData.file!=='trash_dumpster') return; o.traverse(m=>{ if(m.isMesh){ if(!_dm){ _dm=m.material.clone(); _dm.metalness=.05; _dm.metalnessMap=null; _dm.color.setRGB(2.2,3.2,2.6); } m.material=_dm; } }); }); }
 function southArea(cond){ const a=area(0,0,0); a.cond=cond; a.g.userData.south=true; return a; }
 function toArea(a,n0){ for(const o of scene.children.slice(n0)){ if(AREAS.some(x=>x.g===o)||(o.material&&o.material===pickMat)) continue; a.g.add(o); } }
-function updateRC(){ if(!rcStrip) return; const on=rcOn(), m=machineOn(); rcStrip.color.setHex(on?0xfff6e0:0x15171a); rcLamp.color.setHex(m?0x40ff60:0xff3020); }
+function updateRC(){ if(!rcStrip) return; const on=rcOn(), m=machineOn(); rcStrip.color.setHex(on?0xfff6e0:0x15171a); rcLamp.color.setHex(m?0x40ff60:0xff3020); if(rcBeacon){ rcBeacon.color.setHex(on?0x40ff60:0xff3020); rcGlow.material.color.setHex(on?0x30ff50:0xff3020); } }
+// ---------- furnishing: each piece looks for a free stretch of wall near where it's asked for, and is skipped if there's none ----------
+const PBOX=[];   // every prop's box, so new pieces never overlap one
+for(const [k,v] of Object.entries({RB:{x0:325,x1:336.2,z0:-26,z1:-15},RD:{x0:336.2,x1:342,z0:-26,z1:-15},RS:{x0:325,x1:342,z0:-15,z1:-4}})) Object.defineProperty(ROOMS,k,{value:{...v,y0:0,h:3.4,fly:[2,2.5]},enumerable:false});   // the base: living half and storage half
+let _skip=[];
+function roomClear(b,tall){
+  const q=b.clone(); q.min.x+=.03; q.min.z+=.03; q.max.x-=.03; q.max.z-=.03; q.min.y+=.04;
+  for(const c of colliders) if(!c.rack&&c.intersectsBox(q)) return false; for(const c of PBOX) if(c.intersectsBox(q)) return false;
+  for(const p of PORTALS){ if(p.path||p.c==null) continue; const [x,z]=p.axis==='x'?[p.c,p.fixed]:[p.fixed,p.c]; const w=p.axis==='x'?[1.7,1.3]:[1.3,1.7]; if(q.max.x>x-w[0]&&q.min.x<x+w[0]&&q.max.z>z-w[1]&&q.min.z<z+w[1]&&b.min.y<2.2&&b.min.y>-2.8) return false; }
+  for(const L of LADDERS) if(q.max.x>L.x0-1&&q.min.x<L.x1+1&&q.max.z>L.z0-1&&q.min.z<L.z1+1) return false;
+  for(const h of [HATCH1,HATCH2]) if(q.max.x>h.x0-.6&&q.min.x<h.x1+.6&&q.max.z>h.z0-.6&&q.min.z<h.z1+.6) return false;
+  if(q.max.x>35.8&&q.min.x<39&&q.max.z>-29.6&&q.min.z<-22&&b.min.y<3) return false;   // the attic stairs
+  for(const i of interacts) if(i.kind!=='rack'){ const h=i.hb.position; if(h.x>q.min.x-.35&&h.x<q.max.x+.35&&h.z>q.min.z-.35&&h.z<q.max.z+.35&&Math.abs(h.y-(b.min.y+.8))<1.6) return false; }   // keep things you use reachable
+  return true; }
+let _canN=0;
+function F(file,room,wall,along,opts={}){
+  if(file==='metal_trash_can'&&!opts.names) opts={...opts,names:[_canN++%2?'metal_trash_can':'metal_trash_can_rust']};   // the model holds two cans: use one
+  const r=ROOMS[room], len=wall[0]==='z'?[r.x0,r.x1]:[r.z0,r.z1];
+  for(let k=0;k<26;k++){ const a=along+(k%2?1:-1)*Math.ceil(k/2)*.45; if(a<len[0]+.2||a>len[1]-.2) continue; const s=wallSpot(file,opts,room,wall,a), b=dims(file,opts,s.rot).translate(new THREE.Vector3(s.x,s.y,s.z)); if(b.max.y>r.y0+r.h-.1) break; if(roomClear(b)) return prop(file,opts.names||null,s.x,s.y,s.z,s.rot,opts,opts.col!==false); }
+  _skip.push(file+'@'+room); return null; }
+function FC(file,x,z,rot=0,opts={},y=0){ const b=dims(file,opts,rot).translate(new THREE.Vector3(x,y,z)); if(!roomClear(b)){ _skip.push(file+'@'+x+','+z); return null; } return prop(file,opts.names||null,x,y,z,rot,opts,opts.col!==false); }
+const FW=(file,room,wall,along,y,opts={})=>F(file,room,wall,along,{...opts,y:ROOMS[room].y0+y,col:false});   // hung on the wall
+const T_=(s,file,u,v,opts={})=>s&&ON(s,file,u,v,opts);
+function brokenDrone(s){ if(!s) return; const b=new THREE.Box3().setFromObject(s), g=new THREE.Group(); const body=new THREE.Mesh(new THREE.SphereGeometry(.3,18,12),carbonMat); body.scale.y=.6; g.add(body); const eye=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshStandardMaterial({color:0x222426})); eye.position.set(0,-.03,-.26); g.add(eye);
+  for(const [x,z] of [[.4,.4],[-.4,.4],[.4,-.4]]){ const a=new THREE.Mesh(new THREE.BoxGeometry(.055,.04,.56),armMat); a.position.set(x/2,.03,z/2); a.rotation.y=Math.atan2(x,z); g.add(a); }   // one arm short, no rotors
+  g.position.set((b.min.x+b.max.x)/2,b.max.y+.17,(b.min.z+b.max.z)/2); g.rotation.set(.12,.6,.1); scene.add(g); }
+function buildExtraDecor(){
+  const BOX={scale:2.2}, PC={scale:1.4}, WC={scale:.9}, MB='plastic_monobloc_chair_01', PCR='plastic_crate_02', PI=Math.PI, DS={scale:.8}, MW={scale:.5};
+  // ---- the plant
+  let n0=scene.children.length;
+  { const d=F('metal_office_desk','RCF','x0',12,{recolor:PROP_BENCH}); T_(d,'television_02',.12,.5); T_(d,'clipboard',.55,.5,{turn:.2}); T_(d,'potted_plant_04',.92,.4); FC(MB,294.2,11.2,PI/2+.3);
+    for(const z of [30.5,31.6,32.7]) F('drawer_cabinet','RCF','x0',z); F('painted_wooden_bench','RCF','x1',35); F('painted_wooden_bench','RCF','x1',14); F('painted_wooden_bench','RCF','x0',48);
+    F('standing_chalkboard_01','RCF','x0',19.5); FW('wall_clock','RCF','x1',29.5,2.3); FW('fire_alarm','RCF','x0',28,1.4); FW('fire_alarm','RCF','x1',57,1.4); F('metal_trash_can','RCF','x1',31); F('metal_trash_can','RCF','x0',54); F('potted_plant_04','RCF','x1',38,{scale:3}); F('potted_plant_04','RCF','x0',36,{scale:3});
+    F('Shelf_01','RCF','x0',-2); F('industrial_storage_cart','RCF','x1',-7); F('cardboard_box_01','RCF','x0',2,BOX); F('cardboard_box_01','RCF','x0',3.2,BOX); F('barrel_03','RCF','x0',-19); F('barrel_03','RCF','x0',-20); F(PCR,'RCF','x1',44); F('trashbag','RCF','x0',57,{col:false}); F('korean_fire_extinguisher_01','RCF','x1',19,{col:false}); F('WetFloorSign_01','RCF','x1',50,{col:false});
+    FW('industrial_wall_lamp','RCF','x0',6,2.5); FW('industrial_wall_lamp','RCF','x0',42,2.5); }
+  // west: break room, office, parts store
+  { const t=F('painted_wooden_table','RW1','x0',69,DS); T_(t,'vintage_microwave',.12,.5,MW); T_(t,'long_life_food',.6,.5); T_(t,'ceramic_vase_01',.9,.5); const r=FC('round_wooden_table_01',305.9,69.6); T_(r,'boombox',.5,.5,{scale:.7}); FC(MB,304.9,68.6,.8); FC(MB,307.2,68.9,-.7); FC(MB,306.2,71.2,PI); F('sofa_02','RW1','x1',56.5); const v=F('small_wooden_table_01','RW1','x0',64); T_(v,'television_02',.5,.5); F('potted_plant_04','RW1','z1',307.8,{scale:3}); FW('wall_clock','RW1','z1',305.8,2.3); F('metal_trash_can','RW1','x0',73.5); FW('fire_alarm','RW1','z0',306.5,1.4); F('wooden_bucket_01','RW1','x0',56.5); }
+  { for(const z of [57,73]){ const d=F('metal_office_desk','RW2','x1',z,{recolor:PROP_BENCH}); T_(d,'classic_laptop',.2,.5); T_(d,'binder_notebook',.65,.5,{turn:.2}); T_(d,'desk_lamp_arm_01',.92,.6); FC(MB,322.4,z,-PI/2); } F('wooden_display_shelves_01','RW2','x0',62,{turn:-PI/2}); F('wooden_display_shelves_01','RW2','x0',64,{turn:-PI/2}); const c=FC('modern_coffee_table_01',312.5,58.4,PI/2); T_(c,'clipboard',.3,.5,{turn:.4}); T_(c,'potted_plant_04',.8,.5); FC('modern_arm_chair_01',312.5,60,PI); FC('modern_arm_chair_01',314.4,58.4,-PI/2); F('standing_chalkboard_01','RW2','z1',314); F('potted_plant_04','RW2','z1',324,{scale:3}); F('drawer_cabinet','RW2','z1',321.4); FW('wall_clock','RW2','z1',316,2.3); F('metal_trash_can','RW2','x1',65); F('cardboard_box_01','RW2','x0',57,BOX); }
+  { F('Shelf_01','RW3','x0',60); F('Shelf_01','RW3','x0',61.2); F('steel_frame_shelves_02','RW3','x0',70,{scale:.1}); F('worn_metal_rack','RW3','x1',66); const k=F('industrial_storage_cart','RW3','z1',335); T_(k,'circuit_board',.3,.5); T_(k,'spray_paint_bottles',.75,.5); for(const x of [327,328,329]) F(PCR,'RW3','z0',x); F('old_tyre','RW3','z0',338); F('old_tyre','RW3','z0',339.2); F('cement_bag','RW3','x0',74); F('propane_tank','RW3','z0',340.6); F('hand_truck','RW3','x0',56.5,{col:false}); F('barrel_03','RW3','x1',57); addContainer('toolbox',329.4,0,58.6,.5,['leather','leather']); }
+  // east: sorting, repair, home base
+  { for(const [f,x,o] of [['industrial_pastic_container',300.5,{}],['industrial_pastic_container',306.4,{}],['industrial_pastic_container',307.6,{}]]) F(f,'RE1','z0',x,o); for(const [x,z,r] of [[305.9,-9,.1],[306.6,-9.1,0],[305.9,-8.2,-.1],[302.3,-19.6,.4],[302.9,-20.3,1]]) FC(PCR,x,z,r); for(const [x,z] of [[300.6,-16.9],[300.7,-18],[301.6,-17.4]]) FC('trashbag',x,z,x*z,{col:false}); F('metal_trash_can','RE1','x0',-19.5); F('metal_trash_can','RE1','x0',-20.4); F('cardboard_box_01','RE1','x0',-22.5,BOX); F('cardboard_box_01','RE1','x0',-23.7,BOX); F('standing_chalkboard_01','RE1','z1',306.6); F('old_tyre','RE1','x1',-10); addContainer('toolbox',307.9,0,-15.6,-1.4,['leather','leather']); }
+  { const k=F('industrial_storage_cart','RE2','x1',-20); brokenDrone(k); F('drill_press_01','RE2','z0',322); F('old_military_compressor','RE2','x0',-14); F('portable_welding_cart','RE2','x0',-10.5); F('worn_metal_rack','RE2','z0',312); const d=F('painted_wooden_table','RE2','z0',315,DS); T_(d,'circuit_board',.2,.5); T_(d,'retro_multimeter',.45,.5); T_(d,'bench_vice_01',.9,.5); FC('metal_stool_02',315.2,-23.2); F('propane_tank','RE2','x1',-23.8); F('Shelf_01','RE2','x1',-7); F(PCR,'RE2','x0',-7); F('wooden_bucket_01','RE2','z1',321); FW('wall_clock','RE2','z0',319,2.4); FW('industrial_wall_lamp','RE2','z0',315,2.5); addContainer('toolbox',320.4,0,-7.2,.8,['leather','leather']); }
+  // home base: bedroom, living room with the workbench, storage by the door
+  { const n=F('painted_wooden_nightstand','RD','x1',-24.4); T_(n,'Lantern_01',.5,.5); F('wooden_crate_01','RD','x1',-19.6,{scale:.8}); F('painted_wooden_cabinet','RD','z0',338); F('potted_plant_04','RD','z0',340.8,{scale:3}); F('wooden_display_shelves_01','RD','x0',-22.4,{turn:-PI/2}); const v=F('small_wooden_table_01','RD','x0',-24.6); T_(v,'television_02',.5,.5); F('modern_arm_chair_01','RD','z1',340.6); FW('wall_clock','RD','z0',339.4,2.2); F('wicker_basket_01','RD','x1',-17.4,{scale:1.2}); }
+  { F('tool_cart','RB','z0',328.6); F('sofa_02','RB','x0',-20.4); const t=FC('modern_coffee_table_01',327.7,-20.4,0); T_(t,'vintage_radio_transceiver',.5,.5,{scale:.55,turn:PI/2}); FC('modern_arm_chair_01',327.6,-17.7,PI*.92); FC('modern_arm_chair_01',327.6,-23.1,PI*.08); F('potted_plant_04','RB','x0',-24.9,{scale:3}); F('potted_plant_04','RB','x0',-16.2,{scale:3});
+    const r=FC('round_wooden_table_01',332.4,-19.6); T_(r,'ceramic_vase_01',.5,.5); FC(MB,331.2,-19.5,PI/2); FC(MB,333.6,-19.8,-PI/2); FC(MB,332.5,-18.3,PI); const k=F('painted_wooden_table','RB','x1',-20.6,DS); T_(k,'vintage_microwave',.15,.5,MW); T_(k,'long_life_food',.55,.5); T_(k,'wooden_bucket_01',.9,.5,{scale:.7}); F('drawer_cabinet','RB','x1',-18.6); FW('wall_clock','RB','x0',-22.8,2.3); F('metal_trash_can','RB','z1',334.6); FC('metal_stool_02',331,-23.6); FW('industrial_wall_lamp','RB','z0',333,2.5); FW('industrial_wall_lamp','RB','x0',-20.4,2.5); F('drill_press_01','RB','z0',326.6); }
+  { for(const [x,z,y] of [[334.8,-10.4],[336.4,-10.4],[334.8,-8.8],[334.8,-10.4,1.6],[329.6,-11.6],[329.6,-10,0]]) crate(x,y||0,z); }
+  { F('steel_frame_shelves_02','RS','x1',-10,{scale:.1}); F('steel_frame_shelves_02','RS','x1',-7.6,{scale:.1}); F('barrel_03','RS','z0',327); F('barrel_03','RS','z0',328); { const w=F('wooden_crate_01','RS','z0',338,WC); T_(w,'wooden_crate_01',.5,.5,{scale:.8,turn:.1}); } F('wooden_crate_01','RS','z0',339.4,WC); F('cardboard_box_01','RS','z1',327.5,BOX); F('cardboard_box_01','RS','z1',328.7,BOX); F(PCR,'RS','x0',-13); F('hand_truck','RS','z1',338,{col:false}); F('cement_bag','RS','z1',340.5); F('metal_jerrycan','RS','x1',-13.6); }
+  // more in the middle of the big rooms
+  { for(const [x,z] of [[306,62.2],[306,65.6]]){ const r=FC('round_wooden_table_01',x,z); T_(r,'long_life_food',.4,.5); FC(MB,x-1.15,z,PI/2); FC(MB,x+1.15,z+.1,-PI/2); }   // break room tables
+    for(const x of [312.6,319.6]) for(const z of [61.4,69.4]){ const d=FC('metal_office_desk',x,z,PI,{recolor:PROP_BENCH}); T_(d,'television_02',.2,.5,{turn:PI}); T_(d,'binder_notebook',.65,.5,{turn:.3}); T_(d,'desk_lamp_arm_01',.93,.6); FC(MB,x+.1,z+1.2,PI+.2); }   // office desks in two rows
+    for(const z of [61,69.6,72]) for(const x of [330.5,331.6,332.7,336,337.1]){ FC('Shelf_01',x,z,0); FC('Shelf_01',x,z-.3,PI); }   // parts store aisles
+    for(const x of [327.2,328,328.8]) FC(PCR,x,65,x%1); { const c=FC('wooden_crate_01',339,64,0,WC); T_(c,'wooden_crate_01',.5,.5,{scale:.8,turn:.2}); }
+    for(const [x,z,r] of [[306,-12,PI/2],[306,-13.4,PI/2],[302.2,-23,0]]) FC('industrial_pastic_container',x,z,r); for(const [x,z] of [[306.8,-21],[307.6,-21.4],[306.9,-22.1],[307.9,-22.3]]) FC('cardboard_box_01',x,z,x,BOX);
+    for(const [x,z] of [[313.4,-19.4],[313.4,-12.2],[320.8,-13]]){ const t=FC('painted_wooden_table',x,z,PI/2,DS); T_(t,'circuit_board',.2,.5); T_(t,'bench_vice_01',.55,.5); T_(t,'spray_paint_bottles',.88,.5); FC('metal_stool_02',x+1,z+.3); if(z===-12.2) brokenDrone(t); }   // work islands
+    for(let z=-22;z<74;z+=9.5){ if(z>16&&z<33) continue; const s=Math.round(z)%2?'x0':'x1'; F('painted_wooden_bench','RCF',s,z); F('potted_plant_04','RCF',s,z+1.9,{scale:3}); F(['cardboard_box_01','drawer_cabinet','barrel_03'][Math.abs(Math.round(z))%3],'RCF',s==='x0'?'x1':'x0',z+4,Math.abs(Math.round(z))%3?{}:BOX); } }
+  // main room: sorted piles and a line of bins leading to the machine
+  { for(const [x,z] of [[313.6,19.2],[317.2,19.2],[320.8,19.2],[313.6,30.6],[317.2,30.6],[320.8,30.6]]) FC('industrial_pastic_container',x,z,z<25?0:PI,{scale:1.5});
+    for(const [x,z,r] of [[336.6,40.6,0],[337.7,40.9,1],[336.9,41.8,2],[338.4,42.1,.4]]) FC('old_tyre',x,z,r); for(const [x,z] of [[301.4,40.4],[302.3,40.8],[301.6,41.5],[302.9,41.8],[301.3,42.6],[303.4,40.7]]) FC('trashbag',x,z,x*z,{col:false}); for(const [x,z,r] of [[336.2,14.4,.2],[336.9,14.6,1.3],[336.3,15.3,.7],[337.4,15.5,0],[337.6,14.1,2]]) FC(PCR,x,z,r);
+    for(const [x,z] of [[309.4,51.6],[310.6,51.9],[309.7,50.4],[325.2,51.4],[326.5,51.7]]) FC('cardboard_box_01',x,z,x%1,BOX); FC('standing_chalkboard_01',324.6,29.4,-PI/2); F('fire_alarm','RCM','x0',29,{y:1.4,col:false}); FW('wall_clock','RCM','x1',24.9,4.2); FC('hand_truck',311.2,8,.8,{col:false}); F('painted_wooden_bench','RCM','x0',46); F('metal_trash_can','RCM','x0',17.6); FC('Barrel_01',316.6,24.9,0); FC('Barrel_01',309.8,40.4,1); FC('Barrel_01',330,8,2); }
+  // the outside power box: a generator, fuel and a lamp, so you can spot it from the yard
+  { flat('concrete_pavement',308.4,316.2,-30.2,-26.15,.01,2); FC('portable_generator',314.4,-27.4,PI); FC('barrel_03',309.4,-26.9); FC('barrel_03',310.2,-27.1); FC('metal_jerrycan',313.2,-26.9,2.8); FC(PCR,315.6,-27,.2); const h=dims('garden_hose_wall_mounted_01',{},PI); prop('garden_hose_wall_mounted_01',null,310.6,1.1,-26.17-h.max.z,PI,{},false); const l=dims('industrial_wall_lamp',{},PI); prop('industrial_wall_lamp',null,312,2.35,-26.17-l.max.z,PI,{},false);
+    rcBeacon=new THREE.MeshBasicMaterial({color:0xff3020}); const s=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),rcBeacon); s.position.set(312,2.12,-26.3); scene.add(s); rcGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xff3020,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9})); rcGlow.scale.setScalar(1.6); rcGlow.position.set(312,2.12,-26.5); scene.add(rcGlow);
+    const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[314.2,.5,-27],[313.6,.04,-26.7],[312.6,.05,-26.6],[312.05,.4,-26.25],[312,.95,-26.24]].map(p=>new THREE.Vector3(...p))),20,.025,6),new THREE.MeshStandardMaterial({color:0x151515,roughness:.8})); scene.add(cable); }
+  toArea(RC,n0);
+  // ---- the warehouse
+  { F('painted_wooden_nightstand','A','x0',25.4); F('trashbag','A','x1',28,{col:false}); F('potted_plant_04','A','z0',-16.5,{scale:2.5}); FW('fire_alarm','A','x1',21.6,1.4);
+    F('painted_wooden_bench','LH','z1',5.6); F('potted_plant_04','LH','z1',12,{scale:3}); F('drawer_cabinet','LH','z1',14.2); F('metal_trash_can','LH','z1',16.4); FW('fire_alarm','LH','z0',1.5,1.4); FW('wall_clock','LH','z0',10,2.2);
+    F('Shelf_01','ST','x1',2); F('industrial_storage_cart','ST','x1',-9); F(PCR,'ST','x1',6); F(PCR,'ST','x0',7); F('wooden_bucket_01','ST','x0',16);
+    F('painted_wooden_bench','RH','z0',-10); F('cardboard_box_01','RH','z1',2,BOX); F(PCR,'RH','z0',-1.4); FW('fire_alarm','RH','z0',1.2,1.4); FW('wall_clock','RH','z0',-12,2.2); F('potted_plant_04','RH','z0',-18,{scale:3});
+    { const d=F('metal_office_desk','B','x1',-29,{recolor:PROP_BENCH}); T_(d,'television_02',.15,.5); T_(d,'classic_laptop',.6,.5); FC(MB,-8.4,-29,-PI/2); const c=FC('modern_coffee_table_01',-15.2,-29,0); T_(c,'clipboard',.4,.5,{turn:.3}); FC('modern_arm_chair_01',-16.9,-29,PI/2); FC('modern_arm_chair_01',-13.6,-29,-PI/2); F('wooden_display_shelves_01','B','x1',-25.4,{turn:-PI/2}); F('standing_chalkboard_01','B','z0',-18); F('potted_plant_04','B','x0',-22,{scale:3}); F('metal_trash_can','B','z0',-11); }
+    F('Shelf_01','C','z1',4.6); F('worn_metal_rack','C','x1',-29); F('old_tyre','C','z1',7.4); F(PCR,'C','x0',-21.9); F('wooden_bucket_01','C','z1',-4.6);
+    F('Shelf_01','D','x0',-23.6); F('Shelf_01','D','x0',-22.4); F('cardboard_box_01','D','x1',-28.4,BOX); F('cardboard_box_01','D','x1',-20,BOX); F(PCR,'D','z1',16.4); F(PCR,'D','z1',17.2); F('barrel_03','D','z1',21.4); F('barrel_03','D','z1',22.3);
+    F('steel_frame_shelves_02','BR','x0',-28.4,{scale:.1}); F('cardboard_box_01','BR','x0',-18.6,BOX); F('korean_fire_extinguisher_01','BR','x0',-15,{col:false}); F('metal_trash_can','BR','z0',36);
+    F('metal_stool_02','E','x1',2); F('industrial_storage_cart','E','x1',-3); F('cardboard_box_01','E','x0',6,BOX); F('cardboard_box_01','E','x0',7.2,BOX); F(PCR,'E','x0',15.4); FW('wall_clock','E','x0',3,2.2); F('potted_plant_04','E','x0',-10,{scale:3}); F('metal_trash_can','E','x1',18);
+    F('industrial_storage_cart','WH','z1',0); F('Shelf_01','WH','z1',-4); F('cardboard_box_01','WH','z0',2,BOX); F('cardboard_box_01','WH','z0',3.2,BOX); F(PCR,'WH','z0',5); F(PCR,'WH','x0',2.4); F('barrel_03','WH','x0',5); F('barrel_03','WH','x0',5.9); F('standing_chalkboard_01','WH','z1',11.4); FW('fire_alarm','WH','z1',9.8,1.4); FW('wall_clock','WH','z0',0,4); F('trashbag','WH','z0',-3,{col:false}); F('metal_trash_can','WH','z1',2.6);
+    FC(MB,28.4,-10,.6,{},ATTIC_Y); FC('cardboard_box_01',29,2,.4,BOX,ATTIC_Y); FC('cardboard_box_01',34.5,3,1.1,BOX,ATTIC_Y); FC('boombox',34.6,-13,-1,{scale:.7},ATTIC_Y); FC('old_tyre',28.6,-22,0,{},ATTIC_Y); FC('trashbag',35,15,0,{col:false},ATTIC_Y); FC(PCR,28.6,10,.3,{},ATTIC_Y); }
+  // ---- the houses
+  { const v=F('small_wooden_table_01','HA1','x1',81.6); T_(v,'television_02',.5,.5); F('potted_plant_04','HA1','x0',86,{scale:3}); F('vintage_cabinet_01','HA1','z1',-15.6); F('painted_wooden_nightstand','HA1','x0',79.6);
+    const n=F('painted_wooden_nightstand','HA2','x0',90.4); T_(n,'ceramic_vase_01',.5,.5); F('painted_wooden_cabinet','HA2','x0',88.6); const k=F('painted_wooden_table','HA2','x1',94,DS); T_(k,'vintage_microwave',.2,.5,MW); F('metal_trash_can','HA2','z1',-9.4); FW('wall_clock','HA2','z1',-16,2.1);
+    F(PCR,'HAG','x1',84); F('wooden_bucket_01','HAG','x1',88.5); F('metal_jerrycan','HAG','x1',93.4); F('hand_truck','HAG','x0',88,{col:false});
+    const w=F('small_wooden_table_01','HB1','x0',81); T_(w,'television_02',.5,.5); F('sofa_02','HB1','x1',79.6); FC('modern_coffee_table_01',41,81,0); F('potted_plant_04','HB1','z1',36.5,{scale:3}); F('vintage_cabinet_01','HB1','z1',39);
+    const q=F('painted_wooden_nightstand','HB2','x1',89.6); T_(q,'Lantern_01',.5,.5); F('painted_wooden_cabinet','HB2','x1',88.2); const u=F('painted_wooden_table','HB2','z1',36,DS); T_(u,'vintage_microwave',.15,.5,MW); T_(u,'ceramic_vase_01',.85,.5); F('metal_trash_can','HB2','z1',31.4);
+    F('Shelf_01','HBG','x0',86); F('Shelf_01','HBG','x0',87.2); F('old_tyre','HBG','x0',89.6); F('old_tyre','HBG','x0',90.8); F('industrial_storage_cart','HBG','x1',94); F('wooden_bucket_01','HBG','z0',28.4);
+    const g=F('painted_wooden_nightstand','HN','x1',18.6); T_(g,'ceramic_vase_01',.5,.5); const s=F('small_wooden_table_01','HN','z1',-43.4); T_(s,'television_02',.5,.5); F('metal_trash_can','HN','x0',23.2); F('sofa_02','HN','z0',-46.6);
+    F('Shelf_01','BS','x0',20.6); F(PCR,'BS','x1',18.4); F('barrel_03','BS','z0',-45); F('wooden_bucket_01','BS','x1',14.8);
+    const TB=(f,x,z,y,r=0,o={})=>FC(f,x,z,r,o,y); TB(PCR,-79.4,21.2,0,.3); TB('cardboard_box_01',-79.2,14.9,0,.2,BOX); TB('television_02',-79.4,20.6,TW.fh,PI/2); TB(MB,-77.6,20.4,TW.fh,-1.9); TB('potted_plant_04',-79.4,15,TW.fh,0,{scale:3}); TB('trashbag',-79.3,21.2,2*TW.fh,0,{col:false}); TB('metal_stool_02',-78.8,17.8,2*TW.fh); }
+  { const set=(x,z,n,top)=>{ const r=FC('round_wooden_table_01',x,z); if(!r) return; T_(r,top,.5,.5,top==='boombox'?{scale:.7}:{}); for(let i=0;i<n;i++){ const a=i/n*PI*2+.5; FC(MB,x+Math.cos(a)*1.45,z+Math.sin(a)*1.45,Math.atan2(-Math.cos(a),-Math.sin(a))); } };   // tables with chairs in the bigger rooms
+    set(-12.6,82.6,3,'ceramic_vase_01'); set(37,92.4,3,'long_life_food'); set(-46.6,17.4,2,'long_life_food'); set(-12.2,22.4,3,'boombox'); set(81.6,87.4,2,'clipboard');
+    { const c=FC('modern_coffee_table_01',35.6,82.4,PI/2); T_(c,'potted_plant_04',.5,.5); FC('modern_arm_chair_01',35.6,84,PI); FC('modern_arm_chair_01',33.9,82.4,PI/2); }
+    for(const [x,z] of [[77.6,87],[86.4,87.6]]){ const w=FC('wooden_crate_01',x,z,.1,WC); T_(w,'plastic_crate_02',.5,.5); FC('wooden_crate_01',x+1.2,z,0,WC); FC('cardboard_box_01',x+.3,z+1.2,.2,BOX); }
+    for(const x of [132.6,141.4]){ const t=FC('painted_wooden_table',x,-31.6,0,DS); T_(t,'bench_vice_01',.1,.5); T_(t,'retro_multimeter',.45,.5); T_(t,'spray_paint_bottles',.8,.5); FC('metal_stool_02',x,-30.5); } }
+  // ---- the shops
+  { F('potted_plant_04','VS','z0',84.6,{scale:3}); F('wooden_display_shelves_01','VS','x1',84,{turn:-PI/2}); F('standing_chalkboard_01','VS','z0',80); F('vintage_cabinet_01','VS','x0',89); F(PCR,'VS','x0',92.8); F('wooden_bucket_01','VS','x1',90);
+    F('Shelf_01','GS','z0',146.5); F('metal_stool_02','GS','z1',130); F('industrial_storage_cart','GS','z0',133); F('potted_plant_04','GS','x0',-33.2,{scale:3}); F('standing_chalkboard_01','GS','z0',139); F(PCR,'GS','z1',141); F('metal_trash_can','GS','x0',-30); }
+  // ---- the tunnels
+  n0=scene.children.length;
+  { F('industrial_storage_cart','R1','z0',104); F('barrel_03','R1','x1',24.6); F('barrel_03','R1','x1',25.6); { const c=F('wooden_crate_01','R1','z1',99,WC); T_(c,'wooden_crate_01',.5,.5,{scale:.8,turn:.1}); } F(PCR,'R1','x0',14); F('old_tyre','R1','z1',109.6); F('modular_industrial_pipes_01','R1','z0',98,{names:['modular_industrial_pipes_01_pipe01']});
+    F('Shelf_01','R2','z0',63); F('Shelf_01','R2','z0',64.2); F('metal_trash_can','R2','x1',14); F('cardboard_box_01','R2','x1',25,BOX); F('cardboard_box_01','R2','x1',26.4,BOX); F(MB,'R2','z1',67.4); F(PCR,'R2','z0',73.6); F('barrel_03','R2','x0',14);
+    F('old_military_compressor','R3','x1',14.6); F('Shelf_01','R3','z1',27.6); F('barrel_03','R3','z0',38); F(PCR,'R3','x0',24.6); F('wooden_bucket_01','R3','x0',26.4); F('hand_truck','R3','z1',38.4,{col:false}); F('cardboard_box_01','R3','z0',26,BOX);
+    F(PCR,'NK','x0',22.1); F('trashbag','NK','z1',-18.8,{col:false}); }
+  toUG(n0);
+}
 function buildSouth(){
   SF=southArea(()=>camera.position.x>112&&!underAt(camera.position)); RC=southArea(()=>camera.position.x>222);
   const LM=southArea(()=>!underAt(camera.position)); let n0=scene.children.length; const S=SOUTH, t=.5;
@@ -810,8 +914,8 @@ function buildSouth(){
   wall('z',299,-26,-4,3.4,[door(-15)]); wall('z',299,-4,54,7,[door(24,4,3)]); wall('z',299,54,76,3.4,[door(65)]);
   for(const z of [-4,54]) wall('x',z,299,342,7,[door(304),door(317),door(333)]);
   for(const x of [309,325]){ wall('z',x,-26,-4,3.4); wall('z',x,54,76,3.4); }
-  EXT_MAT=null; for(const k of ['RCF','RCM','RW1','RW2','RW3','RE1','RE2','RE3']) ceiling(ROOMS[k]);
-  flat('asphalt_02',282,347.9,-36,86,-.012); flat('garage_floor',292,342,-26,76,.012,3);
+  EXT_MAT=null; EXT_MAT=wallMat('worn_plaster_wall'); wall('x',-15,325,342,3.4,[door(332)]); wall('z',336.2,-26,-15,3.4,[door(-17.2,1.8)]); EXT_MAT=null; for(const k of ['RCF','RCM','RW1','RW2','RW3','RE1','RE2','RE3']) { ceiling.mat=wallMat('concrete_wall_004'); ceiling(ROOMS[k]); ceiling.mat=null; }
+  flat('asphalt_02',282,347.9,-36,86,-.012); flat('garage_floor',292,342,-26,76,.012,3); flat('wood_floor',325,342,-26,-15,.016,2.5); flat('large_grey_tiles',299,309,54,76,.016,2.5); flat('old_wood_floor',309,325,54,76,.016,2.5); flat('concrete_pavement',292,299,-26,76,.015,2.5);   // each room its own floor
   rcStrip=new THREE.MeshBasicMaterial({color:0x15171a}); const beam=new THREE.MeshStandardMaterial({color:0x3a3f47,metalness:.6,roughness:.5});
   for(let z=2;z<=50;z+=8){ const b=new THREE.Mesh(new THREE.BoxGeometry(42.6,.45,.4),beam); b.position.set(320.5,6.76,z); scene.add(b); const l=new THREE.Mesh(new THREE.BoxGeometry(36,.06,.25),rcStrip); l.position.set(320.5,6.96,z+4>53?z-4:z+4); scene.add(l); }
   for(const [x,z] of [[304,65],[317,65],[333,65],[304,-15],[317,-15],[333,-15],[295.5,0],[295.5,24],[295.5,50]]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.3,.07,4),rcStrip); l.position.set(x,3.36,z); scene.add(l); }
@@ -830,7 +934,7 @@ function buildSouthProps(){
     const col=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.9,16),steel); col.position.set(330.2,6,25); scene.add(col); colliders.push(new THREE.Box3().setFromObject(col));   // exhaust up to the roof
     rcLamp=new THREE.MeshBasicMaterial({color:0xff3020}); const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),rcLamp); lamp.position.set(327.7,3.1,22.6); scene.add(lamp);
     const h=dims('trash_dumpster',{},-Math.PI/2); rcMachine=addContainer('recycler',327.72-h.max.x,.25,25.4,-Math.PI/2,[]);
-    const u=dims('utility_box_02',{},-Math.PI/2); rcMPower=addContainer('mpower',327.78-u.max.x,.25,22.75,-Math.PI/2,[]); rcMPower.grid.only='battery';
+    const u=dims('utility_box_02',{},-Math.PI/2); rcMPower=addContainer('mpower',327.78-u.max.x,.25,22.75,-Math.PI/2,[]); rcMPower.grid.only='battery'; rcMachine.grid.noGuns=true;
     prop('modular_industrial_pipes_01',['modular_industrial_pipes_01_pipe01'],332.8,0,29.5,0,{},true); }
   // junk waiting to be recycled, and cover
   const J=(f,x,z,r=0,o={},c=true,y=.012)=>prop(f,null,x,y,z,r,o,c);
@@ -848,7 +952,6 @@ function buildSouthProps(){
       [301,59.5],[301,61.1],[301,59.5,1.6],[307.6,66],[315,65],[316.6,65],[315,66.6],[315,65,1.6],[322.5,70],[333,65],[334.6,65],[333,66.6],[333,65,1.6],   // west rooms
       [301,-10],[301,-8.4],[301,-10,1.6],[307.6,-18.5],[317,-15],[318.6,-15],[317,-16.6],[317,-15,1.6],[311.5,-7]]) crate(x,y||0,z);   // east rooms
     toArea(RC,n0); mergeStatic(TO_MERGE.splice(t0)); }
-  { const tb=J('WoodenTable_02',333,-14.6,0); ON(tb,'vintage_radio_transceiver',.7,.5); J('WoodenChair_01',333,-13.6,Math.PI,{scale:.55}); }
   // loot
   CW('crate','RCF','z1',295.5,['ammo762','ammo762','bandage']); W('metal_trash_can','RCF','z0',295);
   CW('crate','RW1','z1',303,['ammo762','ammo762','ammo9','sardines']); CW('desk','RW1','x1',60,['scrap'],['toolbox',['bandage','leather']]); W('drawer_cabinet','RW1','x1',71);
@@ -858,12 +961,13 @@ function buildSouthProps(){
   CW('crate','RE2','x0',-21,['ammo762','ammo762','ammo9','bandage']); CW('desk','RE2','z0',318,['scrap'],['toolbox',['bandage','bandage','battery']]); W('tool_cart','RE2','x1',-12);
   CW('crate','RCM','x1',46,['ammo762','ammo762','bandage','medkit']);
   // the base room: bed, workbench, storage rack
-  W('old_bed_frame','RE3','x1',-22); realBench('RE3','z0',331); CW('shelf','RE3','z0',334.6,[]); CW('chest','RE3','x0',-9,['medkit','chili']); W('WoodenChair_01','RE3','x0',-14,{scale:.55}); W('Lantern_01','RE3','x1',-18,{},false);
+  W('old_bed_frame','RE3','x1',-22); realBench('RE3','z0',331); CW('shelf','RE3','z0',334.6,[]); CW('chest','RE3','x0',-9,['medkit','chili']);
   toArea(RC,n0); paintDumpsters(RC.g);
 }
-function recycleAll(){ if(!machineOn()) return; const n=rcMachine.grid.items.length; if(!n) return; rcMachine.grid.items.length=0; gainXP(5*n); playSnd('open_metal',.9); noiseBurst(1.1,500,.35); note(`Recycled ${n} item${n>1?'s':''}: +${5*n} XP`); renderInv(); }
-function renderRecycler(){ const n=rcMachine.grid.items.length, on=machineOn(); $('sideTip').textContent=on?'Every item gives 5 XP.':'No power. Put 4 batteries in the box on its right.';
-  const b=document.createElement('button'); b.className='sbtn'; b.disabled=!on||!n; b.textContent=n?`Recycle ${n} item${n>1?'s':''} (+${5*n} XP)`:'Recycle'; b.onclick=recycleAll; recEl.appendChild(b); }
+const canRecycle=i=>!ITEMS[i.type].weapon&&!(ITEMS[i.type].ammo&&(i.rounds??0)<ITEMS[i.type].ammo), recycleXP=i=>i.type==='medkit'?20:10;   // ammo: full boxes only
+function recycleAll(){ if(!machineOn()) return; const g=rcMachine.grid, l=g.items.filter(canRecycle), n=l.length, xp=l.reduce((a,i)=>a+recycleXP(i),0); if(!n) return; for(const i of l) g.items.splice(g.items.indexOf(i),1); gainXP(xp); playSnd('open_metal',.9); noiseBurst(1.1,500,.35); note(`Recycled ${n} item${n>1?'s':''}: +${xp} XP`); renderInv(); }
+function renderRecycler(){ const all=rcMachine.grid.items, l=all.filter(canRecycle), n=l.length, xp=l.reduce((a,i)=>a+recycleXP(i),0), on=machineOn(); $('sideTip').textContent=!on?'No power. Put 4 batteries in the box on its right.':all.some(i=>!canRecycle(i))?'Only full ammo boxes can be recycled.':'10 XP per item, 20 for a medkit. No guns.';
+  const b=document.createElement('button'); b.className='sbtn'; b.disabled=!on||!n; b.textContent=n?`Recycle ${n} item${n>1?'s':''} (+${xp} XP)`:'Recycle'; b.onclick=recycleAll; recEl.appendChild(b); }
 
 // the crater field (past the south wall) and the ditch strip (past the alley wall)
 function buildOuterLands(){
@@ -978,7 +1082,7 @@ function mergeProps(){
   for(const {mat,cast,areaG,list} of groups.values()){ let geo=null; try{ geo=mergeGeometries(list); }catch(e){} if(!geo){ for(const g of list){ const m1=new THREE.Mesh(g,mat); m1.castShadow=cast; m1.receiveShadow=true; (areaG||scene).add(m1); made2.push(m1); } continue; } const mm=new THREE.Mesh(geo,mat); mm.castShadow=cast; mm.receiveShadow=true; (areaG||scene).add(mm); made2.push(mm); made++; }
   for(const m of rm) m.parent.remove(m);
   // everything placed in the world, by where it stands: updateAreas hides what the haze already hides
-  const reg=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const c=b.getCenter(new THREE.Vector3()); let tree=false; o.traverse(m=>{ if(m.isMesh&&treeMats.has(m.material)) tree=true; }); PCELLS.push({o,x:c.x,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2,tree,keep:tree&&b.min.x<150&&b.max.x>150&&b.min.z<86&&b.max.z>86}); };   // the tree house's tree stays, so the house never hangs in the air
+  const reg=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const c=b.getCenter(new THREE.Vector3()); let tree=false; o.traverse(m=>{ if(m.isMesh&&treeMats.has(m.material)) tree=true; }); PCELLS.push({side:c.x>300&&c.x<342&&(c.z>55||c.z<-5)&&c.z>-26&&c.z<76,o,x:c.x,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2,tree,small:!!(o.userData.noMerge&&o.userData.file&&(PUSH_SND[o.userData.file]||o.userData.file==='Barrel_01')),keep:tree&&b.min.x<150&&b.max.x>150&&b.min.z<86&&b.max.z>86}); };   // the tree house's tree stays, so the house never hangs in the air
   const treeMats=new Set(); MODELS.park_tree.scene.traverse(m=>{ if(m.isMesh) treeMats.add(m.material); });
   for(const o of made2) reg(o); for(const [top] of tops0) if(top.parent) reg(top);
   return made;
@@ -1146,7 +1250,7 @@ function rectPieces(x0,x1,z0,z1,holes){
 }
 function ceiling(r, holes=[], xmax){
   const x1=xmax??r.x1;
-  for(const [cx,cz,w,d] of rectPieces(r.x0,x1,r.z0,r.z1,holes)){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.3,d),ceilMat); m.position.set(cx,r.h+.15,cz); m.castShadow=true; scene.add(m); SOLIDS.push(m);
+  for(const [cx,cz,w,d] of rectPieces(r.x0,x1,r.z0,r.z1,holes)){ const m=new THREE.Mesh(ceiling.mat?boxUV(w,.3,d,4):new THREE.BoxGeometry(w,.3,d),ceiling.mat||ceilMat); m.position.set(cx,r.h+.15,cz); m.castShadow=true; scene.add(m); SOLIDS.push(m);
     const b=new THREE.Box3(new THREE.Vector3(cx-w/2,r.h,cz-d/2),new THREE.Vector3(cx+w/2,r.h+.3,cz+d/2)); b.hole=false; colliders.push(b); }   // you can walk on the roofs
   for(const h of holes) VENTS.push({x:(h[0]+h[2])/2, z:(h[1]+h[3])/2, y:r.h});
 }
@@ -1270,7 +1374,7 @@ function shotBoxes(){ if(_sbN!==colliders.length){ _sb=colliders.filter(c=>!c.ra
 function acUnit(x,y,z,r){ const along=Math.abs(Math.sin(r))>.5; solidBox(along?.95:2.1,.1,along?2.1:.95,x,y+.05,z,wallMat('concrete_pavement'),1,true); const o=prop('exterior_aircon_unit',null,x,y-.27,z,r,{},false); const b=new THREE.Box3().setFromObject(o); b.min.y=y; colliders.push(b); return o; }
 function prop(file, names, x,y,z, rotY=0, opts={}, collide=true){
   const o=part(file,names,opts); o.userData.file=file; if(file.startsWith('shrub')) o.traverse(m=>{ if(m.isMesh) m.castShadow=false; }); o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
-  if(collide){ const b=new THREE.Box3().setFromObject(o); b.hole=false; colliders.push(b); }
+  const b=new THREE.Box3().setFromObject(o); PBOX.push(b.clone()); if(collide){ b.hole=false; colliders.push(b); o.userData.col=b; }
   return o;
 }
 // crate clusters: anchor position + offsets in crate units (crates keep their size)
@@ -1300,9 +1404,7 @@ function buildProps(){
   { const b=new THREE.Box3(new THREE.Vector3(-17.1,1.6,10.75),new THREE.Vector3(-15.5,2.45,12.35)); b.hole=true; colliders.push(b); }  // 2.5 m step off the middle level
   crate(-14.7,0,11.55); crate(-14.7,1.6,11.55);                    // double crate -> top level
   for(const [ax,az,list] of CLUSTERS) for(const [dx,dz,y=0,half=0] of list) crate(ax+dx,y,az+dz,!!half);
-  const barrelMat=new THREE.MeshStandardMaterial({color:0xb2361f,metalness:.4,roughness:.6});
-  for(const [x,z] of [[7.5,4.5],[8.2,4.8],[-7.5,-4.5],[-8.1,-4.1],[1.5,-5.25],[-1.5,5.25]]){ const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,1.2,16),barrelMat); b.position.set(x,.6,z); b.castShadow=b.receiveShadow=true; scene.add(b); TO_MERGE.push(b);
-    const bb=new THREE.Box3(new THREE.Vector3(x-.45,0,z-.45),new THREE.Vector3(x+.45,1.2,z+.45)); bb.hole=true; colliders.push(bb); }
+  for(const [x,z] of [[7.5,4.5],[8.2,4.8],[-7.5,-4.5],[-8.1,-4.1],[1.5,-5.25],[-1.5,5.25]]) prop('Barrel_01',null,x,0,z,x,{scale:1.15});
   // attic: lots of big crates (cover), some stacked near the middle with half crates to climb
   const Y=ATTIC_Y;
   for(const z of [-26,-12,-8.8,0,6,12,17]) crate(24,Y,z);
@@ -1611,7 +1713,7 @@ function movePlayer(dt, canInput){
   const wantSprint = canInput && (keys.ShiftLeft||keys.ShiftRight) && keys.KeyW && !P.crouch && !ads && moving;
   P.sprinting = wantSprint && !P.exhausted && P.stam>0;
   const free = !cur() || (G.holster && G.hol>.9);   // gun holstered or hands empty
-  const speed = (P.crouch ? CROUCH : P.sprinting ? SPRINT : WALK)*(free&&!P.crouch?1.1:1);
+  const speed = (P.crouch ? CROUCH : P.sprinting ? SPRINT : WALK)*(free&&!P.crouch?1.15:1);
   if(moving) wish.normalize().multiplyScalar(ads&&!P.crouch ? speed*.6 : speed);
   const accel = P.onGround ? 12 : 3;
   P.vel.x += (wish.x-P.vel.x)*Math.min(1,accel*dt);
@@ -1626,6 +1728,7 @@ function movePlayer(dt, canInput){
   const np = P.pos.clone();
   np.x += P.vel.x*dt; slide(np,P.pos,'x');
   np.z += P.vel.z*dt; slide(np,P.pos,'z');
+  steepStep(np,P.pos,dt);
   const wasAir=!P.onGround;
   np.y += P.vel.y*dt; P.onGround=false;
   let gy=groundY(np.x,np.z,np.y); if(P.onLadder) gy=Math.min(gy,P.onLadder.y0+.05);   // a nearby ledge never catches you mid-climb
@@ -1654,7 +1757,7 @@ let starveT=0;
 function packFill(){ let u=0; for(const it of bag.items) u+=it.w*it.h; return u/(bag.cols*bag.rows); }
 function updateVitals(dt){
   // sprint lasts 12 s with an empty pack, 6 s with a full one
-  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())/1.5*dt*((!cur()||(G.holster&&G.hol>.9))?.9:1)); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }   // sprinting lasts 50% longer
+  if(P.sprinting){ P.stam=Math.max(0,P.stam-100/(12-6*packFill())/1.5*dt*((!cur()||(G.holster&&G.hol>.9))?.85:1)); P.stamDelay=1; if(P.stam<=0) P.exhausted=true; }   // sprinting lasts 50% longer
   else if(P.stamDelay>0) P.stamDelay-=dt;
   else if(P.food>0){ const moving=Math.hypot(P.vel.x,P.vel.z)>.5; P.stam=Math.min(maxStam(),P.stam+(moving?16.7:25)*.75*maxStam()/100*dt); }   // recovers 25% slower
   if(P.exhausted && P.stam>=maxStam()) P.exhausted=false;
@@ -1669,22 +1772,22 @@ function noiseBurst(dur, freq, vol, type='lowpass'){
   const a=audio(); if(!a) return; const n=a.sampleRate*dur|0, buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
   const s=a.createBufferSource(); s.buffer=buf; const f=a.createBiquadFilter(); f.type=type; f.frequency.value=freq;
-  const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start();
+  const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(out()); s.start();
 }
 // recorded gun handling sounds (OpenGameArt, CC0)
-const SND_FILES=['ak_reload','carbine_reload','sniper_reload','holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close'], SNDRAW={}, SND={};
+const SND_FILES=['ak_reload','carbine_reload','sniper_reload','holster','crawl_step','pistol_reload','rifle_reload','rifle_bolt','swap','open_metal','open_crate','open_drawer','open_shelf','door_open','door_close','explode','push_box','push_bag','push_plastic','push_chair','push_can','push_tire'], SNDRAW={}, SND={};
 const OPEN_SND={toolbox:'open_metal',chest:'open_metal',crate:'open_crate',desk:'open_drawer',shelf:'open_shelf',cabinet:'open_drawer',bag:'open_crate'};
 function loadSounds(){ return Promise.all([...SND_FILES,'drone_loop','hum_loop','vendor_loop'].map(n=>fetch('sounds/'+n+(n.endsWith('_loop')?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>{ SNDRAW[n]=b; }).catch(()=>{}))); }
 function decodeSounds(){ const a=audio(); if(!a) return; for(const n in SNDRAW){ const b=SNDRAW[n]; delete SNDRAW[n]; a.decodeAudioData(b).then(x=>{ SND[n]=x; }).catch(()=>{}); } }
-function playSndAt(n,vol,rate){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return; const s=a.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(a.destination); s.start(); }
+function playSndAt(n,vol,rate){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return; const s=a.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(out()); s.start(); }
 function playSnd(n,vol=1,delay=0){ const a=audio(); if(!a) return; decodeSounds(); const b=SND[n]; if(!b) return;
-  const s=a.createBufferSource(); s.buffer=b; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(a.destination); s.start(a.currentTime+delay); }
+  const s=a.createBufferSource(); s.buffer=b; const g=a.createGain(); g.gain.value=vol; s.connect(g).connect(out()); s.start(a.currentTime+delay); }
 // ambient: a low building hum, and a buzz on each drone that comes from where it is
 let hum=null;
 function loopSrc(buf,rate=1){ const a=audio(); const s=a.createBufferSource(); s.buffer=buf; s.loop=true; s.playbackRate.value=rate; s.start(a.currentTime+Math.random()*.2); return s; }
 function updateAmbient(dt){
   const a=actx; if(!a||!SND.hum_loop||!SND.drone_loop) return;
-  if(!hum){ const g=a.createGain(); g.gain.value=0; loopSrc(SND.hum_loop,.8).connect(g).connect(a.destination); hum={g}; }
+  if(!hum){ const g=a.createGain(); g.gain.value=0; loopSrc(SND.hum_loop,.8).connect(g).connect(out()); hum={g}; }
   const room=roomAt(P.pos.x,P.pos.z,P.pos.y+1); const want=state==='play'||state==='inv' ? (room==='WH'?.22:room==='AT'?.16:['A','LH','ST','RH','B','C','D','BR','E'].includes(room)?.09:0) : 0;
   hum.g.gain.value += (want-hum.g.gain.value)*Math.min(1,dt*2);
   const L=a.listener; const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion), upv=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
@@ -1694,14 +1797,14 @@ function updateAmbient(dt){
   const camUnder=camera.position.y<-1.2 && !!underAt(camera.position);
   for(const v of VENDORS){   // the shop robots hum quietly
     if(!v.snd){ if(!SND.vendor_loop) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:1,rolloffFactor:1,maxDistance:7});
-      const g=a.createGain(); g.gain.value=0; loopSrc(SND.vendor_loop,.9).connect(g).connect(pn).connect(a.destination); v.snd={g,pn}; if(pn.positionX){ pn.positionX.value=v.x; pn.positionY.value=1.2; pn.positionZ.value=v.z; } else pn.setPosition(v.x,1.2,v.z); }
+      const g=a.createGain(); g.gain.value=0; loopSrc(SND.vendor_loop,.9).connect(g).connect(pn).connect(out()); v.snd={g,pn}; if(pn.positionX){ pn.positionX.value=v.x; pn.positionY.value=1.2; pn.positionZ.value=v.z; } else pn.setPosition(v.x,1.2,v.z); }
     v.snd.g.gain.value=(state==='play'||state==='inv')?.35:0; }
   for(const d of drones){
     if(d.turret||d.crawler||d.walker) continue;
     const dd2=d.g.position.distanceToSquared(camera.position);
     if(d.snd && dd2>28*28){ stopDroneSound(d); continue; }   // out of earshot: stop the loop altogether
     if(!d.snd){ if(dd2>24*24) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:1.8,rolloffFactor:1,maxDistance:22});   // silent past 22 m
-      const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:d.swarm?2.4:1.45); src.connect(g).connect(pn).connect(a.destination); d.snd={src,g,pn}; }
+      const g=a.createGain(); g.gain.value=0; const src=loopSrc(SND.drone_loop,d.hunter?1.75:d.swarm?2.4:1.45); src.connect(g).connect(pn).connect(out()); d.snd={src,g,pn}; }
     const p=d.g.position, pn=d.snd.pn; if(pn.positionX){ pn.positionX.value=p.x; pn.positionY.value=p.y; pn.positionZ.value=p.z; } else pn.setPosition(p.x,p.y,p.z);
     d.snd.g.gain.value = (state==='play'||state==='inv') && d.g.visible && (!!d.under)===camUnder ? (d.swarm?.3:.55) : 0;
   }
@@ -1711,7 +1814,7 @@ function tone(f1,f2,dur,vol,type='square'){
   const a=audio(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type=type;
   o.frequency.setValueAtTime(f1,a.currentTime); o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+dur);
   g.gain.setValueAtTime(vol,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);
-  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+dur);
+  o.connect(g).connect(out()); o.start(); o.stop(a.currentTime+dur);
 }
 const sfx = {
   shot(){ noiseBurst(.32,1600,.75); tone(150,45,.2,.35,'triangle'); },
@@ -1769,7 +1872,7 @@ const ITEMS = {
 const WEAPONS = {
   pistol:{ammo:'ammo9', mag:15, dmg:1, falloff:null, delay:.25, reload:1.5, recoil:.045, bloomAdd:2, bloomMax:7, kick:1, spread:{stand:2.2,walk:3.5,sprint:5,air:6}, adsMul:.3, sound:'shot'},
   carbine:{ammo:'ammo762', mag:25, dmg:2, falloff:null, delay:.085, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.028, kick:.7, bloomAdd:1, bloomMax:4.5, spread:{stand:1.5,walk:2.6,sprint:5,air:6}, adsMul:.4, sound:'rifle'},
-  sniper: {ammo:'ammo762', mag:5, dmg:6, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:3.5,walk:4.5,sprint:6,air:7}, adsMul:.004, sound:'rifle'},
+  sniper: {ammo:'ammo762', mag:5, dmg:8, falloff:null, delay:1.2, reload:3.4, recoil:.15, kick:1.6, spread:{stand:3.5,walk:4.5,sprint:6,air:7}, adsMul:.004, sound:'rifle'},
   rifle: {ammo:'ammo762', mag:30, dmg:2.5, falloff:null, delay:.1, reload:2.3, reloadEmpty:2.6, auto:true, recoil:.032, kick:.8, bloomAdd:1.1, bloomMax:5, spread:{stand:2,walk:2.8,sprint:5,air:6}, adsMul:.15, sound:'rifle'},
 };
 function countAll(t){   // every one you have anywhere: attached, carried, stored, or lying on the ground
@@ -1869,7 +1972,7 @@ function fitsIn(g,x,y,w,h,ignore){
   for(const it of g.items){ if(it===ignore) continue; if(x<it.x+it.w && x+w>it.x && y<it.y+it.h && y+h>it.y) return false; }
   return true;
 }
-function allowed(g,type){ return !g.only || g.only===type; }
+function allowed(g,type){ return (!g.only || g.only===type) && !(g.noGuns && ITEMS[type].weapon); }
 function newItem(type, extra={}){ const it={id:uid++,type,...extra}; if(ITEMS[type].ammo&&it.rounds==null) it.rounds=ITEMS[type].ammo; if(ITEMS[type].weapon&&it.mag==null) it.mag=0; return it; }
 function autoPlaceIn(g,obj){
   if(!allowed(g,obj.type)) return null; const d=ITEMS[obj.type];
@@ -2632,10 +2735,12 @@ function shoot(){
   if(RTARGETS.length && Math.abs(origin.x-137)<40 && Math.abs(origin.z+42)<40){   // range targets: knocked flat, no XP
     const th=ray.intersectObjects(RTARGETS.filter(t=>!t.down).map(t=>t.board),false);
     if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); hitTarget(t,w.type); hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
+  const pushHit=()=>{ const h=shotPush(ray.ray,best); if(h){ spawnSparks(h.p,4,0xd8c8a8,.4,.35,.14); return true; } return false; };
   const dh=ray.intersectObjects(drones.flatMap(d=>d.head?[d.head,d.hitbox]:[d.hitbox]),false);
   if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object||x.head===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.3:1)*(PERK.has('pierce')&&(d.walker||d.turret)?1.3:1); if(d.head===dh[0].object) dmg*=2;   // headshots count double
     if(S.falloff){ const [n,f,m]=S.falloff; const t=THREE.MathUtils.clamp((dh[0].distance-n)/(f-n),0,1); dmg*=1-(1-m)*t; } damageDrone(d,dmg); hitT=.15; }
-  else if(bestP){ spawnSparks(bestP, 5, 0xffe0a0, .5, .4, .18);
+  else if(pushHit()){}
+  else if(bestP){ if(bestBox.barrel) hitBarrel(bestBox.barrel,w.type==='sniper'?2:1); spawnSparks(bestP, 5, 0xffe0a0, .5, .4, .18);
     if(bestBox==='floor') bulletHole(bestP,new THREE.Vector3(0,1,0)); else if(bestBox.hole && !bestBox.grate) bulletHole(bestP,boxNormal(bestBox,bestP)); }
   updateHUD();
 }
@@ -2722,7 +2827,8 @@ function makeDrone(pts, hunter=false, entry=null, swarm=false){
 function makeTurret(x,z,o={}){
   const y=o.y??groundAt(x,z), g=new THREE.Group(); g.position.set(x,y,z); if(o.s) g.scale.setScalar(o.s);
   const m=MODELS.turret.scene.clone(true); const s=2.3/4.64; m.scale.setScalar(s); m.position.set(-.14*s,0,0);
-  m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); g.add(m);
+  if(o.red&&!makeTurret.red) m.traverse(q=>{ if(q.isMesh){ makeTurret.red=q.material.clone(); makeTurret.red.color.setRGB(1.25,.2,.14); } });   // the south's tougher turrets are dark red
+  m.traverse(q=>{ if(q.isMesh){ if(o.red) q.material=makeTurret.red; q.castShadow=true; q.receiveShadow=true; } }); g.add(m);
   const hitbox=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.3,2.2),hitboxMat); hitbox.position.y=1.15; g.add(hitbox);
   const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL}); const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));
   glow.scale.setScalar(.5); glow.position.set(.9,1.95,0); g.add(glow);
@@ -2933,7 +3039,7 @@ function updateBolts(dt){
     const p=b.s.position; let dead=b.life<=0||p.y<groundY(p.x,p.z,p.y)||p.y>45;
     playerBox(P.pos,P.h,boltBox); boltBox.expandByScalar(.15);
     if(!dead && boltBox.containsPoint(p)){ hurtPlayer(b.dmg); dead=true; }
-    if(!dead){ for(const c of shotBoxes()) if(c.containsPoint(p)){ dead=true; spawnSparks(p,4,0xff6060,.5,.3,.2); break; } }
+    if(!dead){ for(const c of shotBoxes()) if(c.containsPoint(p)){ dead=true; if(c.barrel) hitBarrel(c.barrel,1); spawnSparks(p,4,0xff6060,.5,.3,.2); break; } }
     if(dead){ scene.remove(b.s); b.s.material.dispose(); bolts.splice(i,1); }
   }
 }
@@ -2999,28 +3105,29 @@ function spawnUnderground(){
 // ---------- the south end's bots: turrets, drones and walkers (none come back) ----------
 const WALKER_MATS={Main:[0x3b4148,.65,.45],Accent:[0x7a3b22,.4,.7],Grey:[0x565c63,.6,.5],LightGrey:[0x7d838a,.6,.5],Black:[0x14161a,.5,.5]};
 const SOUTH_TURRETS=[[222,46],[243,38],[262,8],[287,52],[287,-8],[306,6],[306,45]];
-const SOUTH_WALKERS=[[[204,45],[197,68]],[[229,54],[238,20]],[[251,4],[257,40]],[[270,15],[276,22]],[[289,12],[289,36]],[[307,12],[307,38]],[[337,6],[314,6.5]],[[304,58],[304,72]],[[304,-8],[304,-22]]];
-const SOUTH_DRONES=[[193,88],[205,74],[190,-40],[204,0],[218,70],[226,-10],[234,5],[248,62],[257,-22],[268,60],[287,72,'h'],[287,-24,'h'],[303,24,'i'],[312,38,'i'],[312,8,'i'],[322,40,'i'],[333,65,'s'],[333,-15,'s']];
+const TRAIL=(a,b)=>{ const P=smoothPath(MT_PATH,3), n=q=>P.reduce((m,p,i)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(P[m][0]-q[0],P[m][1]-q[1])?i:m,0); return P.slice(n(a),n(b)+1); };
+const SOUTH_WALKERS=[[[204,45],[197,68]],TRAIL([229,55],[238,20]),TRAIL([250,4],[257,42]),[[270,15],[276,22]],[[289,12],[289,36]],[[307,12],[307,38]],[[337,6],[314,6.5]],[[304,58],[304,72]],[[304,-8],[304,-22]]];
+const SOUTH_DRONES=[[193,88],[205,74],[190,-40],[204,0],[218,70],[226,-10],[234,5],[248,62],[257,-22],[268,60],[287,72,'h'],[287,-24,'h'],[303,24,'i'],[312,38,'i'],[312,8,'i'],[322,40,'i'],[333,65,'s'],[333.6,-9.3,'s']];
 const SOUTH_IDS=[...SOUTH_TURRETS.map((_,i)=>'ST'+i),...SOUTH_WALKERS.map((_,i)=>'W'+i),...SOUTH_DRONES.map((_,i)=>'SD'+i)];
 function spawnSouth(){
-  SOUTH_TURRETS.forEach(([x,z],i)=>{ const t=makeTurret(x,z,i>4?{range:26}:{}); t.rid='ST'+i; t.tower=true; });
+  SOUTH_TURRETS.forEach(([x,z],i)=>{ const t=makeTurret(x,z,{red:true,hp:30,...(i>4?{range:26}:{})}); t.rid='ST'+i; t.tower=true; });
   SOUTH_DRONES.forEach(([x,z,k],i)=>{ const r=k==='s'?3.2:k==='i'?3.5:k==='h'?4:5, n=k?4:6; const pts=[];
     for(let j=0;j<n;j++){ const a=j/n*Math.PI*2+i, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; pts.push([px,k==='s'?2.2:k==='i'?5.45+(j%2)*.3:groundAt(px,pz)+3.4+(j%2)*.8,pz]); }
-    const d=makeDrone(pts,k==='h'); d.rid='SD'+i; d.tower=true; });
-  SOUTH_WALKERS.forEach(([a,b],i)=>makeWalker('W'+i,a,b));
+    const d=makeDrone(pts,true); d.rid='SD'+i; d.tower=true; });
+  SOUTH_WALKERS.forEach((l,i)=>makeWalker('W'+i,l));
 }
-function makeWalker(id,a,b){
+function makeWalker(id,pts){
   const g=new THREE.Group(), m=SkeletonUtils.clone(MODELS.walker_bot.scene), s=2.35/5.3; m.scale.setScalar(s); g.add(m); const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL});
   if(!makeWalker.mats){ makeWalker.mats={}; for(const k in WALKER_MATS){ const [c,me,ro]=WALKER_MATS[k]; makeWalker.mats[k]=new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro}); } }
   m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; o.material=makeWalker.mats[o.material.name]||eyeMat; } });
   const hitbox=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.75,1.1),hitboxMat); hitbox.position.y=.9; g.add(hitbox); const head=new THREE.Mesh(new THREE.BoxGeometry(.95,.6,1),hitboxMat); head.position.y=2.08; g.add(head);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85})); glow.scale.setScalar(.55); glow.position.set(0,1.55,.55); g.add(glow);
-  const V=p=>new THREE.Vector3(p[0],groundAt(p[0],p[1]),p[1]), A=V(a), B=V(b); g.position.copy(A); scene.add(g);
+  const V=p=>new THREE.Vector3(p[0],groundAt(p[0],p[1]),p[1]), L=pts.map(V), A=L[0], B=L[1]; g.position.copy(A); scene.add(g);
   const mixer=new THREE.AnimationMixer(m), clip=n=>mixer.clipAction(MODELS.walker_bot.animations.find(c=>c.name===n)), acts={walk:clip('Walk'),run:clip('Run'),idle:clip('Idle')}; acts.walk.play();
-  const d={g,eyeMat,glow,hitbox,head,headB:m.getObjectByName('Head'),rotors:[],walker:true,tower:true,hp:25,pts:[A,B],wp:1,alert:false,lostT:0,fireT:1.5,flash:0,t:0,speed:1.7,attack:new THREE.Vector3(),atkT:0,entry:null,crumbs:[],path:[],mixer,acts,curAct:'walk',yaw:Math.atan2(B.x-A.x,B.z-A.z),rid:id,burst:0,wind:0,waitT:0,sideT:0,side:1};
+  const d={g,eyeMat,glow,hitbox,head,headB:m.getObjectByName('Head'),rotors:[],walker:true,tower:true,hp:50,pts:L,wp:1,dir:1,alert:false,lostT:0,fireT:1.5,flash:0,t:0,speed:1.7,attack:new THREE.Vector3(),atkT:0,entry:null,crumbs:[],path:[],mixer,acts,curAct:'walk',yaw:Math.atan2(B.x-A.x,B.z-A.z),rid:id,burst:0,wind:0,waitT:0,sideT:0,side:1};
   g.rotation.y=d.yaw; drones.push(d); return d;
 }
-function walkerFree(p,x,z){ if(x<SOUTH.x0+.8||x>SOUTH.x1-.8||z<SOUTH.z0+.8||z>SOUTH.z1-.8) return false; const y=groundAt(x,z);
+function walkerFree(p,x,z){ if(x<SOUTH.x0+.8||x>SOUTH.x1-.8||z<SOUTH.z0+.8||z>SOUTH.z1-.8) return false; const y=groundAt(x,z); if(y>p.y+.005&&shaped(x,z)&&slopeAt(x,z).m>STEEP*1.08) return false;
   for(const c of colliders){ if(c.rack||c.max.y<y+.35||c.min.y>y+2.25) continue; if(x>c.min.x-.55&&x<c.max.x+.55&&z>c.min.z-.55&&z<c.max.z+.55) return false; } return true; }
 function walkerStep(d,tx,tz,speed,dt){   // on foot: around obstacles, up and down slopes; true when it gets there
   const p=d.g.position; let dx=tx-p.x, dz=tz-p.z; const L=Math.hypot(dx,dz); if(L<.4) return true; dx/=L; dz/=L;
@@ -3039,7 +3146,7 @@ function updateWalker(d,dt){
   if(!d.alert){
     if(d.crumbs.length&&d.returning){ const c=d.crumbs[d.crumbs.length-1]; if(walkerStep(d,c.x,c.z,d.speed*1.3,dt)||(d.backT=(d.backT||0)+dt)>6){ d.crumbs.pop(); d.backT=0; } moving=1.3; if(!d.crumbs.length) d.returning=false; }
     else if(d.waitT>0) d.waitT-=dt;
-    else { if(walkerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed,dt)){ d.wp=1-d.wp; d.waitT=1.5; } moving=1; }
+    else { if(walkerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed,dt)){ if(d.wp+d.dir<0||d.wp+d.dir>=d.pts.length){ d.dir*=-1; d.waitT=1.5; } d.wp+=d.dir; } moving=1; }
     const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1 && !PERK.has('light');
     const front=(Math.cos(d.yaw)*(P.pos.z-p.z)+Math.sin(d.yaw)*(P.pos.x-p.x))/Math.max(.1,dist)>.35;
     if(((front && dist<(P.crouch?12:20)) || ((P.sprinting||walking) && dist<(P.sprinting?10:5))) && hasLOS(head,eye)) setAlert(d,true);
@@ -3056,7 +3163,7 @@ function updateWalker(d,dt){
     if(d.wind>0){ d.wind-=dt; if(d.wind<=0){ if(see) d.burst=2; d.shotT=0; d.fireT=1.9+Math.random()*.7; } }
     else if(d.burst>0){ d.shotT-=dt; if(d.shotT<=0){ d.shotT=.2; d.burst--; walkerFire(d,dist); } }
     else if(see && d.fireT<=0 && dist<34){ d.wind=.7; tone(220,700,.6,.07*Math.max(.2,1-dist/40),'sawtooth'); }   // the wind-up: its eye flares before it fires
-    if(d.lostT>11){ setAlert(d,false); d.returning=true; d.path.length=0; d.wind=d.burst=0; d.wp=1; d.crumbs.shift(); }
+    if(d.lostT>11){ setAlert(d,false); d.returning=true; d.path.length=0; d.wind=d.burst=0; d.crumbs.shift(); }
   }
   walkerAnim(d,moving>=2?'run':moving?'walk':'idle',moving>=2?1:moving?1.15:1); d.mixer.update(dt);
   d.g.rotation.y+=Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*6);
@@ -3155,7 +3262,7 @@ function showPerkPick(){
   later.onclick=()=>{ $('perkWrap').style.display='none'; state='play'; lockPointer(); saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`); }; box.appendChild(later);
   $('perkWrap').style.display='flex';
 }
-function applyPerk(k){ PERK.add(k);
+function applyPerk(k){ PERK.add(k); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,.22,.09,'triangle'),i*85));
   if(k==='tough') P.hp=Math.min(maxHp(),P.hp+30); if(k==='stomach') P.food=Math.min(maxFood(),P.food+30); if(k==='wind') P.stam=maxStam();
   if(k==='pockets') bag.rows=packRows(); updateHUD(); }
 
@@ -3198,7 +3305,7 @@ function updateRadio(dt){
   if(!f) return; const vol=.07*Math.max(0,1-dist/14);
   const o=a.createOscillator(), g=a.createGain(), lp=a.createBiquadFilter(); o.type='triangle'; o.frequency.value=f; lp.type='bandpass'; lp.frequency.value=900; lp.Q.value=.7;
   const t=a.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0005,t+len*.42*.95);
-  o.connect(lp).connect(g).connect(a.destination); o.start(t); o.stop(t+len*.42);
+  o.connect(lp).connect(g).connect(out()); o.start(t); o.stop(t+len*.42);
   if(Math.random()<.3) noiseBurst(.15,2500,vol*.4,'highpass');
 }
 
@@ -3210,7 +3317,7 @@ function saveGame(n){
   const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3','GH0','GH1',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS,...SOUTH_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
     inv:{slots:inv.slots,act:inv.act,holsters:inv.holsters,bigPack:inv.bigPack},rangeBest:RT.best,bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
-    grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
+    grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i)),barrels:BARRELS.filter(b=>b.gone).map(b=>b.key)};
   for(const c of containers){ const k='c'+keyOf(c.hb.position); S.grids[k]=c.grid.items; S.opened[k]=!!c.opened; }
   for(const i of interacts) if(i.kind==='bench') S.grids['b'+keyOf(i.hb.position)]=i.grid.items;
   for(const p of PANELS) S.grids['p'+keyOf(p.hb.position)]={items:p.grid.items,only:p.grid.only};
@@ -3224,7 +3331,7 @@ function saveGame(n){
 function loadGame(n){
   const S=slotInfo(n); if(!S || state==='loading') return;
   audio(); decodeSounds(); lockKeys(); el.title.style.display='none'; el.over.style.display='none'; el.pause.style.display='none'; el.hud.style.display='block';
-  resetGame(); removeStrays();
+  resetGame(); removeStrays(); { const g=new Set(S.barrels||[]); for(const b of BARRELS) if(g.has(b.key)) setBarrel(b,false); }
   const dead=new Set(S.dead||[]); for(const d of [...drones]) if(dead.has(d.rid)){ stopDroneSound(d); scene.remove(d.g); drones.splice(drones.indexOf(d),1); }
   const ok=i=>i&&ITEMS[i.type];
   if(S.xp) Object.assign(XP,S.xp); for(const k of S.perks||[]) PERK.add(k); fixPerks(); lastSlot=n; try{ localStorage.setItem('poe_last',n); }catch(e){}
@@ -3258,6 +3365,86 @@ function renderSlots(){
       const l=document.createElement('button'); l.className='sbtn'; l.textContent='Load'; l.disabled=!S; l.onclick=()=>loadGame(n); col.appendChild(l);
       box.appendChild(col); } }
 }
+// ---------- steep ground: hill, crater and mountain can only be climbed where they aren't too steep ----------
+const STEEP=Math.tan(40*Math.PI/180);
+const shaped=(x,z)=>x>SOUTH.x0 ? (x>MT.x0&&x<MT.x1&&z>MT.z0&&z<MT.z1) : (Math.hypot(x-CRATER.x,z-CRATER.z)<CRATER.R || (Math.abs(x-HILL.x)<HILL.rx*1.4&&Math.abs(z-HILL.z)<HILL.rz*1.4));
+const _gr={x:0,z:0,m:0};
+function slopeAt(x,z){ const e=.6; _gr.x=(groundAt(x+e,z)-groundAt(x-e,z))/(2*e); _gr.z=(groundAt(x,z+e)-groundAt(x,z-e))/(2*e); _gr.m=Math.hypot(_gr.x,_gr.z); return _gr; }
+function steepStep(np,old,dt){   // np: where you're about to be. Too steep: no going up, and you slide down
+  if(P.onLadder||!shaped(np.x,np.z)) return; const g=groundAt(np.x,np.z); if(np.y>g+.4) return; const s=slopeAt(np.x,np.z); if(s.m<=STEEP) return;
+  const ux=s.x/s.m, uz=s.z/s.m, up=(np.x-old.x)*ux+(np.z-old.z)*uz; if(up>0){ np.x-=ux*up; np.z-=uz*up; }
+  const k=Math.min(4,1.5+(s.m-STEEP)*6)*dt, q=np.clone(); q.x-=ux*k; q.z-=uz*k; q.y=Math.max(q.y,groundAt(q.x,q.z)+.02); if(!collides(q)){ np.x=q.x; np.z=q.z; } }
+
+// ---------- red barrels: two shots (one from the sniper) or a nearby blast and they blow ----------
+const BARRELS=[];
+function regBarrel(o){ const b=new THREE.Box3().setFromObject(o), c=b.getCenter(new THREE.Vector3()); let col=o.userData.col; if(!col){ col=b.clone(); colliders.push(col); } col.hole=false; const r={o,col,c,parent:o.parent,hp:2,gone:false,fuse:0,smT:0,key:keyOf(c)}; col.barrel=r; o.userData.noMerge=true; BARRELS.push(r); }
+function setBarrel(b,on){ if(on===!b.gone) { b.hp=2; b.fuse=0; return; } b.gone=!on; b.hp=2; b.fuse=0; if(on){ b.parent.add(b.o); colliders.push(b.col); } else { b.parent=b.o.parent||b.parent; b.parent.remove(b.o); const i=colliders.indexOf(b.col); if(i>=0) colliders.splice(i,1); } _sbN=-1; }
+function hitBarrel(b,n){ if(b.gone||b.fuse>0) return; b.hp-=n; if(b.hp<=0) b.fuse=.01; }
+function blowBarrel(b){
+  setBarrel(b,false); const c=b.c, R=5, dc=camera.position.distanceTo(c), v=Math.max(0,1-dc/60);
+  if(v>0){ playSndAt('explode',v,.75+Math.random()*.15); noiseBurst(.9,420,.8*v); tone(90,30,.7,.35*v,'sawtooth'); }
+  spawnSparks(c,34,0xff8a2a,1.7,.8,.8); spawnSparks(c,16,0xffe0a0,1.1,.4,.5); spawnSparks(c,12,0x555049,.6,1.4,1.1);
+  const dmg=d=>Math.max(0,1-.75*d/R);
+  for(const d of [...drones]){ const p=d.g.position.clone(); if(d.walker||d.turret) p.y+=1; const q=p.distanceTo(c); if(q<R&&drones.includes(d)&&hasLOS(c,p)) damageDrone(d,25*dmg(q)); }
+  const me=P.pos.clone().setY(P.pos.y+P.h*.6), q=me.distanceTo(c); if(q<R&&hasLOS(c,me)) hurtPlayer(40*dmg(q));
+  for(const o of BARRELS) if(!o.gone&&o!==b&&!o.fuse&&o.c.distanceTo(c)<R) { const was=o.col; const i=colliders.indexOf(was); colliders.splice(i,1); _sbN=-1; const see=hasLOS(c,o.c); colliders.push(was); _sbN=-1; if(see) o.fuse=.12+Math.random()*.2; }
+  for(const o of PUSH){ const q=o.o.position.distanceTo(c); if(q<R){ const k=(1-q/R)*9/Math.max(.3,q); o.vx+=(o.o.position.x-c.x)*k; o.vz+=(o.o.position.z-c.z)*k; o.kick=true; } }
+  alertNear(30); updateHUD(); }
+function updateBarrels(dt){ for(const b of BARRELS){ if(b.gone) continue; if(b.fuse>0){ b.fuse-=dt; if(b.fuse<=0) blowBarrel(b); continue; }
+    if(b.hp<2&&(b.smT-=dt)<=0){ b.smT=.13; if(b.c.distanceToSquared(camera.position)<1600){ const p=b.c.clone().setY(b.col.max.y); spawnSparks(p,1,0x77706a,.35,1,.45); if(Math.random()<.5) spawnSparks(p,1,0xffb050,.5,.35,.16); } } } }
+
+// ---------- light things you can shove around: no colliders, they slide, stop at walls, and tip over if hit hard ----------
+const PUSH=[], PUSH_SND={cardboard_box_01:'box',trashbag:'bag',plastic_crate_01:'plastic',plastic_crate_02:'plastic',plastic_monobloc_chair_01:'chair',WoodenChair_01:'chair',metal_stool_02:'chair',metal_trash_can:'can',wooden_bucket_01:'chair',old_tyre:'tire'}, TIPS=new Set(['plastic_monobloc_chair_01','WoodenChair_01','metal_stool_02','metal_trash_can','wooden_bucket_01']);
+function setupPush(){   // light props standing on a floor with nothing on top of them
+  const all=[]; const scan=par=>{ for(const o of par.children) if(o.userData.file) all.push(o); }; scan(scene); for(const a of AREAS) scan(a.g);
+  const boxes=all.map(o=>new THREE.Box3().setFromObject(o));
+  all.forEach((o,i)=>{ const f=o.userData.file; if(!PUSH_SND[f]) return; const b=boxes[i], s=b.getSize(new THREE.Vector3()), c=b.getCenter(new THREE.Vector3()); if(Math.max(s.x,s.z)>1.15||s.y>1.3) return;
+    const own=o.userData.col, k=own?colliders.indexOf(own):-1; if(k>=0) colliders.splice(k,1);
+    const fl=floorAt(c.x,c.z,b.min.y+.12), ok=Math.abs(fl-b.min.y)<.09 && !boxes.some((q,j)=>j!==i&&q.min.y>b.max.y-.2&&q.min.y<b.max.y+.06&&q.max.x>b.min.x&&q.min.x<b.max.x&&q.max.z>b.min.z&&q.min.z<b.max.z) && !interacts.some(t=>t.obj===o);
+    if(!ok||Math.abs(o.rotation.x)>.1){ if(k>=0) colliders.push(own); return; }
+    o.userData.noMerge=true; o.traverse(m=>{ if(m.isMesh) m.castShadow=false; });
+    PUSH.push({o,f,r:Math.max(.14,Math.min(s.x,s.z)/2),h:s.y,off:o.position.y-b.min.y,p0:o.position.clone(),q0:o.quaternion.clone(),vx:0,vz:0,tip:0,tipT:0,snd:0,moved:false}); }); _sbN=-1; }
+function resetPush(){ for(const p of PUSH) if(p.moved){ p.o.position.copy(p.p0); p.o.quaternion.copy(p.q0); p.vx=p.vz=p.tip=p.tipT=0; p.moved=false; } }
+function pushNoise(p,sp){ if(p.snd>0) return; p.snd=.4; const quiet=P.crouch&&!p.kick, d=p.o.position.distanceTo(P.pos), v=Math.min(1,sp/7)*(quiet?.2:.75)*Math.max(0,1-d/18); if(v>.02) playSndAt('push_'+PUSH_SND[p.f],v,.9+Math.random()*.2);
+  if(!quiet) for(const b of drones) if(!b.entry&&!b.alert&&!b.turret&&b.g.visible&&Math.abs(b.g.position.y-p.o.position.y)<4&&b.g.position.distanceTo(p.o.position)<8) setAlert(b,true); }
+function pushFree(p,x,z){ const y=p.o.position.y-p.off, r=p.r*.92; for(const c of colliders){ if(c.rack||c.max.y<y+.1||c.min.y>y+p.h) continue; if(x>c.min.x-r&&x<c.max.x+r&&z>c.min.z-r&&z<c.max.z+r) return false; } return Math.abs(floorAt(x,z,y+.25)-y)<.22; }
+function startTip(p,dx,dz){ if(p.tip||!TIPS.has(p.f)) return; const l=Math.hypot(dx,dz)||1; p.tip=1; p.tipT=0; p.ax=new THREE.Vector3(dz/l,0,-dx/l); p.tq=p.o.quaternion.clone(); p.base=p.o.position.y-p.off; }
+const _puQ=new THREE.Quaternion(), _puB=new THREE.Box3();
+function updatePush(dt){
+  const px=P.pos.x, pz=P.pos.z, sp=Math.hypot(P.vel.x,P.vel.z);
+  for(const p of PUSH){ const o=p.o.position; if(p.snd>0) p.snd-=dt; const dx=o.x-px, dz=o.z-pz, d2=dx*dx+dz*dz, R=P.r*.8+p.r;
+    if(d2<R*R&&P.pos.y<o.y-p.off+p.h*.8&&P.pos.y+P.h>o.y-p.off){ const d=Math.sqrt(d2)||.01, nx=dx/d, nz=dz/d, into=Math.max(0,P.vel.x*nx+P.vel.z*nz);
+      if(into>.4){ const cur=p.vx*nx+p.vz*nz; if(cur<into*1.15){ if(into-cur>1) pushNoise(p,into); if(into>5) startTip(p,nx,nz); p.vx+=nx*(into*1.15-cur); p.vz+=nz*(into*1.15-cur); P.vel.x*=.96; P.vel.z*=.96; } } }
+    if(p.tip===1){ p.tipT=Math.min(1,p.tipT+dt*3.2); const a=p.tipT*p.tipT*Math.PI/2; _puQ.setFromAxisAngle(p.ax,a); p.o.quaternion.copy(_puQ).multiply(p.tq); p.o.updateMatrixWorld(true); _puB.setFromObject(p.o); o.y+=p.base-_puB.min.y; if(p.tipT>=1){ p.tip=2; p.off=o.y-p.base; p.snd=0; pushNoise(p,4); } p.moved=true; }
+    const v=Math.hypot(p.vx,p.vz); if(v<.05){ p.vx=p.vz=0; p.kick=false; continue; }
+    p.moved=true; const st=Math.min(v,12)*dt, ux=p.vx/v, uz=p.vz/v; let hit=false;
+    if(pushFree(p,o.x+ux*st,o.z)) o.x+=ux*st; else { p.vx*=-.2; hit=true; } if(pushFree(p,o.x,o.z+uz*st)) o.z+=uz*st; else { p.vz*=-.2; hit=true; }
+    if(hit&&v>2.5) pushNoise(p,v*.7);
+    for(const q of PUSH){ if(q===p) continue; const ex=q.o.position.x-o.x, ez=q.o.position.z-o.z, e2=ex*ex+ez*ez, rr=p.r+q.r; if(e2>rr*rr||Math.abs(q.o.position.y-o.y)>.6) continue; const e=Math.sqrt(e2)||.01, k=(p.vx*ex+p.vz*ez)/e; if(k>0){ q.vx+=ex/e*k*.7; q.vz+=ez/e*k*.7; p.vx-=ex/e*k*.7; p.vz-=ez/e*k*.7; } }
+    const f=Math.exp(-dt*(p.tip?6:4.2)); p.vx*=f; p.vz*=f; } }
+const _puR=new THREE.Vector3();
+function shotPush(r,best){   // a bullet: the nearest light thing in its way before anything solid
+  let hit=null, bd=best; for(const p of PUSH){ const o=p.o.position; if(o.distanceToSquared(r.origin)>3600) continue; const h=p.tip===2?p.r*1.6:p.h, b=_puB; b.min.set(o.x-p.r,o.y-p.off,o.z-p.r); b.max.set(o.x+p.r,o.y-p.off+h,o.z+p.r); if(r.intersectBox(b,_puR)){ const d=_puR.distanceTo(r.origin); if(d<bd){ bd=d; hit=p; } } }
+  if(!hit) return null; const k=3.2, l=Math.hypot(r.direction.x,r.direction.z)||1; hit.vx+=r.direction.x/l*k; hit.vz+=r.direction.z/l*k; hit.kick=true; startTip(hit,r.direction.x,r.direction.z); hit.snd=0; pushNoise(hit,5); return {d:bd,p:r.origin.clone().addScaledVector(r.direction,bd)}; }
+
+// ---------- music: quiet about two thirds of the time ----------
+const VOL=(()=>{ try{ return {music:.6,sound:1,...JSON.parse(localStorage.getItem('pe_vol')||'{}')}; }catch(e){ return {music:.6,sound:1}; } })();
+let MASTER=null; const out=()=>{ if(!MASTER){ MASTER=actx.createGain(); MASTER.gain.value=VOL.sound; MASTER.connect(actx.destination); } return MASTER; };
+function setVol(k,v){ VOL[k]=v; if(k==='sound'&&MASTER) MASTER.gain.value=v; try{ localStorage.setItem('pe_vol',JSON.stringify(VOL)); }catch(e){} for(const el of document.querySelectorAll('input[data-vol="'+k+'"]')) el.value=v; }
+for(const el of document.querySelectorAll('input[data-vol]')){ el.value=VOL[el.dataset.vol]; el.oninput=()=>setVol(el.dataset.vol,+el.value); }
+const MUS={songs:[],quiet:45+Math.random()*45,calm:99,fight:false,fightSong:null};
+function playSong(file,reps){ const a=new Audio('music/'+file+'.mp3'); a.preload='auto'; a.volume=0; const s={a,k:0,want:1,reps,file,len:0,done:false}; a.onended=()=>{ if(--s.reps>0&&s.want){ a.currentTime=0; a.play().catch(()=>{}); } else s.done=true; }; a.onloadedmetadata=()=>{ s.len=a.duration*reps; }; a.onerror=()=>{ s.done=true; }; a.play().catch(()=>{ s.done=true; }); MUS.songs.push(s); return s; }
+function musicArea(){ if(P.pos.x>SOUTH.x0) return ['m3',1]; const c=camera.position, r=roomAt(P.pos.x,P.pos.z,P.pos.y+1); return underAt(c)||(r&&r!=='OUT'&&r!=='YD') ? ['m2',2] : ['m1',4]; }
+function updateMusic(dt){
+  for(let i=MUS.songs.length-1;i>=0;i--){ const s=MUS.songs[i]; s.k+=Math.sign(s.want-s.k)*Math.min(Math.abs(s.want-s.k),dt/(s.want?3:2.5)); const near=s.reps<=1&&s.a.duration?Math.min(1,(s.a.duration-s.a.currentTime)/4):1; s.a.volume=Math.max(0,Math.min(1,s.k*near*VOL.music*.7));
+    if(s.done||(!s.want&&s.k<=0)){ s.a.pause(); MUS.songs.splice(i,1); if(s===MUS.fightSong) MUS.fightSong=null; else if(!s.title) MUS.quiet=Math.max(MUS.quiet,Math.max(100,s.len)*(1.6+Math.random()*.8)); } }
+  if(state==='title') return; if(state!=='play'&&state!=='inv'&&state!=='trade'&&state!=='perk') return;
+  const hot=drones.some(d=>d.alert&&d.g.position.distanceToSquared(camera.position)<1600); if(hot){ if(MUS.calm>10){ if(Math.random()<1/3){ for(const s of MUS.songs) s.want=0; MUS.fightSong=playSong('m4',9); } } MUS.calm=0; } else { MUS.calm+=dt; if(MUS.calm>10&&MUS.fightSong) MUS.fightSong.want=0; }
+  if(!MUS.songs.length){ MUS.quiet-=dt; if(MUS.quiet<=0&&!hot){ const [f,n]=musicArea(); MUS.quiet=5; playSong(f,n); } } }
+function titleMusic(){ if(state==='title'&&!MUS.songs.length){ const s=playSong('m3',1); s.title=true; } }
+addEventListener('pointerdown',()=>titleMusic());
+addEventListener('visibilitychange',()=>{ for(const m of MUS.songs) if(document.hidden) m.a.pause(); else m.a.play().catch(()=>{}); });
+
 // ---------- game flow ----------
 let state='loading';
 function resetGame(){
@@ -3265,6 +3452,7 @@ function resetGame(){
   for(const b of bolts) scene.remove(b.s); bolts.length=0;
   for(const wi of [...worldItems]) removeWorld(wi);
   for(const h of holes) scene.remove(h); holes.length=0;
+  for(const b of BARRELS) setBarrel(b,true); resetPush(); MUS.quiet=40+Math.random()*50; MUS.calm=99; for(const m of MUS.songs) m.want=0;
   trail.length=0; kills=0; spawnT=180+Math.random()*60;
   PERK.clear(); Object.assign(P,{onLadder:null,hp:100,stam:100,food:100,exhausted:false,stamDelay:0,yaw:0,pitch:0,crouch:false,h:STAND_H,eye:1.62,onGround:true});
   P.pos.set(-15.5,0,84); P.vel.set(0,0,0); starveT=0;   // house A, facing the front door
@@ -3320,10 +3508,11 @@ function updateAreas(dt){   // only what's near you is drawn; shadows follow you
   const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38&&!nearExit(camera.position);   // near an exit the outside stays drawn
   if(deep||(camera.position.x>250&&(camera.position.y<3||inRC(camera.position)))) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
   for(const a of AREAS){ const v=a.cond?a.cond():(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r && !deep); if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
-  { const cx=camera.position.x, cz=camera.position.z, treeR=70+80*hazeK; for(const c of PCELLS){ const v=c.keep||Math.hypot(c.x-cx,c.z-cz)-c.r<(c.tree?treeR:70); if(c.o.visible!==v) c.o.visible=v; } }
+  { const cx=camera.position.x, cz=camera.position.z, treeR=70+80*hazeK; for(const c of PCELLS){ const v=(!c.side||inRC(camera.position))&&(c.keep||Math.hypot(c.x-cx,c.z-cz)-c.r<(c.tree?treeR:c.small?42:70)); if(c.o.visible!==v) c.o.visible=v; } }
   const st=sun.target.position; if(Math.hypot(P.pos.x-st.x,P.pos.z-st.z)>22){ st.set(P.pos.x,0,P.pos.z); sun.position.set(P.pos.x+3,70,P.pos.z); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; }
 }
 function step(dt){
+  updateMusic(dt);
   if(state==='play'||state==='inv'){
     movePlayer(dt, state==='play'); updateAreas(dt);
     updateVitals(dt); lastHurtT+=dt; if(PERK.has('second') && lastHurtT>10 && P.hp>0 && P.hp<maxHp()*.3) P.hp=Math.min(maxHp()*.3,P.hp+dt*1.5);   // Second Wind
@@ -3331,7 +3520,7 @@ function step(dt){
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt); updateRange(dt);
     for(const v of VENDORS) if(Math.abs(P.pos.x-v.x)+Math.abs(P.pos.z-v.z)<40) v.mixer.update(dt);
-    updateDrones(dt); updateSense(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
+    updateDrones(dt); updateSense(dt); updateBolts(dt); updateBarrels(dt); updatePush(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
     spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 180+Math.random()*60 : 10; }
     if(state==='play' && (++lookTick%2===0)) updateLook();   // every other frame is plenty
     hudT-=dt; if(hudT<=0){ hudT=.1; updateHUD(); if(state==='inv' && !drag && side.mode==='ground' && tab==='ctx'){ const k=nearbyGround().map(w=>worldItems.indexOf(w)).join(','); if(k!==lastGroundKey){ lastGroundKey=k; renderInv(); } } }
@@ -3380,7 +3569,7 @@ function precompile(){ // prepare every material now so the first drop or spark 
 loadAll().then(()=>{
   scene.background=MODELS.sky;
   setupPistolPack(); setupAKPack();
-  buildMap(); buildProps(); buildDoors(); buildContainers(); buildNeighborhoodProps(); buildUnderProps(); buildTowerProps(); buildShopProps(); addBeds(); if(!location.search.includes('nomerge')) mergeProps(); tagSurface(); setupPortals(); scene.traverse(o=>{ if(o.isPointLight && o!==flashLight) WORLD_LIGHTS.push({l:o,i:o.intensity}); });
+  buildMap(); buildProps(); buildDoors(); buildContainers(); buildNeighborhoodProps(); buildUnderProps(); buildTowerProps(); buildShopProps(); buildExtraDecor(); addBeds(); scene.traverse(o=>{ if(o.userData.file==='Barrel_01') regBarrelLater.push(o); }); regBarrelLater.forEach(regBarrel); setupPush(); if(!location.search.includes('nomerge')) mergeProps(); tagSurface(); setupPortals(); scene.traverse(o=>{ if(o.isPointLight && o!==flashLight) WORLD_LIGHTS.push({l:o,i:o.intensity}); });
   for(const i of interacts) if(i.kind==='bench') i.grid={cols:4,rows:2,items:[]}; benchGrid=interacts.find(i=>i.kind==='bench').grid;
   buildViews(); makeIcons(); precompile(); renderer.shadowMap.needsUpdate=true;
   state='title'; $('play').disabled=false; $('play').textContent='NEW GAME'; renderSlots();
