@@ -110,11 +110,11 @@
   <p>Explore. Salvage. Survive.</p>
   <button class="btn" id="play" disabled>LOADING…</button>
   <div class="slots" id="slotsT"></div>
-  <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · 1 / 2 / mouse wheel swap guns (with a belt) · Esc pause</div>
+  <div class="keys">WASD move · Mouse look · Left click shoot · Right click aim · R reload · Hold R holster · Shift sprint · C or Ctrl crouch · Space jump<br>E interact / backpack · Tab or I backpack · T recipes · F flashlight · 1–4 or mouse wheel switch guns · Esc pause</div>
   <div class="credits">Shop robots: "Animated Robot" by Quaternius (CC0) · Reload sounds: SpringySpringo and BMacZero (CC0) · Shop hum: qubodup (CC0) · Pistol and hands: "FPS Pistol Animations" by Cransh (hands by bumstrum, pistol by raimeiyonke), CC BY 4.0 · Assault rifle and arms: "Animated Rifle" by JUST (CC BY 4.0) · Mattress: "Vintage Cotton Mattress 3D" by GGBotNet (CC BY 4.0) · Turret: PolygonDan (CC0) · Crawler bot: VSG (CC0) · Props, textures, and sounds: Poly Haven, OpenGameArt, and Kenney (CC0)</div>
 </div>
 <div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button><div class="slots" id="slotsP"></div></div>
-<div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="again">START OVER</button></div>
+<div id="over" class="screen"><h1>YOU DIED</h1><p id="final"></p><button class="btn" id="loadLast">LOAD LAST SAVE</button><button class="btn" id="again">START OVER</button><div class="slots" id="slotsO"></div></div>
 <div id="inv">
   <div class="box"><h2>Backpack</h2><div id="grid" class="grid"></div>
     <div id="slots"><div class="slot" id="sw0"><span>Gun</span><div id="slot0"></div></div><div class="slot" id="sw1"><span>Holster 1</span><div id="slot1"></div></div><div class="slot" id="sw2"><span>Holster 2</span><div id="slot2"></div></div><div class="slot" id="sw3"><span>Holster 3</span><div id="slot3"></div></div></div>
@@ -125,7 +125,7 @@
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v28</div>
+<div id="ver">v29</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -149,7 +149,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0c0f14);
 scene.fog = new THREE.Fog(0x0c0f14, 25, 65);
 const BASE_FOV = 75;
-const camera = new THREE.PerspectiveCamera(BASE_FOV, innerWidth/innerHeight, 0.02, 300);
+const camera = new THREE.PerspectiveCamera(BASE_FOV, innerWidth/innerHeight, 0.02, 420);
 scene.add(camera);
 addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 
@@ -774,16 +774,19 @@ function toArea(a,n0){ for(const o of scene.children.slice(n0)){ if(AREAS.some(x
 function updateRC(){ if(!rcStrip) return; const on=rcOn(), m=machineOn(); rcStrip.color.setHex(on?0xfff6e0:0x15171a); rcLamp.color.setHex(m?0x40ff60:0xff3020); }
 function buildSouth(){
   SF=southArea(()=>camera.position.x>112&&!underAt(camera.position)); RC=southArea(()=>camera.position.x>222);
-  let n0=scene.children.length; const S=SOUTH, t=.5;
+  const LM=southArea(()=>!underAt(camera.position)); let n0=scene.children.length; const S=SOUTH, t=.5;
   flat('leafy_grass',S.x0-1,S.x1,S.z0,S.z1,-.05,3);
   mapSide('z',S.x0-t/2,S.z0,-20); mapSide('x',S.z0-t/2,S.x0,S.x1); mapSide('x',S.z1+t/2,S.x0,S.x1); mapSide('z',S.x1+t/2,S.z0,S.z1);
-  for(const [a,b,c,d] of [[348.5,430,-145,190],[161,348.5,-145,-62.5],[181,348.5,110.5,190]]) flat('leafy_grass',a,b,c,d,-.1,3);   // grass beyond the walls, seen from the mountain
   // the mountain: only the part above ground is drawn
   { const w=MTG.w, d=MTG.d, G=MTG.g, pos=[], uv=[], idx=[], map=new Int32Array(w*d).fill(-1);
     const v=(i,j)=>{ const k=i*d+j; if(map[k]<0){ map[k]=pos.length/3; const x=MT.x0+i, z=MT.z0+j; pos.push(x,G[k]-.055,z); uv.push(x/7,z/7); } return map[k]; };
     for(let i=0;i<w-1;i++) for(let j=0;j<d-1;j++){ if(!(G[i*d+j]||G[i*d+j+1]||G[(i+1)*d+j]||G[(i+1)*d+j+1])) continue; const a=v(i,j), b=v(i,j+1), c=v(i+1,j), e=v(i+1,j+1); idx.push(a,b,c, b,e,c); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
-    const m=new THREE.Mesh(g,wallMat('aerial_rocks_02')); m.receiveShadow=true; scene.add(m); }
+    const mat=wallMat('aerial_rocks_02').clone();   // fades into its own pale haze, never fully, so it reads as a hill from town
+    mat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.529,.573,.651),min(.72,clamp((vFogDepth-50.)/110.,0.,1.)));'); };
+    const m=new THREE.Mesh(g,mat); m.receiveShadow=true; scene.add(m); }
+  toArea(LM,n0); n0=scene.children.length;
+  for(const [a,b,c,d] of [[348.5,430,-145,190],[161,348.5,-145,-62.5],[181,348.5,110.5,190]]) flat('leafy_grass',a,b,c,d,-.1,3);   // grass beyond the walls, seen from the mountain
   ribbon(smoothPath(MT_PATH,.7),2.4); ribbon(smoothPath(MT_AROUND,1.5),2);
   let seed=23; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   const PT=[...smoothPath(MT_PATH,2),...smoothPath(MT_AROUND,2)], offPath=(x,z,r)=>PT.every(p=>Math.hypot(p[0]-x,p[1]-z)>r), spots=[], near=(x,z,r)=>spots.some(([a,b])=>Math.hypot(a-x,b-z)<r);
@@ -975,7 +978,7 @@ function mergeProps(){
   for(const {mat,cast,areaG,list} of groups.values()){ let geo=null; try{ geo=mergeGeometries(list); }catch(e){} if(!geo){ for(const g of list){ const m1=new THREE.Mesh(g,mat); m1.castShadow=cast; m1.receiveShadow=true; (areaG||scene).add(m1); made2.push(m1); } continue; } const mm=new THREE.Mesh(geo,mat); mm.castShadow=cast; mm.receiveShadow=true; (areaG||scene).add(mm); made2.push(mm); made++; }
   for(const m of rm) m.parent.remove(m);
   // everything placed in the world, by where it stands: updateAreas hides what the haze already hides
-  const reg=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const c=b.getCenter(new THREE.Vector3()); let tree=false; o.traverse(m=>{ if(m.isMesh&&treeMats.has(m.material)) tree=true; }); PCELLS.push({o,x:c.x,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2,tree}); };
+  const reg=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const c=b.getCenter(new THREE.Vector3()); let tree=false; o.traverse(m=>{ if(m.isMesh&&treeMats.has(m.material)) tree=true; }); PCELLS.push({o,x:c.x,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2,tree,keep:tree&&b.min.x<150&&b.max.x>150&&b.min.z<86&&b.max.z>86}); };   // the tree house's tree stays, so the house never hangs in the air
   const treeMats=new Set(); MODELS.park_tree.scene.traverse(m=>{ if(m.isMesh) treeMats.add(m.material); });
   for(const o of made2) reg(o); for(const [top] of tops0) if(top.parent) reg(top);
   return made;
@@ -2728,6 +2731,7 @@ function makeTurret(x,z,o={}){
   drones.push(d); return d;
 }
 function updateTurret(d,dt){
+  const away=d.g.position.distanceToSquared(camera.position)>75*75; d.g.visible=!away; if(away) return;   // far away: asleep (and not drawn)
   const eye=camera.position, muzzle=d.g.position.clone().setY(d.g.position.y+d.mh), dist=muzzle.distanceTo(eye);
   const see = dist<d.range && hasLOS(muzzle,eye);
   if(see){ if(!d.alert) setAlert(d,true); d.lostT=0; } else if(d.alert){ d.lostT+=dt; if(d.lostT>5) setAlert(d,false); }
@@ -3247,7 +3251,7 @@ function loadGame(n){
   renderer.shadowMap.needsUpdate=true; updateHUD(); state='play'; lockPointer();
 }
 function renderSlots(){
-  for(const [id,canSave] of [['slotsT',false],['slotsP',false]]){ const box=$(id); if(!box) continue; box.innerHTML='';   // saving only happens at beds
+  for(const [id,canSave] of [['slotsT',false],['slotsP',false],['slotsO',false]]){ const box=$(id); if(!box) continue; box.innerHTML='';   // saving only happens at beds
     for(let n=1;n<=3;n++){ const S=slotInfo(n); const when=S?new Date(S.time).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'empty';
       const col=document.createElement('div'); col.className='slot3'; col.innerHTML=`Slot ${n}<br><small>${when}</small><br>`;
       if(canSave){ const b=document.createElement('button'); b.className='sbtn'; b.textContent='Save'; b.onclick=()=>saveGame(n); col.appendChild(b); }
@@ -3288,7 +3292,7 @@ function gameOver(){
   state='over'; try{ document.exitPointerLock(); }catch(e){}
   el.inv.style.display='none';
   el.final.textContent=`Drones destroyed: ${kills}`;
-  el.over.style.display='flex';
+  renderSlots(); $('loadLast').style.display=slotInfo(lastSlot)?'':'none'; el.over.style.display='flex';
 }
 let lastHurtT=0;
 function hurtPlayer(n,quiet){ if(state!=='play'&&state!=='inv') return; if(!quiet&&PERK.has('armor')) n*=.7; P.hp-=n; lastHurtT=0; if(!quiet){ sfx.hurt(); dmgFlash=.6; } updateHUD(); if(P.hp<=0){ P.hp=0; gameOver(); } }
@@ -3305,7 +3309,7 @@ function updateHUD(){
 }
 function showMsg(h){ el.msg.innerHTML=h; el.msg.style.opacity=1; msgT=3; }
 function note(t){ el.note.textContent=t; el.note.style.opacity=1; noteT=1.8; }
-$('play').onclick=startGame; $('again').onclick=startGame; $('resume').onclick=()=>{ lockKeys(); setPause(false); };
+$('play').onclick=startGame; $('again').onclick=startGame; $('loadLast').onclick=()=>loadGame(lastSlot); $('resume').onclick=()=>{ lockKeys(); setPause(false); };
 
 // ---------- loop ----------
 const clock=new THREE.Clock();
@@ -3316,7 +3320,7 @@ function updateAreas(dt){   // only what's near you is drawn; shadows follow you
   const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38&&!nearExit(camera.position);   // near an exit the outside stays drawn
   if(deep||(camera.position.x>250&&(camera.position.y<3||inRC(camera.position)))) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
   for(const a of AREAS){ const v=a.cond?a.cond():(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r && !deep); if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
-  { const cx=camera.position.x, cz=camera.position.z, treeR=70+80*hazeK; for(const c of PCELLS){ const v=Math.hypot(c.x-cx,c.z-cz)-c.r<(c.tree?treeR:70); if(c.o.visible!==v) c.o.visible=v; } }
+  { const cx=camera.position.x, cz=camera.position.z, treeR=70+80*hazeK; for(const c of PCELLS){ const v=c.keep||Math.hypot(c.x-cx,c.z-cz)-c.r<(c.tree?treeR:70); if(c.o.visible!==v) c.o.visible=v; } }
   const st=sun.target.position; if(Math.hypot(P.pos.x-st.x,P.pos.z-st.z)>22){ st.set(P.pos.x,0,P.pos.z); sun.position.set(P.pos.x+3,70,P.pos.z); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; }
 }
 function step(dt){
