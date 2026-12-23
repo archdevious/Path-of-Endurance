@@ -42,7 +42,7 @@
   .keys{margin-top:18px;font-size:14px;opacity:.7;line-height:1.8;max-width:780px}
   .credits{position:absolute;bottom:14px;left:0;right:0;font-size:11px;opacity:.45;text-align:center}
   .tlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;max-height:40vh;overflow:auto}.titem{padding:6px 10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:5px;cursor:pointer;font:inherit}.titem.on{border-color:#ffd27a;background:#3a3220}.toffers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-  .ptree{display:flex;gap:14px;margin:10px 0}.pcol{flex:1;min-width:200px}.pcol h3{margin:4px 0 8px;color:#ffd27a}.prow{display:flex;gap:6px}.prow .perk{margin:0}.plink{height:14px;width:2px;background:rgba(255,255,255,.35);margin:0 auto}
+  .ptree{display:flex;gap:14px;margin:10px 0}.pcol{flex:1;min-width:200px}.pcol h3{margin:4px 0 8px;color:#ffd27a}.prow{display:flex;gap:6px}.prow .perk{margin:0;flex:1 1 0;text-align:center}.plink{height:14px;width:2px;background:rgba(255,255,255,.35);margin:0 auto}
   .perk.own{border-color:#7fd17f;background:#1f3322}.perk.lock{opacity:.35;cursor:default}
   .perk{display:block;width:100%;margin:8px 0;padding:10px;background:#1c232e;color:#e8eef5;border:1px solid rgba(255,255,255,.25);border-radius:6px;cursor:pointer;font:inherit;text-align:left}.perk:hover{background:#2a3546}
   #ver{position:fixed;right:10px;bottom:8px;font-size:11px;opacity:.5}
@@ -121,11 +121,11 @@
     <div id="info"></div>
     <div class="tip">Drag to move · R rotates while dragging · Shift+click to quick move · Right-click for actions</div>
   </div>
-  <div class="box" id="sideBox"><div id="tabs"><button id="tabCtx">Ground</button><button id="tabRec">Recipes</button><button id="tabPerk">Perks</button></div>
+  <div class="box" id="sideBox"><div id="tabs"><button id="tabCtx">Ground</button><button id="tabRec">Recipes</button><button id="tabPerk">Upgrades</button></div>
     <div id="flow"></div><div id="sgrid" class="grid"></div><div id="recipes"></div><div class="tip" id="sideTip"></div></div>
 </div>
 <div id="ctx"></div>
-<div id="ver">v27</div>
+<div id="ver">v28</div>
 <div id="tradeWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="tradeBox" class="panel" style="padding:18px 22px;text-align:center;min-width:480px;max-width:80vw"></div></div>
 <div id="perkWrap" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:30"><div id="perkBox" class="panel" style="padding:18px 22px;text-align:center;min-width:680px;max-width:92vw"></div></div>
 
@@ -164,9 +164,9 @@ function concreteTex(){
 }
 
 // ---------- assets ----------
-const MODEL_FILES = ['vendor_robot','mattress','fps_ak','sniper_rifle','fps_rifle2','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
+const MODEL_FILES = ['walker_bot','rock_07','rock_09','modular_industrial_pipes_01','utility_box_02','vendor_robot','mattress','fps_ak','sniper_rifle','fps_rifle2','crawler_bot','small_plastic_torch','vintage_radio_transceiver','postcard_set_01','service_pistol','bolt_action_rifle_7_62','ammo_box','cardboard_box_01','long_life_food','medical_box','medical_tape','rusted_wheel_rim_01','key','leather','battery','old_military_crate','rollershutter_door','power_box_01','metal_office_desk','retro_multimeter','security_camera_01','tool_cart','old_tyre','metal_jerrycan','metal_toolbox','WoodenTable_02','mounted_fluorescent_lights','arms','screwdriver','pliers','steel_frame_shelves_01',
   'WoodenTable_01','WoodenTable_03','small_wooden_table_01','WoodenChair_01','old_bed_frame','Lantern_01','vintage_suitcase','wall_clock','trashbag','plastic_crate_01','Barrel_01','hand_truck','ladder_sectioned_01','WetFloorSign_01','korean_fire_extinguisher_01','metal_trash_can','cement_bag','drawer_cabinet','binder_notebook','clipboard','desk_lamp_arm_01','covered_car','portable_generator','metal_tool_chest','bench_vice_01','tire_pump','spray_paint_bottles','propane_tank','old_military_compressor','portable_welding_cart','wooden_crate_01','drill_press_01','utility_box_01','circuit_board','classic_laptop','vintage_radio_transceiver','worn_metal_rack','steel_frame_shelves_02','Rockingchair_01','wicker_basket_01','industrial_wall_lamp','fps_pistol','large_iron_gate','wooden_picnic_table','outdoor_table_chair_set_01','concrete_road_barrier','street_lamp_01','fire_hydrant','planter_box_01','shrub_01','dead_tree_trunk','trash_dumpster','turret','exterior_aircon_unit','sofa_02','modern_arm_chair_01','coffee_table_round_01','dining_table','electric_stove','wooden_bookshelf_worn','painted_wooden_cabinet','shrub_02','park_tree','modular_street_seating','modular_airduct_circular_01'];
-const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor'];
+const WALL_TEX=['concrete_wall_004','asphalt_02','distressed_painted_planks','worn_plaster_wall','concrete_block_wall','white_plaster_02','painted_concrete','rusty_corrugated_iron','raw_plank_wall','peeling_painted_wall','large_grey_tiles','garage_floor','old_wood_floor','leafy_grass','stony_dirt_path','concrete_pavement','weathered_plank_siding','white_stucco','grey_roof_tiles','wood_floor','gravel_floor','aerial_rocks_02'];
 const MODELS = {};
 let loadedCount=0;
 const gltfLoader = new GLTFLoader();
@@ -233,6 +233,9 @@ const ROOMS = {
   YD:{x0:-27.5,x1:45.5,z0:-40,z1:44,y0:0,h:12,fly:[2.6,4.2]},   // the yard around the building
   VS:{x0:74,x1:90,z0:80,z1:94,y0:0,h:3.2,fly:[1.9,2.3]},   // the robot vendor's shop
   GS:{x0:125,x1:149,z0:-37,z1:-26,y0:0,h:3.4,fly:[2,2.6]}, GR:{x0:125,x1:149,z0:-58,z1:-37,y0:0,h:3.4,fly:[2,2.6]},   // the gunsmith and his range
+  RCF:{x0:292,x1:299,z0:-26,z1:76,y0:0,h:3.4,fly:[2,2.5]}, RCM:{x0:299,x1:342,z0:-4,z1:54,y0:0,h:7,fly:[2.8,4.8]},   // the recycling center: front hall, main room, three side rooms each way
+  RW1:{x0:299,x1:309,z0:54,z1:76,y0:0,h:3.4,fly:[2,2.5]}, RW2:{x0:309,x1:325,z0:54,z1:76,y0:0,h:3.4,fly:[2,2.5]}, RW3:{x0:325,x1:342,z0:54,z1:76,y0:0,h:3.4,fly:[2,2.5]},
+  RE1:{x0:299,x1:309,z0:-26,z1:-4,y0:0,h:3.4,fly:[2,2.5]}, RE2:{x0:309,x1:325,z0:-26,z1:-4,y0:0,h:3.4,fly:[2,2.5]}, RE3:{x0:325,x1:342,z0:-26,z1:-4,y0:0,h:3.4,fly:[2,2.5]},
   OUT:{x0:-58.5,x1:117.5,z0:-50,z1:110,y0:0,h:14,fly:[2.8,4.5]},   // everything else outdoors (must stay last)
 };
 function roomAt(x,z,y=1){
@@ -260,7 +263,7 @@ function solidBox(w,h,d,x,y,z,mat,uvScale=3,cast=true,hole=true){
 const T=.3;
 const PORTALS=[];
 // each room has its own wall and floor look (the warehouse keeps the brick)
-const ROOM_WALL={VS:'white_plaster_02',GS:'white_plaster_02',GR:'concrete_block_wall',HN:'white_plaster_02',HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
+const ROOM_WALL={RCF:'painted_concrete',RCM:'concrete_wall_004',RW1:'concrete_block_wall',RW2:'peeling_painted_wall',RW3:'concrete_block_wall',RE1:'concrete_block_wall',RE2:'peeling_painted_wall',RE3:'worn_plaster_wall',VS:'white_plaster_02',GS:'white_plaster_02',GR:'concrete_block_wall',HN:'white_plaster_02',HA1:'white_plaster_02',HA2:'worn_plaster_wall',HAG:'concrete_block_wall',HB1:'peeling_painted_wall',HB2:'painted_concrete',HBG:'concrete_block_wall',A:'peeling_painted_wall',LH:'painted_concrete',RH:'concrete_block_wall',ST:'painted_concrete',B:'worn_plaster_wall',C:'concrete_block_wall',D:'rusty_corrugated_iron',BR:'concrete_block_wall',E:'white_plaster_02',AT:'raw_plank_wall'};
 const ROOM_FLOOR={HA1:'wood_floor',HA2:'old_wood_floor',HAG:'garage_floor',HB1:'old_wood_floor',HB2:'wood_floor',HBG:'garage_floor',A:'old_wood_floor',C:'garage_floor',E:'large_grey_tiles'};
 const TEX_BRIGHT={worn_plaster_wall:1.6,peeling_painted_wall:1.35,old_wood_floor:1.5,rusty_corrugated_iron:1.25,raw_plank_wall:1.3,concrete_block_wall:1.5};
 const _wm={};
@@ -323,7 +326,23 @@ const WLOT={x0:-94,z0:0,z1:40};   // the lot west of town with the tall house
 const DITCH={x0:18,x1:95.5,z0:-59,z1:-53,rampX:28,depth:3}, DSTRIP={x0:5,x1:117.5,z0:-62,z1:-50};
 const GLOT={x0:117.5,x1:160,z0:-62,z1:-20}, FOREST={x0:117.5,x1:180,z0:60,z1:110};   // the gunsmith's lot east of the crater, the forest west of it
 const HILL={x:71.5,z:2,rx:22.5,rz:20,h:7.5};
+const SOUTH={x0:180,x1:348,z0:-62,z1:110};   // the south end: more forest, the mountain, the recycling center
+const MT={x:241,z:28,rx:33,rz:66,h:19,x0:203,x1:279,z0:-50,z1:106};
+const MT_PATH=[[186,30],[203,32],[212,55],[220,20],[229,58],[238,18],[243,30],[250,2],[258,45],[267,12],[277,24],[284,24]], MT_AROUND=[[186,30],[196,-10],[210,-38],[230,-52],[256,-54],[272,-42],[282,0],[284,20]];
+function smoothPath(pts,step){ const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'catmullrom',.35); return c.getSpacedPoints(Math.ceil(c.getLength()/step)).map(v=>[v.x,v.z]); }
+const mtBase=(x,z)=>{ const dx=(x-MT.x)/MT.rx, dz=(z-MT.z)/MT.rz, a=Math.atan2(dz,dx), d=Math.hypot(dx,dz)/(1+.07*Math.sin(5*a)+.05*Math.sin(9*a)); if(d>=1) return 0; const t=Math.min(1,(1-d)*1.2); return MT.h*t*t*(3-2*t); };
+const MTG=(()=>{   // heights on a 1 m grid: a rocky hill with a trail cut into it
+  const w=MT.x1-MT.x0+1, d=MT.z1-MT.z0+1, g=new Float32Array(w*d), P=smoothPath(MT_PATH,1), H=P.map(p=>mtBase(p[0],p[1])), S=H.map((_,i)=>{ let n=0,t=0; for(let k=-5;k<=5;k++) if(H[i+k]!=null){ t+=H[i+k]; n++; } return t/n; });
+  for(let i=0;i<w;i++) for(let j=0;j<d;j++){ const x=MT.x0+i, z=MT.z0+j, b=mtBase(x,z); let h=b;
+    if(b>0) h=Math.max(0,b+Math.min(1,b/5)*(1.1*Math.sin(x*.34+Math.sin(z*.21)*2)*Math.cos(z*.29)+.45*Math.sin(x*.83)*Math.sin(z*.77)));
+    let bd=1e9,k=0; for(let q=0;q<P.length;q++){ const e=(P[q][0]-x)**2+(P[q][1]-z)**2; if(e<bd){ bd=e; k=q; } } bd=Math.sqrt(bd);
+    if(bd<4.5){ const u=Math.min(1,Math.max(0,(4.5-bd)/2.7)), f=u*u*(3-2*u); h=h*(1-f)+S[k]*f; }
+    g[i*d+j]=h; }
+  return {w,d,g}; })();
+function mtAt(x,z){ const u=x-MT.x0, v=z-MT.z0; if(!(u>=0&&v>=0&&u<MTG.w-1&&v<MTG.d-1)) return 0; const i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, G=MTG.g, D=MTG.d;
+  return (G[i*D+j]*(1-b)+G[i*D+j+1]*b)*(1-a)+(G[(i+1)*D+j]*(1-b)+G[(i+1)*D+j+1]*b)*a; }
 function groundAt(x,z){   // flat except the park hill, the crater south of town, and the drainage ditch past the alley
+  if(x>SOUTH.x0) return mtAt(x,z);
   if(x>CRATER.wallX && x<CFIELD.x1 && z>CFIELD.z0 && z<CFIELD.z1){ const r=Math.hypot(x-CRATER.x,z-CRATER.z)/CRATER.R; if(r>=1) return 0;
     const s=Math.min(1,Math.max(0,(r-.3)/.7)), ss=s*s*(3-2*s); return -CRATER.D*(1-ss)*(1+.04*Math.sin(x*.9)*Math.cos(z*.7)); }
   if(z>DITCH.z0 && z<DITCH.z1 && x>DITCH.x0 && x<DITCH.x1) return x<DITCH.rampX ? -DITCH.depth*(x-DITCH.x0)/(DITCH.rampX-DITCH.x0) : -DITCH.depth;
@@ -337,9 +356,10 @@ const HILLBOX=new THREE.Box3(new THREE.Vector3(HILL.x-HILL.rx*1.4,-.1,HILL.z-HIL
 const _tr=new THREE.Ray(), _tp=new THREE.Vector3();
 const CRATERBOX=new THREE.Box3(new THREE.Vector3(CRATER.wallX,-CRATER.D*1.1,CRATER.z-CRATER.R),new THREE.Vector3(CRATER.x+CRATER.R,.05,CRATER.z+CRATER.R));
 const DITCHBOX=new THREE.Box3(new THREE.Vector3(DITCH.x0,-DITCH.depth-.1,DITCH.z0),new THREE.Vector3(DITCH.x1,.05,DITCH.z1));
+const MOUNTBOX=new THREE.Box3(new THREE.Vector3(MT.x0,-.1,MT.z0),new THREE.Vector3(MT.x1,MT.h+2,MT.z1));
 function terrainHit(o,dir,maxT){   // distance along a ray to shaped ground (hill, crater, ditch), Infinity if it misses
   let best=Infinity;
-  for(const B of [HILLBOX,CRATERBOX,DITCHBOX]){
+  for(const B of [HILLBOX,CRATERBOX,DITCHBOX,MOUNTBOX]){
     let t0=0; if(!B.containsPoint(o)){ _tr.set(o,dir); if(!_tr.intersectBox(B,_tp)) continue; t0=_tp.distanceTo(o); if(t0>maxT) continue; }
     for(let t=t0;t<=Math.min(maxT,best);t+=.3){ const x=o.x+dir.x*t, y=o.y+dir.y*t, z=o.z+dir.z*t;
       if(t>t0+.5 && (x<B.min.x||x>B.max.x||z<B.min.z||z>B.max.z||y>B.max.y)) break;
@@ -409,17 +429,18 @@ function buildGround(){
     for(let i=0;i<p.count;i++){ const x=p.getX(i)+cx, z=p.getZ(i)+cz; p.setY(i,groundAt(x,z)); uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3); }
     g.computeVertexNormals(); const m=new THREE.Mesh(g,wallMat('leafy_grass')); m.position.set(cx,-.005,cz); m.receiveShadow=true; m.castShadow=true; scene.add(m); }
 }
-function buildMapWall(){
-  const G=MAPB, H=4, t=.5, cw=wallMat('concrete_wall_004');
-  const side=(axis,fixed,a0,a1)=>{ for(let a=a0;a<a1-.01;a+=10){ const b=Math.min(a1,a+10), mid=(a+b)/2, len=b-a, mat=(Math.round(a/10)%3===1)?brickMat:cw;
+function mapSide(axis,fixed,a0,a1){ const H=4, t=.5, cw=wallMat('concrete_wall_004');
+  for(let a=a0;a<a1-.01;a+=10){ const b=Math.min(a1,a+10), mid=(a+b)/2, len=b-a, mat=(Math.round(a/10)%3===1)?brickMat:cw;
       if(axis==='x') solidBox(len,H+.4,t,mid,(H-.4)/2,fixed,mat,3,false); else solidBox(t,H+.4,len,fixed,(H-.4)/2,mid,mat,3,false);   // footed 40 cm into the ground: no slit of sky under the wall
       // brick pillars between panels
-      if(axis==='x') solidBox(.8,H+.7,t+.2,a,(H-.1)/2,fixed,brickMat,1.5,false); else solidBox(t+.2,H+.7,.8,fixed,(H-.1)/2,a,brickMat,1.5,false); } };
+      if(axis==='x') solidBox(.8,H+.7,t+.2,a,(H-.1)/2,fixed,brickMat,1.5,false); else solidBox(t+.2,H+.7,.8,fixed,(H-.1)/2,a,brickMat,1.5,false); } }
+function buildMapWall(){
+  const G=MAPB, t=.5, side=mapSide;
   side('x',G.z0-t/2,G.x0,DSTRIP.x0); side('x',G.z1+t/2,G.x0,G.x1); side('z',G.x0-t/2,G.z0,16); side('z',G.x0-t/2,22,G.z1);   // the alley opens onto the drainage strip
   side('z',G.x1+t/2,DSTRIP.z0,-34); side('z',G.x1+t/2,-28,12); side('z',G.x1+t/2,28,G.z1);   // gaps: to the gunsmith, to the crater
-  const F=CFIELD; side('x',F.z0-t/2,GLOT.x1,F.x1); side('z',F.x1+t/2,F.z0,F.z1);   // the gunsmith's lot and the forest open onto the crater field
+  const F=CFIELD; side('x',F.z0-t/2,GLOT.x1,F.x1);   // the gunsmith's lot and the forest open onto the crater field
   side('x',GLOT.z0-t/2,GLOT.x0,GLOT.x1); side('z',GLOT.x1+t/2,GLOT.z0,F.z0);
-  side('x',FOREST.z1+t/2,FOREST.x0,FOREST.x1); side('z',FOREST.x1+t/2,FOREST.z0,FOREST.z1);
+  side('x',FOREST.z1+t/2,FOREST.x0,FOREST.x1);
   const WL=WLOT; side('z',WL.x0-t/2,WL.z0,WL.z1); side('x',WL.z0-t/2,WL.x0,G.x0); side('x',WL.z1+t/2,WL.x0,G.x0);
   const D=DSTRIP; side('x',D.z0-t/2,D.x0,D.x1); side('z',D.x0-t/2,D.z0,D.z1);
 }
@@ -609,7 +630,7 @@ function buildShopProps(){ buildForestProps();
     W('metal_jerrycan','GS','z0',143.2); W('propane_tank','GS','z0',144.2); W('Barrel_01','GS','x0',-36.2);
     WM('industrial_wall_lamp','GS','z1',138,2.5); WM('industrial_wall_lamp','GS','z0',134,2.5); WM('wall_clock','GS','x1',-35.2,2.3);
     W('steel_frame_shelves_02','GS','x1',-27.4,{scale:.1}); }
-  buildRange();
+  buildRange(); buildSouthProps();
 }
 // ---------- the range: 20 targets (4 close, 4 medium, 4 far, 4 on a floor rail, 4 hanging from a ceiling rail), one orange 3-hit target per group,
 // a timer screen, a power box that needs 2 batteries, and a rack of range guns ----------
@@ -715,9 +736,10 @@ function renderTrade(kind,sel){
   const c=document.createElement('button'); c.className='sbtn'; c.textContent='Close'; c.onclick=closeTrade; box.appendChild(c);
 }
 // ---------- the forest west of the crater: close trees, a pack of drones, a tree house with the good stuff ----------
+function bush(x,z,rnd,y=0){ const k=rnd(); return prop(k<.5?'shrub_01':'shrub_02',k<.5?null:['shrub_02_'+'abcd'[Math.floor((k-.5)*7.99)]],x,y,z,rnd()*6.28,{scale:.8+rnd()*.6},false); }   // one plant per spot
 const TREEHOUSE={x0:150.5,x1:154.5,z0:84,z1:88,y:6};
 function buildForest(){
-  const F=FOREST; flat('leafy_grass',F.x0,F.x1,F.z0,F.z1,-.05,3);
+  const F=FOREST; flat('leafy_grass',F.x0,F.x1,F.z0-1,F.z1,-.05,3);
   flat('leafy_grass',GLOT.x0,GLOT.x1,GLOT.z0,GLOT.z1,-.05,3);   // the gunsmith's lot
   let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   const spots=[]; const near=(x,z,r)=>spots.some(([a,b])=>Math.hypot(a-x,b-z)<r);
@@ -728,7 +750,7 @@ function buildForest(){
     if(near(x,z,6.2) || (x>148&&x<157&&z>82&&z<90) || (z<66&&x>130)) continue;   // keep the tree house and the way in from the crater clear
     tree(x,z,.012+rnd()*.008); n++; }
   for(let n=0,k=0;n<40&&k<600;k++){ const x=F.x0+2+rnd()*(F.x1-F.x0-4), z=F.z0+2+rnd()*(F.z1-F.z0-4); if(near(x,z,2.2)||(x>148&&x<157&&z>82&&z<90)) continue;
-    prop(rnd()<.5?'shrub_01':'shrub_02',null,x,0,z,rnd()*6.28,{scale:.8+rnd()*.6},false); spots.push([x,z]); n++; }
+    bush(x,z,rnd); spots.push([x,z]); n++; }
   for(const [x,z,r] of [[136,94,.4],[164,72,1.9],[128,78,2.6]]) prop('dead_tree_trunk',null,x,0,z,r,{},false);
   // tree house: a platform on posts beside the big tree, a small plank hut, railings, a ladder up the east side
   const T=TREEHOUSE, pl=wallMat('raw_plank_wall'), wd=wallMat('weathered_plank_siding'), cx=(T.x0+T.x1)/2, cz=(T.z0+T.z1)/2;
@@ -742,10 +764,108 @@ function buildForest(){
   for(let k=0;k<3;k++){ const lo=part('ladder_sectioned_01',['ladder_section_01'],{}); const sy=(T.y+1)/3/2.13; lo.scale.set(1,sy,1); lo.position.set(T.x1+.32,k*2.13*sy,cz); lo.rotation.y=Math.PI/2; scene.add(lo); }
   LADDERS.push({x0:T.x1+.05,x1:T.x1+.65,z0:cz-.3,z1:cz+.3,y0:-.05,y1:T.y+.02,exit:new THREE.Vector3(-1,0,0)});
 }
+// ---------- the south end: more forest, a mountain with a trail over it, the recycling center on the far side ----------
+let SF=null, RC=null, rcPower=null, rcMPower=null, rcMachine=null, rcStrip=null, rcLamp=null;   // SF: forest and mountain, RC: the recycling center (each drawn only when you're near)
+const rcOn=()=>!!rcPower && countIn(rcPower.grid,'battery')>=2, machineOn=()=>!!rcMPower && countIn(rcMPower.grid,'battery')>=4;
+const inRC=c=>c.x>291.85&&c.x<342.15&&c.z>-26.15&&c.z<76.15&&c.y<7.2;
+let _dm=null; function paintDumpsters(root){ root.traverse(o=>{ if(o.userData.file!=='trash_dumpster') return; o.traverse(m=>{ if(m.isMesh){ if(!_dm){ _dm=m.material.clone(); _dm.metalness=.05; _dm.metalnessMap=null; _dm.color.setRGB(2.2,3.2,2.6); } m.material=_dm; } }); }); }
+function southArea(cond){ const a=area(0,0,0); a.cond=cond; a.g.userData.south=true; return a; }
+function toArea(a,n0){ for(const o of scene.children.slice(n0)){ if(AREAS.some(x=>x.g===o)||(o.material&&o.material===pickMat)) continue; a.g.add(o); } }
+function updateRC(){ if(!rcStrip) return; const on=rcOn(), m=machineOn(); rcStrip.color.setHex(on?0xfff6e0:0x15171a); rcLamp.color.setHex(m?0x40ff60:0xff3020); }
+function buildSouth(){
+  SF=southArea(()=>camera.position.x>112&&!underAt(camera.position)); RC=southArea(()=>camera.position.x>222);
+  let n0=scene.children.length; const S=SOUTH, t=.5;
+  flat('leafy_grass',S.x0-1,S.x1,S.z0,S.z1,-.05,3);
+  mapSide('z',S.x0-t/2,S.z0,-20); mapSide('x',S.z0-t/2,S.x0,S.x1); mapSide('x',S.z1+t/2,S.x0,S.x1); mapSide('z',S.x1+t/2,S.z0,S.z1);
+  for(const [a,b,c,d] of [[348.5,430,-145,190],[161,348.5,-145,-62.5],[181,348.5,110.5,190]]) flat('leafy_grass',a,b,c,d,-.1,3);   // grass beyond the walls, seen from the mountain
+  // the mountain: only the part above ground is drawn
+  { const w=MTG.w, d=MTG.d, G=MTG.g, pos=[], uv=[], idx=[], map=new Int32Array(w*d).fill(-1);
+    const v=(i,j)=>{ const k=i*d+j; if(map[k]<0){ map[k]=pos.length/3; const x=MT.x0+i, z=MT.z0+j; pos.push(x,G[k]-.055,z); uv.push(x/7,z/7); } return map[k]; };
+    for(let i=0;i<w-1;i++) for(let j=0;j<d-1;j++){ if(!(G[i*d+j]||G[i*d+j+1]||G[(i+1)*d+j]||G[(i+1)*d+j+1])) continue; const a=v(i,j), b=v(i,j+1), c=v(i+1,j), e=v(i+1,j+1); idx.push(a,b,c, b,e,c); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+    const m=new THREE.Mesh(g,wallMat('aerial_rocks_02')); m.receiveShadow=true; scene.add(m); }
+  ribbon(smoothPath(MT_PATH,.7),2.4); ribbon(smoothPath(MT_AROUND,1.5),2);
+  let seed=23; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const PT=[...smoothPath(MT_PATH,2),...smoothPath(MT_AROUND,2)], offPath=(x,z,r)=>PT.every(p=>Math.hypot(p[0]-x,p[1]-z)>r), spots=[], near=(x,z,r)=>spots.some(([a,b])=>Math.hypot(a-x,b-z)<r);
+  const low=(x,z,r)=>Math.min(groundAt(x,z),groundAt(x+r,z),groundAt(x-r,z),groundAt(x,z+r),groundAt(x,z-r));
+  const tree=(x,z,sc)=>{ const y=low(x,z,.4); prop('park_tree',null,x,y-.08,z,rnd()*6.28,{scale:sc},false); spots.push([x,z]); colliders.push(new THREE.Box3(new THREE.Vector3(x-.3,y,z-.3),new THREE.Vector3(x+.3,y+4,z+.3))); };
+  for(let n=0,k=0;n<44&&k<1500;k++){ const x=183+rnd()*32, z=-57+rnd()*162; if(groundAt(x,z)>3||near(x,z,6)||!offPath(x,z,2.6)||(x<196&&z>-14&&z<40)) continue; tree(x,z,.012+rnd()*.008); n++; }   // open in front of the crater
+  for(const [x,z] of [[226,104],[240,107],[256,105],[270,100],[226,-59],[244,-59.5],[264,-59.5],[277,95],[279,-50]]) tree(x,z,.013+rnd()*.006);
+  for(let n=0,k=0;n<34&&k<900;k++){ const x=182+rnd()*36, z=-59+rnd()*166; if(groundAt(x,z)>4||near(x,z,2.4)||!offPath(x,z,2)) continue; bush(x,z,rnd,low(x,z,.8)-.05); spots.push([x,z]); n++; }
+  prop('dead_tree_trunk',null,190,-.03,62,.8,{},false); prop('dead_tree_trunk',null,197,-.03,-34,2.2,{},false);
+  // boulders: cover on the way up
+  for(let n=0,k=0;n<34&&k<4000;k++){ const x=207+rnd()*68, z=-38+rnd()*132, h=groundAt(x,z); if(h<1.2||near(x,z,6.5)||!offPath(x,z,3.4)||[[222,46],[243,38],[262,8],[236,70],[262,-6]].some(p=>Math.hypot(p[0]-x,p[1]-z)<4)) continue;
+    const f=['rock_07','rock_09'][n%2], b0=dims(f,{},0).getSize(new THREE.Vector3()), sc=(2+rnd()*2.2)/Math.max(b0.x,b0.z), o=prop(f,null,x,0,z,rnd()*6.28,{scale:sc},false);
+    const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), rr=Math.max(s.x,s.z)*.52, y=Math.min(low(x,z,rr),low(x+rr*.6,z+rr*.6,.2),low(x-rr*.6,z+rr*.6,.2),low(x+rr*.6,z-rr*.6,.2),low(x-rr*.6,z-rr*.6,.2))-s.y*.1; if(h-y>1.3){ scene.remove(o); continue; } o.position.y=y; o.updateMatrixWorld(true); spots.push([x,z]);
+    colliders.push(new THREE.Box3(new THREE.Vector3(x-s.x*.38,y,z-s.z*.38),new THREE.Vector3(x+s.x*.38,y+s.y*.85,z+s.z*.38))); n++; }
+  toArea(SF,n0); n0=scene.children.length;
+  // the building
+  const door=(c,w=2.2,y1=2.6)=>({a0:c-w/2,a1:c+w/2,y0:0,y1});
+  EXT_MAT=wallMat('rusty_corrugated_iron');
+  wall('x',-26,292,342,3.4); wall('x',76,292,342,3.4); wall('z',292,-26,76,3.4,[door(24,4,3)]);
+  wall('z',342,-26,-4,3.4); wall('z',342,-4,54,7); wall('z',342,54,76,3.4);
+  wall('z',299,-26,-4,3.4,[door(-15)]); wall('z',299,-4,54,7,[door(24,4,3)]); wall('z',299,54,76,3.4,[door(65)]);
+  for(const z of [-4,54]) wall('x',z,299,342,7,[door(304),door(317),door(333)]);
+  for(const x of [309,325]){ wall('z',x,-26,-4,3.4); wall('z',x,54,76,3.4); }
+  EXT_MAT=null; for(const k of ['RCF','RCM','RW1','RW2','RW3','RE1','RE2','RE3']) ceiling(ROOMS[k]);
+  flat('asphalt_02',282,347.9,-36,86,-.012); flat('garage_floor',292,342,-26,76,.012,3);
+  rcStrip=new THREE.MeshBasicMaterial({color:0x15171a}); const beam=new THREE.MeshStandardMaterial({color:0x3a3f47,metalness:.6,roughness:.5});
+  for(let z=2;z<=50;z+=8){ const b=new THREE.Mesh(new THREE.BoxGeometry(42.6,.45,.4),beam); b.position.set(320.5,6.76,z); scene.add(b); const l=new THREE.Mesh(new THREE.BoxGeometry(36,.06,.25),rcStrip); l.position.set(320.5,6.96,z+4>53?z-4:z+4); scene.add(l); }
+  for(const [x,z] of [[304,65],[317,65],[333,65],[304,-15],[317,-15],[333,-15],[295.5,0],[295.5,24],[295.5,50]]){ const l=new THREE.Mesh(new THREE.BoxGeometry(.3,.07,4),rcStrip); l.position.set(x,3.36,z); scene.add(l); }
+  toArea(RC,n0);
+}
+function buildSouthProps(){
+  let n0=scene.children.length;
+  addContainer('toolbox',236,mtAt(236,70)-.03,70,.5,['ammo762','bandage']); addContainer('toolbox',262,mtAt(262,-6)-.03,-6,1.4,['ammo762','sardines']);
+  toArea(SF,n0); n0=scene.children.length;
+  // power box for the lights: outside, on the east wall
+  { const b=dims('power_box_01',{},Math.PI); rcPower=addContainer('power',312,.95,-26.16-b.max.z,Math.PI,[]); rcPower.grid.only='battery'; }
+  // the recycling machine: a big steel press fed from a hopper, with its own power box beside it
+  { const iron=wallMat('rusty_corrugated_iron').clone(); iron.color.setRGB(.55,.8,.6); const steel=new THREE.MeshStandardMaterial({color:0x4a5057,metalness:.6,roughness:.5});
+    const box=(w,h,d,x,y,z,m,sc=2)=>{ solidBox(w,h,d,x,y,z,m,sc,true); };
+    box(6,.25,8,329.5,.125,25,wallMat('concrete_pavement')); box(4.4,3.2,6,330,1.85,25,iron); box(4.7,.25,6.3,330,3.55,25,steel); box(2.2,1.5,2.6,330.2,4.4,25,iron); box(4.7,.3,6.3,330,.4,25,steel);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.9,16),steel); col.position.set(330.2,6,25); scene.add(col); colliders.push(new THREE.Box3().setFromObject(col));   // exhaust up to the roof
+    rcLamp=new THREE.MeshBasicMaterial({color:0xff3020}); const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),rcLamp); lamp.position.set(327.7,3.1,22.6); scene.add(lamp);
+    const h=dims('trash_dumpster',{},-Math.PI/2); rcMachine=addContainer('recycler',327.72-h.max.x,.25,25.4,-Math.PI/2,[]);
+    const u=dims('utility_box_02',{},-Math.PI/2); rcMPower=addContainer('mpower',327.78-u.max.x,.25,22.75,-Math.PI/2,[]); rcMPower.grid.only='battery';
+    prop('modular_industrial_pipes_01',['modular_industrial_pipes_01_pipe01'],332.8,0,29.5,0,{},true); }
+  // junk waiting to be recycled, and cover
+  const J=(f,x,z,r=0,o={},c=true,y=.012)=>prop(f,null,x,y,z,r,o,c);
+  for(const [x,z,r] of [[302,33,0],[302,36.4,0],[302,13,0]]) J('trash_dumpster',x,z,Math.PI/2+r);
+  for(const [x,z,r] of [[311,31,1.57],[311,17,1.57]]) J('concrete_road_barrier',x,z,r);
+  for(const [x,z] of [[313,46],[314.1,46.2],[313.4,47.2],[326,4],[327,4.4],[336,48],[336.8,47.2],[307.5,-1]]) J('Barrel_01',x,z,x);
+  for(const [x,z] of [[321,49.5],[322.3,49.7],[321.4,50.9],[338.6,10],[338.6,11.4],[312,2],[313.3,2.2]]) J('wooden_crate_01',x,z,(x*z)%.3);
+  for(const [x,z] of [[339,38],[339.4,39.4],[338.6,40.2],[318,28],[317.2,29],[322,20.5]]) J('trashbag',x,z,x*z,{},false);
+  for(const [x,z] of [[340,18],[339.4,19.4],[316.5,2],[330,49]]) J('old_tyre',x,z,x,{},false);
+  J('covered_car',334,2.2,Math.PI/2); J('hand_truck',324,47,.6,{},false); J('covered_car',287.5,70,.1,{},true,-.01); J('trash_dumpster',289.6,2,Math.PI/2,{},true,-.01); J('trash_dumpster',289.6,46,Math.PI/2,{},true,-.01);
+  for(const [x,z] of [[286,16],[286,33]]) J('concrete_road_barrier',x,z,Math.PI/2,{},true,-.01);
+  J('trash_dumpster',340.4,33,-Math.PI/2); J('trash_dumpster',340.4,36.5,-Math.PI/2);
+  { const t0=TO_MERGE.length; for(const [x,z] of [[318,36.5],[318,44],[318,11.5]]) rack(x,z,12);   // pallet racks: cover you can climb and shoot through
+    for(const [x,z,y] of [[301,50.6],[302.6,50.6],[301,50.6,1.6],[301,49],[340.5,-1.6],[338.9,-1.6],[340.5,0],[340.5,-1.6,1.6],[297.8,8],[297.8,9.6],[297.8,8,1.6],[297.8,38],[293.4,61],[293.4,62.6],[293.4,-12],   // main room, front hall
+      [301,59.5],[301,61.1],[301,59.5,1.6],[307.6,66],[315,65],[316.6,65],[315,66.6],[315,65,1.6],[322.5,70],[333,65],[334.6,65],[333,66.6],[333,65,1.6],   // west rooms
+      [301,-10],[301,-8.4],[301,-10,1.6],[307.6,-18.5],[317,-15],[318.6,-15],[317,-16.6],[317,-15,1.6],[311.5,-7]]) crate(x,y||0,z);   // east rooms
+    toArea(RC,n0); mergeStatic(TO_MERGE.splice(t0)); }
+  { const tb=J('WoodenTable_02',333,-14.6,0); ON(tb,'vintage_radio_transceiver',.7,.5); J('WoodenChair_01',333,-13.6,Math.PI,{scale:.55}); }
+  // loot
+  CW('crate','RCF','z1',295.5,['ammo762','ammo762','bandage']); W('metal_trash_can','RCF','z0',295);
+  CW('crate','RW1','z1',303,['ammo762','ammo762','ammo9','sardines']); CW('desk','RW1','x1',60,['scrap'],['toolbox',['bandage','leather']]); W('drawer_cabinet','RW1','x1',71);
+  CW('crate','RW2','x0',70,['medkit','bandage','chili']); CW('cabinet','RW2','z1',319,['ammo762','ammo9','ammo9']); W('metal_office_desk','RW2','x1',62,{recolor:PROP_BENCH}); W('steel_frame_shelves_02','RW2','x1',68,{scale:.1});
+  CW('crate','RW3','x1',72,['ammo762','ammo762','ammo762']); CW('desk','RW3','z1',330,['scrap'],['toolbox',['sardines','chili','bandage']]); W('portable_generator','RW3','x1',60);
+  CW('crate','RE1','z0',303,['ammo762','ammo762','medkit']); CW('cabinet','RE1','x1',-13,['chili','sardines','sardines']); W('Barrel_01','RE1','x1',-23);
+  CW('crate','RE2','x0',-21,['ammo762','ammo762','ammo9','bandage']); CW('desk','RE2','z0',318,['scrap'],['toolbox',['bandage','bandage','battery']]); W('tool_cart','RE2','x1',-12);
+  CW('crate','RCM','x1',46,['ammo762','ammo762','bandage','medkit']);
+  // the base room: bed, workbench, storage rack
+  W('old_bed_frame','RE3','x1',-22); realBench('RE3','z0',331); CW('shelf','RE3','z0',334.6,[]); CW('chest','RE3','x0',-9,['medkit','chili']); W('WoodenChair_01','RE3','x0',-14,{scale:.55}); W('Lantern_01','RE3','x1',-18,{},false);
+  toArea(RC,n0); paintDumpsters(RC.g);
+}
+function recycleAll(){ if(!machineOn()) return; const n=rcMachine.grid.items.length; if(!n) return; rcMachine.grid.items.length=0; gainXP(5*n); playSnd('open_metal',.9); noiseBurst(1.1,500,.35); note(`Recycled ${n} item${n>1?'s':''}: +${5*n} XP`); renderInv(); }
+function renderRecycler(){ const n=rcMachine.grid.items.length, on=machineOn(); $('sideTip').textContent=on?'Every item gives 5 XP.':'No power. Put 4 batteries in the box on its right.';
+  const b=document.createElement('button'); b.className='sbtn'; b.disabled=!on||!n; b.textContent=n?`Recycle ${n} item${n>1?'s':''} (+${5*n} XP)`:'Recycle'; b.onclick=recycleAll; recEl.appendChild(b); }
+
 // the crater field (past the south wall) and the ditch strip (past the alley wall)
 function buildOuterLands(){
   const gm=wallMat('leafy_grass');
-  flat('leafy_grass',CFIELD.x0,CRATER.wallX,CFIELD.z0,CFIELD.z1,-.05,3);
+  flat('leafy_grass',CFIELD.x0,CRATER.wallX+1,CFIELD.z0,CFIELD.z1,-.05,3);
   { const x0=CRATER.wallX, w=CFIELD.x1-x0, d=CFIELD.z1-CFIELD.z0, cx=x0+w/2, cz=(CFIELD.z0+CFIELD.z1)/2, g=new THREE.PlaneGeometry(w,d,Math.round(w/1.2),Math.round(d/1.2)); g.rotateX(-Math.PI/2);
     const p=g.attributes.position, uv=g.attributes.uv, col=[];
     for(let i=0;i<p.count;i++){ const x=p.getX(i)+cx, z=p.getZ(i)+cz, y=groundAt(x,z); p.setY(i,y); uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3);
@@ -837,9 +957,11 @@ function buildHouse(o){
   walk(dc-1,dc+1,70,z0); flat('asphalt_02',gc-2.5,gc+2.5,66,z0,-.011);
 }
 // fewer draw calls: props that never move are joined by material, in 25 m patches (so what's off screen is still skipped), per area
+const PCELLS=[];
 function mergeProps(){
+  const made2=[], tops0=[];
   const groups=new Map(); const tops=[];
-  const scan=(parent,areaG)=>{ for(const top of [...parent.children]){ if(top.isGroup && AREAS.some(a=>a.g===top)) continue; if(!top.userData.file || top.userData.noMerge) continue; tops.push([top,areaG]); } };
+  const scan=(parent,areaG)=>{ for(const top of [...parent.children]){ if(top.isGroup && AREAS.some(a=>a.g===top)) continue; if(!top.userData.file) continue; if(top.userData.noMerge){ tops0.push([top]); continue; } tops.push([top,areaG]); } };
   scan(scene,null); for(const a of AREAS) scan(a.g,a.g);
   const rm=[];
   for(const [top,areaG] of tops){ top.updateMatrixWorld(true);
@@ -850,8 +972,12 @@ function mergeProps(){
       if(!groups.has(key)) groups.set(key,{mat:m.material,cast:m.castShadow,areaG,list:[]});
       const gg=g.clone().applyMatrix4(m.matrixWorld); for(const k of Object.keys(gg.morphAttributes)) delete gg.morphAttributes[k]; gg.clearGroups(); groups.get(key).list.push(gg); rm.push(m); }); }
   let made=0;
-  for(const {mat,cast,areaG,list} of groups.values()){ let geo=null; try{ geo=mergeGeometries(list); }catch(e){} if(!geo){ for(const g of list){ const m1=new THREE.Mesh(g,mat); m1.castShadow=cast; m1.receiveShadow=true; (areaG||scene).add(m1); } continue; } const mm=new THREE.Mesh(geo,mat); mm.castShadow=cast; mm.receiveShadow=true; (areaG||scene).add(mm); made++; }
+  for(const {mat,cast,areaG,list} of groups.values()){ let geo=null; try{ geo=mergeGeometries(list); }catch(e){} if(!geo){ for(const g of list){ const m1=new THREE.Mesh(g,mat); m1.castShadow=cast; m1.receiveShadow=true; (areaG||scene).add(m1); made2.push(m1); } continue; } const mm=new THREE.Mesh(geo,mat); mm.castShadow=cast; mm.receiveShadow=true; (areaG||scene).add(mm); made2.push(mm); made++; }
   for(const m of rm) m.parent.remove(m);
+  // everything placed in the world, by where it stands: updateAreas hides what the haze already hides
+  const reg=o=>{ const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const c=b.getCenter(new THREE.Vector3()); let tree=false; o.traverse(m=>{ if(m.isMesh&&treeMats.has(m.material)) tree=true; }); PCELLS.push({o,x:c.x,z:c.z,r:Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)/2,tree}); };
+  const treeMats=new Set(); MODELS.park_tree.scene.traverse(m=>{ if(m.isMesh) treeMats.add(m.material); });
+  for(const o of made2) reg(o); for(const [top] of tops0) if(top.parent) reg(top);
   return made;
 }
 function mkShutter(x,z,w=2.3){
@@ -861,7 +987,7 @@ function mkShutter(x,z,w=2.3){
   return {o,col,open:false,lift:0};
 }
 function buildNeighborhood(){
-  buildGround(); buildMapWall(); buildTunnels(); buildOuterLands(); buildNorthHouse(); buildTower(); buildShops(); buildForest();
+  buildGround(); buildMapWall(); buildTunnels(); buildOuterLands(); buildNorthHouse(); buildTower(); buildShops(); buildForest(); buildSouth();
   buildHouse({key:'HA',rx0:-22.5,rx1:-8.5,gx0:-8.5,gx1:1.5,ext:'weathered_plank_siding',door:'distressed_painted_planks',roofTint:0x9a9a9a});
   buildHouse({key:'HB',rx0:29.5,rx1:43.5,gx0:19.5,gx1:29.5,ext:'white_stucco',door:'raw_plank_wall',roofTint:0xb0705a});
 }
@@ -942,6 +1068,9 @@ function buildNeighborhoodProps(){
     // house yards: a tree in front and two in back of each house, bushes along the walls
     for(const [x,z,sc] of [[-21.5,72.6,.012],[42.5,72.6,.012],[-19,102.5,.015],[-5,103.5,.013],[24,102.5,.014],[38.5,103.5,.015]]) prop('park_tree',null,x,-.05,z,(x*2.3)%6.28,{scale:sc},false);
     for(const [x,z,k] of [[-21,76.4,'b'],[-11.5,76.4,'d'],[32.5,76.4,'b'],[41.5,76.4,'d'],[-20,97.6,'b'],[-11,97.6,'d'],[33,97.6,'d'],[41,97.6,'b']]) prop('shrub_02',['shrub_02_'+k],x,-.2,z,0,{},false);   // the two compact shrubs, kept clear of the walls
+    // behind the north house: three trees and two bushes
+    for(const [x,z,sc] of [[-53,3.5,.014],[-45,-1,.017],[-37.5,4.5,.013]]){ prop('park_tree',null,x,-.05,z,(x*2.3)%6.28,{scale:sc},false); colliders.push(new THREE.Box3(new THREE.Vector3(x-.3,0,z-.3),new THREE.Vector3(x+.3,4,z+.3))); }
+    prop('shrub_02',['shrub_02_b'],-49,-.1,7.6,.4,{},false); prop('shrub_02',['shrub_02_d'],-41,-.1,8,2,{},false);
     // street: trash cans at the driveways, hydrants, barriers where the roads end at the wall; alley junk along the yard wall
     for(const x of [-8,30]) prop('metal_trash_can',null,x,0,67.2,0);
     prop('fire_hydrant',null,40,0,57.2); prop('fire_hydrant',null,8,0,67.2); prop('fire_hydrant',null,-40,0,57.2);
@@ -1111,7 +1240,7 @@ const TO_MERGE=[];
 // fewer draw calls: join simple boxes that share a material into one mesh
 function mergeStatic(list){
   const by=new Map(); let par=scene; const add=(mat,g)=>{ const k=mat.uuid+'/'+par.uuid; if(!by.has(k)) by.set(k,{mat,par,gs:[]}); by.get(k).gs.push(g); };   // kept per parent: the tunnels stay in their own group
-  for(const m of list){ m.updateMatrixWorld(true); par=(UG&&m.parent===UG.g)?UG.g:scene;   // merged geometry is in world space: only an untransformed parent may hold it
+  for(const m of list){ m.updateMatrixWorld(true); par=AREAS.some(a=>a.g===m.parent)?m.parent:scene;   // merged geometry is in world space: only an untransformed parent may hold it
     if(Array.isArray(m.material)){ for(const gr of m.geometry.groups){ const gg=m.geometry.clone(); gg.setIndex(Array.from(m.geometry.index.array.slice(gr.start,gr.start+gr.count))); gg.clearGroups(); gg.applyMatrix4(m.matrixWorld); add(m.material[gr.materialIndex],gg); } }
     else { const gg=m.geometry.clone().applyMatrix4(m.matrixWorld); gg.clearGroups(); add(m.material,gg); }
     m.parent.remove(m); }
@@ -1137,7 +1266,7 @@ let _sb=null, _sbN=-1;
 function shotBoxes(){ if(_sbN!==colliders.length){ _sb=colliders.filter(c=>!c.rack); _sbN=colliders.length; } return _sb; }
 function acUnit(x,y,z,r){ const along=Math.abs(Math.sin(r))>.5; solidBox(along?.95:2.1,.1,along?2.1:.95,x,y+.05,z,wallMat('concrete_pavement'),1,true); const o=prop('exterior_aircon_unit',null,x,y-.27,z,r,{},false); const b=new THREE.Box3().setFromObject(o); b.min.y=y; colliders.push(b); return o; }
 function prop(file, names, x,y,z, rotY=0, opts={}, collide=true){
-  const o=part(file,names,opts); o.userData.file=file; o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
+  const o=part(file,names,opts); o.userData.file=file; if(file.startsWith('shrub')) o.traverse(m=>{ if(m.isMesh) m.castShadow=false; }); o.position.set(x,y,z); o.rotation.y=rotY; scene.add(o); o.updateMatrixWorld(true);
   if(collide){ const b=new THREE.Box3().setFromObject(o); b.hole=false; colliders.push(b); }
   return o;
 }
@@ -1331,7 +1460,7 @@ function updateDoors(dt){
 // containers: toolboxes, military crates, shelves (hold loot and your items)
 const containers=[];
 let CHEST_CLOSE=1.6;
-const CONT_TYPES={ power:{cols:2,rows:1,name:'Power box'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:10,rows:4,name:'Storage rack'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
+const CONT_TYPES={ power:{cols:2,rows:1,name:'Power box'}, mpower:{cols:4,rows:1,name:'Machine power box'}, recycler:{cols:8,rows:5,name:'Recycling machine'}, toolbox:{cols:4,rows:3,name:'Toolbox'}, crate:{cols:6,rows:3,name:'Crate'}, shelf:{cols:10,rows:4,name:'Storage rack'}, cabinet:{cols:4,rows:3,name:'Cabinet'}, bag:{cols:4,rows:2,name:'Suitcase'}, desk:{cols:4,rows:2,name:'Desk'}, chest:{cols:4,rows:3,name:'Tool chest'} };
 const PROP_BENCH=0x7d9472; // prop workbenches are green, the real one stays gray
 function addContainer(type,x,y,z,rot,loot,top){
   let o, lid=null, lidOpen=null;
@@ -1342,6 +1471,8 @@ function addContainer(type,x,y,z,rot,loot,top){
   else if(type==='desk'){ o=prop('metal_office_desk',null,x,y,z,rot,{recolor:PROP_BENCH}); }
   else if(type==='cabinet'){ o=prop('painted_wooden_cabinet',null,x,y,z,rot,{}); }
   else if(type==='power'){ o=prop('power_box_01',null,x,y,z,rot,{},false); }
+  else if(type==='mpower'){ o=prop('utility_box_02',null,x,y,z,rot,{},false); }
+  else if(type==='recycler'){ o=prop('trash_dumpster',null,x,y,z,rot,{}); }
   else if(type==='bag'){ o=prop('vintage_suitcase',null,x,y,z,rot,{},false); }
   else { o=prop('steel_frame_shelves_01',null,x,y,z,rot,{scale:.1}); }
   if(lid) o.userData.noMerge=true;   // its lid moves
@@ -1563,7 +1694,7 @@ function updateAmbient(dt){
       const g=a.createGain(); g.gain.value=0; loopSrc(SND.vendor_loop,.9).connect(g).connect(pn).connect(a.destination); v.snd={g,pn}; if(pn.positionX){ pn.positionX.value=v.x; pn.positionY.value=1.2; pn.positionZ.value=v.z; } else pn.setPosition(v.x,1.2,v.z); }
     v.snd.g.gain.value=(state==='play'||state==='inv')?.35:0; }
   for(const d of drones){
-    if(d.turret||d.crawler) continue;
+    if(d.turret||d.crawler||d.walker) continue;
     const dd2=d.g.position.distanceToSquared(camera.position);
     if(d.snd && dd2>28*28){ stopDroneSound(d); continue; }   // out of earshot: stop the loop altogether
     if(!d.snd){ if(dd2>24*24) continue; const pn=a.createPanner(); Object.assign(pn,{panningModel:'equalpower',distanceModel:'linear',refDistance:1.8,rolloffFactor:1,maxDistance:22});   // silent past 22 m
@@ -1613,7 +1744,7 @@ const RIFLE_PARTS=['bolt_action_rifle_7_62','bolt_action_rifle_7_62_bolt_a','bol
 const ITEMS = {
   pistol: {name:'Pistol', w:2,h:1, weapon:true},
   rifle:  {name:'Assault rifle', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
-  carbine:{name:'Carbine', w:2,h:1, weapon:true, desc:'30 rounds, full auto. Uses 7.62 rounds.'},
+  carbine:{name:'Carbine', w:2,h:1, weapon:true, desc:'25 rounds, full auto. Uses 7.62 rounds.'},
   sniper: {name:'Sniper rifle', w:2,h:1, weapon:true, desc:'5 rounds, scoped. Uses 7.62 rounds.'},
   ammo9:  {name:'9mm rounds', w:1,h:1, ammo:50, desc:'Box of 9mm pistol rounds.'},
   ammo762:{name:'7.62 rounds', w:1,h:1, ammo:30, desc:'Box of 7.62 rifle rounds.'},
@@ -1786,11 +1917,14 @@ function renderSide(){
   if(tab==='perk'){   // view only: points are spent at a bed
     const h=document.createElement('div'); h.className='tip'; h.textContent=`Level ${XP.lvl+1} · ${Math.floor(XP.xp)}/${xpNeed()} XP${XP.pts?` · ${XP.pts} point${XP.pts>1?'s':''} to spend at a bed`:''}`; recEl.appendChild(h);
     for(const p of PATHS){ const c=document.createElement('div'); c.className='rec'; let html=`<b>${p.name}</b>`;
-      p.rows.forEach(row=>{ html+='<div class="need">'+row.map(k=>{ const own=PERK.has(k), open=!own&&perkOpen(k); return `<span style="color:${own?'#7fd17f':open?'#ffd27a':'rgba(255,255,255,.4)'}" title="${PERKS[k].desc}">${PERKS[k].name}</span>`; }).join(' | ')+'</div>'; });
+      const lanes=[[p.rows[0][0]],[p.rows[1][0],p.rows[2][0]],[p.rows[1][1],p.rows[2][1]],[p.rows[3][0]]];
+      lanes.forEach(row=>{ html+='<div class="need">'+row.map(k=>{ const own=PERK.has(k), open=!own&&perkOpen(k); return `<span style="color:${own?'#7fd17f':open?'#ffd27a':'rgba(255,255,255,.4)'}" title="${PERKS[k].desc}">${PERKS[k].name}</span>`; }).join(' → ')+'</div>'; });
       c.innerHTML=html; recEl.appendChild(c); }
-    const k=document.createElement('div'); k.className='tip'; k.textContent='Green: yours. Yellow: can take next. Hover a perk for what it does.'; recEl.appendChild(k);
+    const k=document.createElement('div'); k.className='tip'; k.textContent='Green: yours. Yellow: can take next. Hover one for what it does.'; recEl.appendChild(k);
     return; }
   if(sg){ sgridEl.style.display='block'; renderGrid(sgridEl,sg,'side');
+    if(side.ref.type==='recycler') renderRecycler();
+    if(side.ref.type==='mpower') $('sideTip').textContent = machineOn() ? 'The machine is running' : 'The machine needs 4 batteries';
     if(side.ref.kind==='bench') renderRecipes(true);
     if(side.ref.kind==='panel') $('sideTip').textContent = doors[side.ref.door].open ? 'Power restored' : 'Needs 2 batteries';
     return; }
@@ -2495,8 +2629,8 @@ function shoot(){
   if(RTARGETS.length && Math.abs(origin.x-137)<40 && Math.abs(origin.z+42)<40){   // range targets: knocked flat, no XP
     const th=ray.intersectObjects(RTARGETS.filter(t=>!t.down).map(t=>t.board),false);
     if(th.length && th[0].distance<best){ const t=RTARGETS.find(x=>x.board===th[0].object); hitTarget(t,w.type); hitT=.15; spawnSparks(th[0].point,4,0xffe0a0,.4,.3,.15); updateHUD(); return; } }
-  const dh=ray.intersectObjects(drones.map(d=>d.hitbox),false);
-  if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.3:1);
+  const dh=ray.intersectObjects(drones.flatMap(d=>d.head?[d.head,d.hitbox]:[d.hitbox]),false);
+  if(dh.length && dh[0].distance<best){ const d=drones.find(x=>x.hitbox===dh[0].object||x.head===dh[0].object); let dmg=S.dmg*(PERK.has('hitter')?1.3:1)*(PERK.has('pierce')&&(d.walker||d.turret)?1.3:1); if(d.head===dh[0].object) dmg*=2;   // headshots count double
     if(S.falloff){ const [n,f,m]=S.falloff; const t=THREE.MathUtils.clamp((dh[0].distance-n)/(f-n),0,1); dmg*=1-(1-m)*t; } damageDrone(d,dmg); hitT=.15; }
   else if(bestP){ spawnSparks(bestP, 5, 0xffe0a0, .5, .4, .18);
     if(bestBox==='floor') bulletHole(bestP,new THREE.Vector3(0,1,0)); else if(bestBox.hole && !bestBox.grate) bulletHole(bestP,boxNormal(bestBox,bestP)); }
@@ -2634,9 +2768,10 @@ function portalPath(d, targetPos){
 }
 function setAlert(d,on){ if(d.alert===on) return; d.alert=on; d.lostT=0; d.returning=false;
   if(on){ d.fireT=.8+Math.random(); d.crumbs=[d.g.position.clone()]; d.trailIdx=trail.length-1; sfx.alert(); if(d.group) for(const o of drones) if(o.group===d.group) setAlert(o,true); } }   // a swarm wakes together
-function alertNear(r){ for(const d of drones) if(!d.entry && d.g.position.distanceTo(camera.position)<r && hasLOS(d.g.position, camera.position)) setAlert(d,true); }
+const _an=new THREE.Vector3();
+function alertNear(r){ for(const d of drones) if(!d.entry && d.g.position.distanceTo(camera.position)<r && hasLOS(_an.copy(d.g.position).setY(d.g.position.y+(d.walker?1.7:0)), camera.position)) setAlert(d,true); }
 function damageDrone(d, dmg){
-  d.hp-=dmg; d.flash=.12; sfx.hit(); spawnSparks(d.g.position, 5, 0xfff0a0, .7, .35, .2); if(!d.entry) setAlert(d,true);
+  d.hp-=dmg; d.flash=.12; sfx.hit(); spawnSparks(d.walker?d.g.position.clone().setY(d.g.position.y+1.5):d.g.position, 5, 0xfff0a0, .7, .35, .2); if(!d.entry) setAlert(d,true);
   if(d.hp<=0) killDrone(d);
 }
 let kills=0;
@@ -2645,6 +2780,7 @@ function killDrone(d){
   stopDroneSound(d); scene.remove(d.g); drones.splice(drones.indexOf(d),1); kills++; gainXP(XP_FOR[xpKind(d)]);
   const near=()=>d.g.position.clone().setY(groundY(d.g.position.x,d.g.position.z,d.g.position.y)+.3).add(new THREE.Vector3((Math.random()-.5),0,(Math.random()-.5)));
   if(PERK.has('salvager') && Math.random()<.5) dropWorld('scrap',near());
+  if(d.walker){ for(const t of ['scrap','scrap','ammo762']) dropWorld(t,near()); return; }
   if(d.crawler){ dropWorld('scrap',near()); if(Math.random()<.4) dropWorld('battery',near()); if(Math.random()<.25) dropWorld('ammo9',near()); return; }
   if(d.swarm){ if(Math.random()<.35) dropWorld('scrap',d.g.position); if(Math.random()<.15) dropWorld('battery',d.g.position); return; }
   if(d.turret){ const p=d.g.position.clone().setY(groundAt(d.g.position.x,d.g.position.z)+.3); for(const t of ['scrap','scrap','battery','battery','ammo762']) dropWorld(t,p.clone().add(new THREE.Vector3((Math.random()-.5)*1.6,0,(Math.random()-.5)*1.6))); return; }
@@ -2669,8 +2805,8 @@ function moveDrone(d, target, speed, dt){ // slide along obstacles; climb over t
   const np=p.clone().add(tmpV);
   if(!droneBlocked(np)){ p.copy(np); }
   else {
-    const room=ROOMS[roomAt(p.x,p.z,p.y)]; const top=room?room.h-1.1:5;
-    let dy = d.climbT>0 ? (d.climbDir>0 ? top-p.y : Math.max(1.4,target.y-1)-p.y) : (target.y-p.y);
+    const room=ROOMS[roomAt(p.x,p.z,p.y)]; const g0=p.x>SOUTH.x0?groundAt(p.x,p.z):0, top=room?room.h-1.1:g0+5;
+    let dy = d.climbT>0 ? (d.climbDir>0 ? top-p.y : Math.max(g0+1.4,target.y-1)-p.y) : (target.y-p.y);
     if(Math.abs(dy)>.05){ const q=p.clone(); q.y+=Math.sign(dy)*Math.min(Math.abs(dy),speed*dt); if(!droneBlocked(q)) p.copy(q); }
     for(const ax of ['x','z']){ const q=p.clone(); q[ax]+=tmpV[ax]; if(!droneBlocked(q)) p.copy(q); }
   }
@@ -2686,6 +2822,7 @@ function updateDrones(dt){
     if(d.under && !tunnelAwake()){ d.g.visible=false; continue; }   // tunnel bots sleep until you're down there
     if(d.turret){ updateTurret(d,dt); continue; }
     if(d.crawler){ d.g.visible=true; updateCrawler(d,dt); continue; }
+    if(d.walker){ updateWalker(d,dt); continue; }
     const far=!d.alert && !d.entry && d.g.position.distanceToSquared(eye)>65*65; d.g.visible=!far; if(far) continue;   // far away: asleep (and not drawn)
     d.t+=dt; for(const r of d.rotors) r.rotation.z += dt*40;
     if(d.entry){ // flying in through a window or vent
@@ -2712,7 +2849,7 @@ function updateDrones(dt){
             const cand=new THREE.Vector3(eye.x+Math.cos(ang)*rad, eye.y+(d.under?.6+Math.random()*.9:1.5+Math.random()*2), eye.z+Math.sin(ang)*rad);
             if(!droneBlocked(cand) && wideLOS(d.g.position,cand)){ d.attack.copy(cand); break; }
             if(k===7){ d.attack.copy(d.g.position).sub(eye).setY(0).normalize().multiplyScalar(4).add(eye); d.attack.y=eye.y+2; } } }   // no clear spot: just close in from where it is
-        if(d.atkT<=0){ d.atkT=2+Math.random()*2; const r=ROOMS[roomAt(eye.x,eye.z,eye.y)]||ROOMS[roomAt(d.g.position.x,d.g.position.z,d.g.position.y)]||{x0:eye.x-14,x1:eye.x+14,z0:eye.z-14,z1:eye.z+14,fly:[2.8,4.5]};   // past the town edge: stay around you
+        if(d.atkT<=0){ d.atkT=2+Math.random()*2; const r=ROOMS[roomAt(eye.x,eye.z,eye.y)]||ROOMS[roomAt(d.g.position.x,d.g.position.z,d.g.position.y)]||{x0:eye.x-14,x1:eye.x+14,z0:eye.z-14,z1:eye.z+14,fly:[P.pos.y+2.8,P.pos.y+4.5]};   // past the town edge: stay around you
           for(let k=0;k<8;k++){ const ang=Math.random()*Math.PI*2, rad=6+Math.random()*5;
             const cand=new THREE.Vector3(THREE.MathUtils.clamp(eye.x+Math.cos(ang)*rad,(r.dx0??r.x0)+1.5,(r.dx1??r.x1)-1.5), r.fly[0]+Math.random()*(r.fly[1]-r.fly[0]), THREE.MathUtils.clamp(eye.z+Math.sin(ang)*rad,r.z0+1.5,r.z1-1.5));
             if(!droneBlocked(cand) && wideLOS(d.g.position,cand)){ d.attack.copy(cand); break; } } }
@@ -2789,7 +2926,7 @@ function fireBolt(d){
 const boltBox=new THREE.Box3();
 function updateBolts(dt){
   for(let i=bolts.length-1;i>=0;i--){ const b=bolts[i]; b.life-=dt; b.s.position.addScaledVector(b.v,dt);
-    const p=b.s.position; let dead=b.life<=0||p.y<groundY(p.x,p.z,p.y)||p.y>30;
+    const p=b.s.position; let dead=b.life<=0||p.y<groundY(p.x,p.z,p.y)||p.y>45;
     playerBox(P.pos,P.h,boltBox); boltBox.expandByScalar(.15);
     if(!dead && boltBox.containsPoint(p)){ hurtPlayer(b.dmg); dead=true; }
     if(!dead){ for(const c of shotBoxes()) if(c.containsPoint(p)){ dead=true; spawnSparks(p,4,0xff6060,.5,.3,.2); break; } }
@@ -2800,7 +2937,7 @@ function updateBolts(dt){
 
 
 // ---------- underground enemies: swarm drones in the big rooms, crawler bots in the passages ----------
-const XP_FOR={swarm:5,drone:10,hunter:15,crawler:15,turret:50};
+const XP_FOR={swarm:5,drone:10,hunter:15,crawler:15,turret:50,walker:60};
 function tunnelAwake(){ return camera.position.y<-1 || camera.position.x>CRATER.wallX; }
 function makeSwarm(roomKey,n){
   const r=TUN[roomKey], y=r.f+2.6, out=[];
@@ -2855,6 +2992,84 @@ function spawnUnderground(){
   makeCrawler('K4',[32,TY,8],[32,TY,-26]); makeCrawler('K5',[32,-3,-46],[32,TY,-28]);
   makeCrawler('K6',[20,TY,20],[-5,TY,20]); makeCrawler('K7',[-12,TY,20],[-40,TY,20]);
 }
+// ---------- the south end's bots: turrets, drones and walkers (none come back) ----------
+const WALKER_MATS={Main:[0x3b4148,.65,.45],Accent:[0x7a3b22,.4,.7],Grey:[0x565c63,.6,.5],LightGrey:[0x7d838a,.6,.5],Black:[0x14161a,.5,.5]};
+const SOUTH_TURRETS=[[222,46],[243,38],[262,8],[287,52],[287,-8],[306,6],[306,45]];
+const SOUTH_WALKERS=[[[204,45],[197,68]],[[229,54],[238,20]],[[251,4],[257,40]],[[270,15],[276,22]],[[289,12],[289,36]],[[307,12],[307,38]],[[337,6],[314,6.5]],[[304,58],[304,72]],[[304,-8],[304,-22]]];
+const SOUTH_DRONES=[[193,88],[205,74],[190,-40],[204,0],[218,70],[226,-10],[234,5],[248,62],[257,-22],[268,60],[287,72,'h'],[287,-24,'h'],[303,24,'i'],[312,38,'i'],[312,8,'i'],[322,40,'i'],[333,65,'s'],[333,-15,'s']];
+const SOUTH_IDS=[...SOUTH_TURRETS.map((_,i)=>'ST'+i),...SOUTH_WALKERS.map((_,i)=>'W'+i),...SOUTH_DRONES.map((_,i)=>'SD'+i)];
+function spawnSouth(){
+  SOUTH_TURRETS.forEach(([x,z],i)=>{ const t=makeTurret(x,z,i>4?{range:26}:{}); t.rid='ST'+i; t.tower=true; });
+  SOUTH_DRONES.forEach(([x,z,k],i)=>{ const r=k==='s'?3.2:k==='i'?3.5:k==='h'?4:5, n=k?4:6; const pts=[];
+    for(let j=0;j<n;j++){ const a=j/n*Math.PI*2+i, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; pts.push([px,k==='s'?2.2:k==='i'?5.45+(j%2)*.3:groundAt(px,pz)+3.4+(j%2)*.8,pz]); }
+    const d=makeDrone(pts,k==='h'); d.rid='SD'+i; d.tower=true; });
+  SOUTH_WALKERS.forEach(([a,b],i)=>makeWalker('W'+i,a,b));
+}
+function makeWalker(id,a,b){
+  const g=new THREE.Group(), m=SkeletonUtils.clone(MODELS.walker_bot.scene), s=2.35/5.3; m.scale.setScalar(s); g.add(m); const eyeMat=new THREE.MeshBasicMaterial({color:EYE_PATROL});
+  if(!makeWalker.mats){ makeWalker.mats={}; for(const k in WALKER_MATS){ const [c,me,ro]=WALKER_MATS[k]; makeWalker.mats[k]=new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro}); } }
+  m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; o.material=makeWalker.mats[o.material.name]||eyeMat; } });
+  const hitbox=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.75,1.1),hitboxMat); hitbox.position.y=.9; g.add(hitbox); const head=new THREE.Mesh(new THREE.BoxGeometry(.95,.6,1),hitboxMat); head.position.y=2.08; g.add(head);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:EYE_PATROL,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85})); glow.scale.setScalar(.55); glow.position.set(0,1.55,.55); g.add(glow);
+  const V=p=>new THREE.Vector3(p[0],groundAt(p[0],p[1]),p[1]), A=V(a), B=V(b); g.position.copy(A); scene.add(g);
+  const mixer=new THREE.AnimationMixer(m), clip=n=>mixer.clipAction(MODELS.walker_bot.animations.find(c=>c.name===n)), acts={walk:clip('Walk'),run:clip('Run'),idle:clip('Idle')}; acts.walk.play();
+  const d={g,eyeMat,glow,hitbox,head,headB:m.getObjectByName('Head'),rotors:[],walker:true,tower:true,hp:25,pts:[A,B],wp:1,alert:false,lostT:0,fireT:1.5,flash:0,t:0,speed:1.7,attack:new THREE.Vector3(),atkT:0,entry:null,crumbs:[],path:[],mixer,acts,curAct:'walk',yaw:Math.atan2(B.x-A.x,B.z-A.z),rid:id,burst:0,wind:0,waitT:0,sideT:0,side:1};
+  g.rotation.y=d.yaw; drones.push(d); return d;
+}
+function walkerFree(p,x,z){ if(x<SOUTH.x0+.8||x>SOUTH.x1-.8||z<SOUTH.z0+.8||z>SOUTH.z1-.8) return false; const y=groundAt(x,z);
+  for(const c of colliders){ if(c.rack||c.max.y<y+.35||c.min.y>y+2.25) continue; if(x>c.min.x-.55&&x<c.max.x+.55&&z>c.min.z-.55&&z<c.max.z+.55) return false; } return true; }
+function walkerStep(d,tx,tz,speed,dt){   // on foot: around obstacles, up and down slopes; true when it gets there
+  const p=d.g.position; let dx=tx-p.x, dz=tz-p.z; const L=Math.hypot(dx,dz); if(L<.4) return true; dx/=L; dz/=L;
+  if(d.sideT>0){ d.sideT-=dt; const c=dx; dx=dx*.25-dz*d.side; dz=dz*.25+c*d.side; const q=Math.hypot(dx,dz); dx/=q; dz/=q; }   // stuck: go around
+  const st=Math.min(L,speed*dt), ox=p.x, oz=p.z, nx=ox+dx*st, nz=oz+dz*st;
+  if(walkerFree(p,nx,nz)){ p.x=nx; p.z=nz; } else if(walkerFree(p,nx,oz)) p.x=nx; else if(walkerFree(p,ox,nz)) p.z=nz;
+  p.y=groundAt(p.x,p.z); d.yaw=Math.atan2(dx,dz);
+  if(Math.hypot(p.x-ox,p.z-oz)<st*.3){ d.stuckT=(d.stuckT||0)+dt; if(d.stuckT>.35){ d.stuckT=0; d.sideN=Math.min(5,(d.sideN||0)+1); d.sideT=.3+.8*d.sideN; d.side*=-1; d.freeT=0; } } else { d.stuckT=0; if(d.sideT<=0&&(d.freeT=(d.freeT||0)+dt)>1.5) d.sideN=0; }   // a longer detour each time it doesn't work
+  return false;
+}
+function walkerAnim(d,n,rate){ if(d.curAct!==n){ d.acts[d.curAct].fadeOut(.2); d.acts[n].reset().fadeIn(.2).play(); d.curAct=n; } d.acts[n].timeScale=rate; }
+const _wh=new THREE.Vector3();
+function updateWalker(d,dt){
+  const eye=camera.position, p=d.g.position, dist=p.distanceTo(P.pos); const far=dist>65; d.g.visible=!far; if(far) return;   // far away: asleep (and not drawn)
+  const head=_wh.set(p.x,p.y+1.75,p.z); let moving=0;
+  if(!d.alert){
+    if(d.crumbs.length&&d.returning){ const c=d.crumbs[d.crumbs.length-1]; if(walkerStep(d,c.x,c.z,d.speed*1.3,dt)||(d.backT=(d.backT||0)+dt)>6){ d.crumbs.pop(); d.backT=0; } moving=1.3; if(!d.crumbs.length) d.returning=false; }
+    else if(d.waitT>0) d.waitT-=dt;
+    else { if(walkerStep(d,d.pts[d.wp].x,d.pts[d.wp].z,d.speed,dt)){ d.wp=1-d.wp; d.waitT=1.5; } moving=1; }
+    const walking=P.onGround && !P.crouch && Math.hypot(P.vel.x,P.vel.z)>1 && !PERK.has('light');
+    const front=(Math.cos(d.yaw)*(P.pos.z-p.z)+Math.sin(d.yaw)*(P.pos.x-p.x))/Math.max(.1,dist)>.35;
+    if(((front && dist<(P.crouch?12:20)) || ((P.sprinting||walking) && dist<(P.sprinting?10:5))) && hasLOS(head,eye)) setAlert(d,true);
+  } else {
+    const see=dist<45 && hasLOS(head,eye);
+    const lc=d.crumbs[d.crumbs.length-1]; if(!lc||lc.distanceTo(p)>2.5) d.crumbs.push(p.clone());   // its own way back
+    if(see){ d.lostT=0; d.path.length=0; } else d.lostT+=dt;
+    if(d.lostT<1.5){ const l=d.path[d.path.length-1]; if(!l||l.distanceTo(P.pos)>1) d.path.push(P.pos.clone()); }   // where it last saw you, and which way you went
+    const aiming=d.wind>0||d.burst>0;
+    if(see){ if(dist>5&&!aiming){ walkerStep(d,P.pos.x,P.pos.z,3.9,dt); moving=2; } else if(dist>5){ walkerStep(d,P.pos.x,P.pos.z,1.5,dt); moving=1; } if(d.sideT<=0) d.yaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z); }
+    else if(d.path.length){ if(walkerStep(d,d.path[0].x,d.path[0].z,3.9,dt)) d.path.shift(); moving=2; }
+    else d.yaw+=dt*1.3;   // nobody there: look around
+    d.fireT-=dt;
+    if(d.wind>0){ d.wind-=dt; if(d.wind<=0){ if(see) d.burst=2; d.shotT=0; d.fireT=1.9+Math.random()*.7; } }
+    else if(d.burst>0){ d.shotT-=dt; if(d.shotT<=0){ d.shotT=.2; d.burst--; walkerFire(d,dist); } }
+    else if(see && d.fireT<=0 && dist<34){ d.wind=.7; tone(220,700,.6,.07*Math.max(.2,1-dist/40),'sawtooth'); }   // the wind-up: its eye flares before it fires
+    if(d.lostT>11){ setAlert(d,false); d.returning=true; d.path.length=0; d.wind=d.burst=0; d.wp=1; d.crumbs.shift(); }
+  }
+  walkerAnim(d,moving>=2?'run':moving?'walk':'idle',moving>=2?1:moving?1.15:1); d.mixer.update(dt);
+  d.g.rotation.y+=Math.atan2(Math.sin(d.yaw-d.g.rotation.y),Math.cos(d.yaw-d.g.rotation.y))*Math.min(1,dt*6);
+  if(moving){ d.stepT=(d.stepT||0)-dt*(moving>=2?1.7:1); if(d.stepT<=0){ d.stepT=.55; const v=1-dist/24; if(v>0) playSndAt('crawl_step',.9*v,.4+Math.random()*.08); } }   // heavy steps
+  const c=d.flash>0?0xffffff:d.wind>0?0xffffff:d.alert?EYE_ALERT:EYE_PATROL; if(d.flash>0) d.flash-=dt; d.eyeMat.color.setHex(c); d.glow.material.color.setHex(d.wind>0?0xff8040:c); d.glow.scale.setScalar(d.wind>0?.6+(.7-d.wind)*1.6:.55);
+}
+function walkerFire(d,dist){ const y=d.g.rotation.y, start=new THREE.Vector3(d.g.position.x+Math.sin(y)*.8,d.g.position.y+1.55,d.g.position.z+Math.cos(y)*.8), eye=camera.position;
+  const sp=new THREE.Sprite(boltMat.clone()); sp.material.color.setHex(0xff7030); sp.scale.setScalar(.8); sp.position.copy(start); scene.add(sp);
+  const aim=eye.clone().add(new THREE.Vector3((Math.random()-.5)*.9,(Math.random()-.5)*.6-.2,(Math.random()-.5)*.9));
+  bolts.push({s:sp,v:aim.sub(start).normalize().multiplyScalar(23),life:4,dmg:15}); sfx.zap(Math.max(.2,1-dist/34)); }
+// Bot Sense: a red shape over every bot within 25 m, seen through anything
+const senseMat=new THREE.MeshBasicMaterial({color:0xff2a20,transparent:true,opacity:.4,depthTest:false,depthWrite:false,fog:false}); let senseT=0;
+function updateSense(dt){ senseT-=dt; if(senseT>0) return; senseT=.2; const has=PERK.has('sense');
+  for(const d of drones){ const on=has && d.g.position.distanceTo(P.pos)<25; if(on&&!d.sense){ d.sense=[]; const ms=[]; d.g.traverse(o=>{ if(o.isMesh&&o.material!==hitboxMat&&!d.rotors.includes(o)) ms.push(o); });
+      for(const o of ms){ const c=o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,senseMat):new THREE.Mesh(o.geometry,senseMat); if(o.isSkinnedMesh) c.bind(o.skeleton,o.bindMatrix); c.frustumCulled=false; c.renderOrder=50; o.add(c); d.sense.push(c); } }
+    if(d.sense) for(const c of d.sense) c.visible=on; } }
+
 const UNDER_IDS=['SR10','SR11','SR12','SR13','SR20','SR21','SR22','SR23','SR30','SR31','SR32','K1','K2','K3','K4','K5','K6','K7'];
 
 // ---------- experience, levels and perks ----------
@@ -2874,12 +3089,16 @@ const PERKS={
   medic:{name:'Field Medic',desc:'Bandages heal 30% more.'},
   stomach:{name:'Big Stomach',desc:'+30% max food.'},
   tough:{name:'Tough',desc:'+30% max health.'},
+  sense:{name:'Bot Sense',desc:'Bots within 25 m show through walls and darkness.'},
+  pierce:{name:'Armor Piercing',desc:'30% more damage to walkers and turrets.'},
+  armor:{name:'Armor',desc:'Take 30% less damage.'},
 };
-// three paths, hopscotch rows: a row opens once you own any perk in the row above; skipped perks stay open
-const PATHS=[{name:'Explore',rows:[['scav'],['wind','eater'],['light','pockets']]},
-  {name:'Endure',rows:[['steady'],['draw','quick'],['salvager','hitter']]},
-  {name:'Survive',rows:[['medic'],['hearty','second'],['stomach','tough']]}];
-function perkOpen(k){ for(const p of PATHS) for(let r=0;r<p.rows.length;r++) if(p.rows[r].includes(k)) return r===0 || p.rows[r-1].some(x=>PERK.has(x)); return false; }
+// three paths: one first upgrade, two lanes of two, one last upgrade; in a lane each upgrade needs the one above it, the last needs the end of either lane
+const PATHS=[{name:'Explore',rows:[['scav'],['eater','wind'],['light','pockets'],['sense']]},
+  {name:'Endure',rows:[['steady'],['draw','salvager'],['quick','hitter'],['pierce']]},
+  {name:'Survive',rows:[['medic'],['hearty','second'],['stomach','tough'],['armor']]}];
+function perkOpen(k){ for(const p of PATHS) for(let r=0;r<p.rows.length;r++){ const i=p.rows[r].indexOf(k); if(i<0) continue;
+    return r===0 || (r===1 ? PERK.has(p.rows[0][0]) : r===2 ? PERK.has(p.rows[1][i]) : p.rows[2].some(x=>PERK.has(x))); } return false; }
 function fixPerks(){   // older saves picked perks freely: keep the ones the tree allows, refund the rest
   let changed=true; while(changed){ changed=false; for(const k of [...PERK]) if(!PERKS[k]||!perkOpen(k)){ PERK.delete(k); if(PERKS[k]) XP.pts++; changed=true; } } }
 const PERK=new Set(); const XP={xp:0,lvl:0,pts:0};
@@ -2887,8 +3106,8 @@ const xpNeed=()=>50+25*XP.lvl;   // 50, 75, 100, ...
 const maxHp=()=>PERK.has('tough')?130:100, maxFood=()=>PERK.has('stomach')?130:100, maxStam=()=>PERK.has('wind')?130:100;
 const packRows=()=>(inv.bigPack?5:4)+(PERK.has('pockets')?1:0);
 function gainXP(n){ XP.xp+=n; let up=false; while(XP.xp>=xpNeed()){ XP.xp-=xpNeed(); XP.lvl++; XP.pts++; up=true; }
-  if(up){ showMsg(`Level ${XP.lvl+1}<br><small>Rest at a bed to choose a perk</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
-function xpKind(d){ return d.turret?'turret':d.crawler?'crawler':d.swarm?'swarm':d.hunter?'hunter':'drone'; }
+  if(up){ showMsg(`Level ${XP.lvl+1}<br><small>Rest at a bed to choose an upgrade</small>`); sfx.alert&&tone(520,880,.25,.08,'triangle'); } updateHUD(); }
+function xpKind(d){ return d.walker?'walker':d.turret?'turret':d.crawler?'crawler':d.swarm?'swarm':d.hunter?'hunter':'drone'; }
 function nearLadder(){ if(P.onLadder) return null; for(const L of LADDERS) if(P.pos.x>L.x0-.7&&P.pos.x<L.x1+.7&&P.pos.z>L.z0-.7&&P.pos.z<L.z1+.7&&P.pos.y>L.y0-.4&&P.pos.y<L.y1+.4) return L; return null; }
 function mountLadder(L){ P.onLadder=L; P.vel.set(0,0,0); P.pos.y=THREE.MathUtils.clamp(P.pos.y,L.y0+.02,L.y1-.05); }
 function ladderExit(L){   // which way is floor at the top
@@ -2907,7 +3126,7 @@ function addBeds(){ const bs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.f
     const L=(along?sz.z:sz.x)*.86, W=(along?sz.x:sz.z)*.86; mt.scale.set(L/mb.x,.2/mb.y,W/mb.z); if(along) mt.rotation.y=Math.PI/2;
     mt.position.set(c.x,sy+.005,c.z); scene.add(mt); if(o.parent&&o.parent!==scene) o.parent.attach(mt); addInteract(new THREE.Vector3(c.x,b.max.y-.1,c.z),{kind:'bed',label:'Bed: rest and save'},1.4,.7); } }
 function tagSurface(){   // town meshes go on layer 2, so the tunnels can skip drawing them
-  const walk=o=>{ if(o===camera||(UG&&o===UG.g)) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
+  const walk=o=>{ if(o===camera||(UG&&o===UG.g)||o.userData.south) return; if((o.isMesh||o.isSprite) && o.material!==pickMat) o.layers.set(2); for(const c of o.children) walk(c); };
   for(const c of [...scene.children]) walk(c); camera.layers.enable(2); sun.shadow.camera.layers.enable(2); }
 function cycleGun(){}   // no quick swap from the backpack: move guns in the backpack screen
 function restAtBed(){
@@ -2917,7 +3136,7 @@ function restAtBed(){
 function showPerkPick(){
   const avail=Object.keys(PERKS).filter(k=>!PERK.has(k)&&perkOpen(k)); if(!avail.length){ XP.pts=0; restAtBed(); return; }
   state='perk'; mouseDown=false; ads=false; for(const k in keys) keys[k]=false; try{ document.exitPointerLock(); }catch(e){}
-  const box=$('perkBox'); box.innerHTML=`<h2>Level ${XP.lvl+1}: choose a perk</h2><p>${XP.pts} point${XP.pts>1?'s':''} to spend</p>`;
+  const box=$('perkBox'); box.innerHTML=`<h2>Level ${XP.lvl+1}: choose an upgrade</h2><p>${XP.pts} point${XP.pts>1?'s':''} to spend</p>`;
   const cols=document.createElement('div'); cols.className='ptree';
   for(const p of PATHS){ const c=document.createElement('div'); c.className='pcol'; c.innerHTML=`<h3>${p.name}</h3>`;
     p.rows.forEach((row,ri)=>{ const r=document.createElement('div'); r.className='prow';
@@ -2925,7 +3144,7 @@ function showPerkPick(){
         b.className='perk'+(own?' own':open?'':' lock'); b.disabled=!open; b.innerHTML=`<b>${PERKS[k].name}</b><br><small>${PERKS[k].desc}</small>`;
         if(open) b.onclick=()=>{ applyPerk(k); XP.pts--; if(XP.pts>0) showPerkPick(); else { $('perkWrap').style.display='none'; state='play'; lockPointer(); saveGame(lastSlot); note(`Rested. Saved to slot ${lastSlot}`); } };
         r.appendChild(b); }
-      c.appendChild(r); if(ri<p.rows.length-1){ const l=document.createElement('div'); l.className='plink'; c.appendChild(l); } });
+      c.appendChild(r); if(ri<p.rows.length-1){ const l=document.createElement('div'); l.className='prow'; l.innerHTML='<div style="flex:1"><div class="plink"></div></div>'.repeat(2); c.appendChild(l); } });
     cols.appendChild(c); }
   box.appendChild(cols);
   const later=document.createElement('button'); later.className='sbtn'; later.textContent='Save points for later';
@@ -2933,7 +3152,7 @@ function showPerkPick(){
   $('perkWrap').style.display='flex';
 }
 function applyPerk(k){ PERK.add(k);
-  if(k==='tough') P.hp=Math.min(maxHp(),P.hp+25); if(k==='stomach') P.food=Math.min(maxFood(),P.food+25); if(k==='wind') P.stam=maxStam();
+  if(k==='tough') P.hp=Math.min(maxHp(),P.hp+30); if(k==='stomach') P.food=Math.min(maxFood(),P.food+30); if(k==='wind') P.stam=maxStam();
   if(k==='pockets') bag.rows=packRows(); updateHUD(); }
 
 // ---------- flashlight: F toggles it; it runs on drone batteries ----------
@@ -2946,10 +3165,10 @@ function toggleFlash(){ const f=findFlashlight(); if(!f){ note('No flashlight');
   if(!(f.charge>0) && !loadBattery(f)){ note('Flashlight needs a drone battery'); return; }
   FL.on=true; tone(1400,1800,.03,.05); }
 function loadBattery(f){ const b=bag.items.find(i=>i.type==='battery'); if(!b) return false; bag.items.splice(bag.items.indexOf(b),1); f.charge=batteryLife(); note('Battery loaded into flashlight'); if(state==='inv') renderInv(); return true; }
-let darkK=0; const WORLD_LIGHTS=[];
+let darkK=0, rcK=0, hazeK=0; const HAZE=new THREE.Color(0x8792a6); const WORLD_LIGHTS=[];
 const EXITS=[{p:new THREE.Vector3(135.4,TY+1.5,20),base:0,r:16},{p:new THREE.Vector3(32,-1.6,-53.2),base:0,r:14},{p:new THREE.Vector3(-45.4,-4.5,20),base:.5,r:8}];
 function darkTarget(c){   // daylight reaches a few meters in from each opening and fades out deeper; the basement keeps a dim lamp
-  const u=underAt(c); if(!u) return 0; if(u.k==='BS'||u.k==='H2') return .5;
+  const u=underAt(c); if(!u) return inRC(c)&&!rcOn() ? Math.min(1,Math.max(0,(Math.hypot(c.x-292,c.z-24)-2)/7)) : 0;   // the recycling center is dark until its power box has batteries if(u.k==='BS'||u.k==='H2') return .5;
   let t=1; for(const e of EXITS){ const k=Math.min(1,Math.max(0,(c.distanceTo(e.p)-2)/e.r)); t=Math.min(t,e.base+(1-e.base)*k*k*(3-2*k)); } return t; }
 function nearExit(c){ return EXITS[0].p.distanceTo(c)<30||EXITS[1].p.distanceTo(c)<26; }
 function updateLights(dt){
@@ -2958,9 +3177,12 @@ function updateLights(dt){
   const fade=f&&FL.on&&f.charge<20 ? .55+.45*Math.abs(Math.sin(performance.now()*.004)) : 1;
   flashSpot.intensity = FL.on ? 38*fade : 0;
   const want=darkTarget(camera.position); darkK+=(want-darkK)*Math.min(1,dt*3);
-  HEMI.intensity=1.35*(1-darkK)+.035*darkK; sun.intensity=1.15*(1-darkK);
+  const lit=inRC(camera.position)&&rcOn()?1:0; rcK+=(lit-rcK)*Math.min(1,dt*5);
+  HEMI.intensity=(1.35*(1-darkK)+.035*darkK)*(1+.9*rcK);
+  // the south end is open country: a pale haze far off instead of the town's near dark
+  { const c=camera.position, k=inRC(c)||c.y<-2?0:Math.min(1,Math.max(0,(c.x-160)/25)); hazeK+=(k-hazeK)*Math.min(1,dt*2.5); scene.fog.color.setRGB(.0037,.0048,.007).lerp(HAZE,hazeK); scene.fog.near=25+25*hazeK; scene.fog.far=65+95*hazeK; } sun.intensity=1.15*(1-darkK);
   for(const L of WORLD_LIGHTS) L.l.intensity=L.i*(1-darkK);
-  $('flashHud').textContent = f&&(FL.on||state==='inv') ? `Flashlight ${Math.ceil((f.charge||0)/batteryLife()*100)}%` : '';
+  updateRC(); $('flashHud').textContent = f&&(FL.on||state==='inv') ? `Flashlight ${Math.ceil((f.charge||0)/batteryLife()*100)}%` : '';
 }
 
 // ---------- the nook off the north passage ----------
@@ -2981,7 +3203,7 @@ const SAVE_KEY=n=>'poe_save_'+n;
 function slotInfo(n){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY(n))); }catch(e){ return null; } }
 const keyOf=p=>p.x.toFixed(1)+','+p.y.toFixed(1)+','+p.z.toFixed(1);
 function saveGame(n){
-  const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3','GH0','GH1',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS], alive=new Set(drones.map(d=>d.rid));
+  const ids=[...ROUTES.map((r,i)=>i),'T','T1','T2','T3','GH0','GH1',...[0,1,2,3,4,5,6,7].map(i=>'STW'+i),...UNDER_IDS,...SOUTH_IDS], alive=new Set(drones.map(d=>d.rid));
   const S={v:14,xp:{...XP},perks:[...PERK],time:Date.now(),P:{pos:P.pos.toArray(),yaw:P.yaw,pitch:P.pitch,hp:P.hp,stam:P.stam,food:P.food},starveT,kills,uid,
     inv:{slots:inv.slots,act:inv.act,holsters:inv.holsters,bigPack:inv.bigPack},rangeBest:RT.best,bag:{cols:bag.cols,rows:bag.rows,items:bag.items},
     grids:{},opened:{},doors:{},hinges:{},world:[],dead:ids.filter(i=>!alive.has(i))};
@@ -3010,6 +3232,7 @@ function loadGame(n){
     const gs=[S.inv.hand,S.inv.hip,S.inv.belt,...(S.inv.rack||[])].filter(ok); gs.forEach((g,i)=>{ if(i<nSlots()) inv.slots[i]=g; else autoPlace(g); }); inv.act=0; }
   onWeaponChange();
   for(const wi of [...worldItems]) removeWorld(wi); for(const [t,p,r] of S.world||[]) if(ITEMS[t]) spawnWorld(t,p[0],p[1],p[2],r);
+  if(bag.rows>packRows()){ bag.rows=packRows(); const over=bag.items.filter(i=>i.y+i.h>bag.rows); for(const i of over) bag.items.splice(bag.items.indexOf(i),1); for(const i of over) if(!autoPlace(i)){ const r=cleanCopy(i); delete r.id; delete r.type; dropWorld(i.type,P.pos.clone(),r); } }
   { const keys=new Set(containers.map(c=>'c'+keyOf(c.hb.position)));   // things saved in a container that no longer exists go to the nearest rack
     for(const i of interacts) if(i.kind==='bench') keys.add('b'+keyOf(i.hb.position));
     for(const [k,items] of Object.entries(S.grids||{})){ if((k[0]!=='c'&&k[0]!=='b')||keys.has(k)||!Array.isArray(items)) continue; const its=items.filter(ok); if(!its.length) continue;
@@ -3045,7 +3268,7 @@ function resetGame(){
   bag.cols=6; bag.rows=4; bag.items.length=0; inv.holsters=0; inv.bigPack=false;
   inv.slots=[newItem('pistol',{mag:15}),null,null,null]; inv.act=0; autoPlace(newItem('ammo9')); autoPlace(newItem('sardines'));
   ROUTES.forEach((r,i)=>{ makeDrone(r.pts, !!r.hunter).rid=i; });
-  makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground(); spawnTowerTurrets(); spawnGunsmithHunters();
+  makeTurret(HILL.x,HILL.z).rid='T'; spawnUnderground(); spawnTowerTurrets(); spawnGunsmithHunters(); spawnSouth();
   XP.xp=0; XP.lvl=0; XP.pts=0; PERK.clear(); FL.on=false;
   for(const [t,x,z,y] of LOOSE) dropWorld(t,new THREE.Vector3(x,(y||0)+.3,z));
   for(const k in doors){ const d=doors[k]; if(d.open){ d.open=false; d.lift=0; d.o.position.y=0; colliders.push(d.col); } } renderer.shadowMap.needsUpdate=true;
@@ -3068,7 +3291,7 @@ function gameOver(){
   el.over.style.display='flex';
 }
 let lastHurtT=0;
-function hurtPlayer(n,quiet){ if(state!=='play'&&state!=='inv') return; P.hp-=n; lastHurtT=0; if(!quiet){ sfx.hurt(); dmgFlash=.6; } updateHUD(); if(P.hp<=0){ P.hp=0; gameOver(); } }
+function hurtPlayer(n,quiet){ if(state!=='play'&&state!=='inv') return; if(!quiet&&PERK.has('armor')) n*=.7; P.hp-=n; lastHurtT=0; if(!quiet){ sfx.hurt(); dmgFlash=.6; } updateHUD(); if(P.hp<=0){ P.hp=0; gameOver(); } }
 
 // ---------- HUD ----------
 const el={hud:$('hud'),title:$('title'),pause:$('pause'),over:$('over'),final:$('final'),msg:$('msg'),note:$('note'),hit:$('hit'),dmg:$('dmg'),prompt:$('prompt'),inv:$('inv'),cross:$('cross'),scope:$('scope')};
@@ -3091,8 +3314,9 @@ let areaT=0;
 function updateAreas(dt){   // only what's near you is drawn; shadows follow you around the map
   areaT-=dt; if(areaT>0) return; areaT=.3;
   const u=camera.position.y<-1.5&&underAt(camera.position), deep=!!u&&u.k!=='BS'&&u.k!=='H1'&&camera.position.x>-38&&!nearExit(camera.position);   // near an exit the outside stays drawn
-  if(deep) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
+  if(deep||(camera.position.x>250&&(camera.position.y<3||inRC(camera.position)))) camera.layers.disable(2); else camera.layers.enable(2);   // the town above isn't drawn from inside the tunnels   // deep in the tunnels: the town's furniture can't be seen
   for(const a of AREAS){ const v=a.cond?a.cond():(Math.hypot(P.pos.x-a.x,P.pos.z-a.z)<a.r && !deep); if(a.g.visible!==v){ a.g.visible=v; renderer.shadowMap.needsUpdate=true; } }
+  { const cx=camera.position.x, cz=camera.position.z, treeR=70+80*hazeK; for(const c of PCELLS){ const v=Math.hypot(c.x-cx,c.z-cz)-c.r<(c.tree?treeR:70); if(c.o.visible!==v) c.o.visible=v; } }
   const st=sun.target.position; if(Math.hypot(P.pos.x-st.x,P.pos.z-st.z)>22){ st.set(P.pos.x,0,P.pos.z); sun.position.set(P.pos.x+3,70,P.pos.z); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; }
 }
 function step(dt){
@@ -3103,7 +3327,7 @@ function step(dt){
     if(G.reloading>0){ G.reloading-=dt; if(G.reloading<=0){ G.reloading=0; finishReload(); } }
     updateSwap(dt); updateRange(dt);
     for(const v of VENDORS) if(Math.abs(P.pos.x-v.x)+Math.abs(P.pos.z-v.z)<40) v.mixer.update(dt);
-    updateDrones(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
+    updateDrones(dt); updateSense(dt); updateBolts(dt); updateDoors(dt); updateLights(dt); updateRadio(dt);
     spawnT-=dt; if(spawnT<=0){ spawnT = spawnReinforcement() ? 180+Math.random()*60 : 10; }
     if(state==='play' && (++lookTick%2===0)) updateLook();   // every other frame is plenty
     hudT-=dt; if(hudT<=0){ hudT=.1; updateHUD(); if(state==='inv' && !drag && side.mode==='ground' && tab==='ctx'){ const k=nearbyGround().map(w=>worldItems.indexOf(w)).join(','); if(k!==lastGroundKey){ lastGroundKey=k; renderInv(); } } }
